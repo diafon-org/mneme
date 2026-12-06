@@ -1288,3 +1288,14 @@ span.ib svg {
   text-transform: none;
   letter-spacing: 0;
 }
+
+/* Save in the editor: the one amber button of the sheet. */
+.sq.primary {
+  border-color: #f5a524;
+  background: #f5a524;
+  color: #0e0f11;
+}
+
+.sq.primary:active {
+  background: #ffc35c;
+}

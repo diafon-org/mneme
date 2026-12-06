@@ -2,7 +2,7 @@ import { LibrarySong, NEW_SONG_TEMPLATE } from '../library';
 import { loadSong } from '../song';
 import { Meta, emptyMeta, headerLines, joinSource, splitSource } from '../song/source';
 import { el, formatTime } from './dom';
-import { icon } from './icons';
+import { appMark, icon } from './icons';
 
 export interface EditorHost {
   /** Stores the text. `id` is null for a new song. Resolves with the song's id. */
@@ -54,7 +54,9 @@ export function createEditor(root: HTMLElement, host: EditorHost): Editor {
   root.appendChild(overlay);
 
   const head = el('div', 'sheet-head');
-  const title = el('h1', 'sheet-title');
+  // No title: the app's mark, as in the picker. The Save button says what the sheet is for.
+  const mark = el('span', 'mark');
+  mark.innerHTML = appMark();
   const status = el('span', 'sheet-count');
   // At the foot of the Info form, away from Save and Cancel, and it asks first.
   const remove = pill('delete', 'Delete this song', () => {
@@ -76,7 +78,11 @@ export function createEditor(root: HTMLElement, host: EditorHost): Editor {
   overlay.addEventListener('click', (event) => {
     if (event.target === overlay) leave();
   });
-  const save = pill('primary', 'Save', () => {
+  const save = el('button', 'sq primary');
+  save.type = 'button';
+  save.setAttribute('aria-label', 'Save');
+  save.innerHTML = icon('save', 24);
+  save.addEventListener('click', () => {
     if (save.disabled) return;
     save.disabled = true;
     host.save(current, text()).then(
@@ -93,7 +99,7 @@ export function createEditor(root: HTMLElement, host: EditorHost): Editor {
   tabInfo.addEventListener('click', () => show('info'));
   tabs.appendChild(tabLyrics);
   tabs.appendChild(tabInfo);
-  head.appendChild(title);
+  head.appendChild(mark);
   head.appendChild(tabs);
   head.appendChild(status);
   head.appendChild(save);
@@ -255,7 +261,6 @@ export function createEditor(root: HTMLElement, host: EditorHost): Editor {
       open = true;
       current = entry ? entry.id : null;
       const parts = splitSource(entry ? entry.text : NEW_SONG_TEMPLATE);
-      title.textContent = entry ? 'Edit song' : 'New song';
       remove.style.display = entry ? '' : 'none';
       FIELDS.forEach((spec) => {
         inputs[spec.key].value = parts.meta[spec.key];
