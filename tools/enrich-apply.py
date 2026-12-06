@@ -53,6 +53,7 @@ def choose(entry):
     if not exact:
         return None, 'none', 'no recording with this title'
 
+    hinted = bool(entry.get('hint_artist'))
     if wanted:
         mine = [r for r in exact if artist_ok(wanted, r)]
         if not mine:
@@ -61,6 +62,11 @@ def choose(entry):
         name = None if entry['artist'] else collections.Counter(r['artist_names'][0] for r in mine).most_common(1)[0][0]
         if name:
             note = 'artist from the title suffix'
+        if hinted:
+            # Title and artist from the hand-made table (metadata-hints.tsv), confirmed by a recording.
+            name = entry['hint_artist']
+            sure = entry.get('hint_confidence') == 'sure'
+            confidence, note = ('high' if sure else 'guess'), 'title and artist from the hints table' + ('' if sure else ', not certain which version the band plays')
     else:
         # No artist known: accept only a clear winner with a distinctive title.
         counts = collections.Counter(r['artist_names'][0] for r in exact if r['artist_names'])
@@ -90,7 +96,7 @@ def choose(entry):
         seconds = int(round(best['length'] / 1000))
         if 120 <= seconds <= 600:
             fields['duration'] = '%d:%02d' % (seconds // 60, seconds % 60)
-    if confidence == 'guess':
+    if confidence == 'guess' and not hinted:
         # A guessed artist needs a properly released recording, and a Hungarian
         # song a Hungarian release; bootleg-only and foreign namesakes are dropped.
         if weight(best) < 2:
@@ -162,13 +168,24 @@ def main():
         at = raw.index(b'\n---\n')
         head, body = raw[:at].decode('utf8'), raw[at:]
         before = hashlib.sha256(body).hexdigest()
-        present = {l.split(':', 1)[0].strip().lower() for l in head.split('\n') if ':' in l}
+        lines = head.split('\n')
+        value = lambda key: next((l.split(':', 1)[1].strip() for l in lines if l.lower().startswith(key + ':')), None)
+        drop = set()
+        # An estimated duration gives way to a real one.
+        if 'duration' in fields and (value('meta') or '').startswith('duration estimated'):
+            drop.update(['duration', 'meta'])
+        # A sheet artist that is plainly someone else (or misspelt) gives way to the hinted one.
+        old = value('artist')
+        if entry.get('hint_artist') and old is not None and not artist_ok(old, {'artists': [entry['hint_artist']], 'artist_names': []}):
+            drop.add('artist')
+        lines = [l for l in lines if l.split(':', 1)[0].strip().lower() not in drop]
+        present = {l.split(':', 1)[0].strip().lower() for l in lines if ':' in l}
         add = [k + ': ' + fields[k] for k in ('artist', 'duration', 'cover', 'mbid') if k in fields and k not in present]
-        if confidence == 'guess' and add:
+        if confidence == 'guess' and add and 'meta' not in present:
             add.append('meta: guessed from MusicBrainz, check')
         if not add:
             continue
-        out = (head + '\n' + '\n'.join(add)).encode('utf8') + body
+        out = '\n'.join(lines + add).encode('utf8') + body
         assert hashlib.sha256(out[out.index(b'\n---\n'):]).hexdigest() == before
         open(path, 'wb').write(out)
         stats['written'] += 1

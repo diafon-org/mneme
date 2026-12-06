@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fetch MusicBrainz recording candidates for every song header.
 
-Usage: python3 tools/enrich-fetch.py <songs dir> <cache dir> [--loose]
+Usage: python3 tools/enrich-fetch.py <songs dir> <cache dir> [--loose | --hints <table.tsv>]
 Reads only the header (above ---). One request per second, results cached
 as <cache dir>/<id>.json so a rerun continues where it stopped.
 """
@@ -103,8 +103,30 @@ def loose(cache):
         print(entry['id'], 'loose', len(entry['loose']), flush=True)
 
 
+def hinted(cache, hints):
+    """Third pass: a hand-made table (id, title, artist, confidence) for songs the sheets do not identify."""
+    rows = [l.rstrip('\n').split('\t') for l in open(hints, encoding='utf8')][1:]
+    for sid, title, artist, confidence in rows:
+        dest = os.path.join(cache, sid + '.json')
+        entry = json.load(open(dest, encoding='utf8')) if os.path.exists(dest) else {'id': sid, 'lang': ''}
+        if entry.get('hint_title') == title and entry.get('hint_artist') == artist:
+            continue
+        strict = slim(get('recording:"%s" AND artist:"%s"' % (lucene(title), lucene(artist))))
+        time.sleep(1.1)
+        words = ' AND '.join(lucene(w) for w in re.findall(r'\w+', title) if len(w) > 1)
+        wide = slim(get('recording:(%s) AND artist:"%s"' % (words, lucene(artist)))) if not strict and words else []
+        if wide or not strict:
+            time.sleep(1.1)
+        entry.update({'title': title, 'artist': artist, 'hint': '', 'hint_title': title, 'hint_artist': artist,
+                      'hint_confidence': confidence, 'with_artist': strict, 'loose': wide, 'title_only': []})
+        json.dump(entry, open(dest, 'w', encoding='utf8'), ensure_ascii=False)
+        print(sid, 'hint', len(strict), len(wide), flush=True)
+
+
 if __name__ == '__main__':
-    if len(sys.argv) > 3 and sys.argv[3] == '--loose':
+    if len(sys.argv) > 4 and sys.argv[3] == '--hints':
+        hinted(sys.argv[2], sys.argv[4])
+    elif len(sys.argv) > 3 and sys.argv[3] == '--loose':
         loose(sys.argv[2])
     else:
         main(sys.argv[1], sys.argv[2])
