@@ -196,20 +196,30 @@ export function createSettings(root: HTMLElement, host: SettingsHost): Settings 
   const update = el('button', 'pill update-button', 'Check for a new version');
   update.type = 'button';
   const updateState = el('div', 'sync-state');
-  // The second tap reloads even when the server has nothing newer: the way out of a stuck app.
-  let sure = false;
+  // Checking only looks. The reload is a second tap, on a button that says what it will do:
+  // "Update now" when the server has a newer release, "Reload the app anyway" when it has
+  // not (the way out of a stuck app).
+  let armed = false;
   update.addEventListener('click', () => {
+    if (armed) {
+      update.disabled = true;
+      updateState.textContent = 'Loading the app again…';
+      forceReload(__BUILD_TIME__);
+      return;
+    }
     update.disabled = true;
     updateState.textContent = 'Asking the server…';
     latestRelease().then((latest) => {
       update.disabled = false;
       if (latest === null) {
         updateState.textContent = 'No answer. The app can only be reloaded with a network connection.';
-      } else if (isNewer(latest, __BUILD_TIME__) || sure) {
-        updateState.textContent = 'Loading the app again…';
-        forceReload(__BUILD_TIME__);
+        return;
+      }
+      armed = true;
+      if (isNewer(latest, __BUILD_TIME__)) {
+        update.textContent = 'Update now';
+        updateState.textContent = 'A newer version is out, released ' + formatStamp(latest) + '. Songs and settings stay.';
       } else {
-        sure = true;
         update.textContent = 'Reload the app anyway';
         updateState.textContent = 'This is the latest version. Songs and settings stay if you reload.';
       }
@@ -343,6 +353,9 @@ export function createSettings(root: HTMLElement, host: SettingsHost): Settings 
     open(note?: string): void {
       open = true;
       updateState.textContent = note || '';
+      armed = false;
+      update.disabled = false;
+      update.textContent = 'Check for a new version';
       const sync = loadSync();
       repo.input.value = sync.repo;
       token.input.value = sync.token;

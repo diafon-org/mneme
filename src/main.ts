@@ -102,4 +102,8 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) lookForRelease();
   });
+  // An app left open on the stand never comes "back to the front": ask every few minutes too.
+  window.setInterval(() => {
+    if (!document.hidden && !activity.playing) lookForRelease();
+  }, 5 * 60 * 1000);
 }
