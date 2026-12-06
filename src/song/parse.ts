@@ -115,7 +115,7 @@ export function parseSong(text: string, fallbackTitle?: string): ParseResult {
       warnings.push({ line, message: 'Text before the first [Section].' });
       warnedLoose = true;
     }
-    current = { name: '', line, repeat: 1, time: null, items: [], reused: false };
+    current = { name: '', line, gapsBefore: 0, repeat: 1, time: null, items: [], reused: false };
     song.sections.push(current);
     return current;
   };
@@ -149,7 +149,9 @@ export function parseSong(text: string, fallbackTitle?: string): ParseResult {
         errors.push({ line, message: 'Empty section name.' });
         continue;
       }
-      const section: Section = { name, line, repeat: 1, time: null, items: [], reused: false };
+      // One blank line before a header is how songs are written; each further one asks for more room.
+      const gapsBefore = song.sections.length === 0 ? 0 : Math.min(Math.max(0, pendingGaps - 1), MAX_GAPS);
+      const section: Section = { name, line, gapsBefore, repeat: 1, time: null, items: [], reused: false };
       let rest = raw.slice(close + 1).trim();
       let bad = false;
       while (rest !== '' && !bad) {

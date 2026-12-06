@@ -18,6 +18,8 @@ export interface Section {
   /** Empty for text that comes before the first `[Name]`. */
   name: string;
   line: number;
+  /** Blank lines before the header beyond the usual one: extra space on screen. 0 to 6. */
+  gapsBefore: number;
   /** 1 unless the header says `x2` etc. Text is shown once; time is multiplied. */
   repeat: number;
   /**

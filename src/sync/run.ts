@@ -1,4 +1,3 @@
-import { uniqueId } from '../library';
 import { loadSong } from '../song';
 import { SongDb, StoredSong } from '../store/db';
 import { SongRemote, SyncError } from './github';
@@ -13,6 +12,13 @@ export interface SyncReport {
 }
 
 export interface SyncOptions {
+  /**
+   * A song changed both here and in the repository. `device`: this device's text
+   * replaces the repository's. `repository`: the other way round. `later`: touch nothing.
+   */
+  resolveConflict(title: string): Promise<'device' | 'repository' | 'later'>;
+  /** Only carry this device's changes up; fetch nothing new. For the upload right after an edit. */
+  pushOnly?: boolean;
   /** Songs that are gone from the repository. Resolve true to remove them from the device too. */
   confirmRemoval(titles: string[]): Promise<boolean>;
   progress?(done: number, total: number): void;
@@ -39,15 +45,19 @@ function pool<T>(items: T[], job: (item: T) => Promise<void>): Promise<void> {
 }
 
 /**
- * Brings the device and the repository to the same state without ever
- * overwriting an edit: see PLAN.md, "Content". Safe to interrupt and run again.
+ * Brings the device and the repository to the same state. An edit is never
+ * overwritten without asking: see PLAN.md, "Content". Safe to interrupt and run again.
  */
 export function runSync(db: SongDb, remote: SongRemote, options: SyncOptions): Promise<SyncReport> {
   const report: SyncReport = { pulled: 0, pushed: 0, deleted: 0, notes: [] };
 
   return Promise.all([db.all(), remote.list()]).then(([local, files]) => {
     const plan = planSync(local, files);
-    const taken = local.map((song) => song.id).concat(files.map((file) => file.id));
+    if (options.pushOnly) {
+      plan.pull = [];
+      plan.restore = [];
+      plan.removedRemotely = [];
+    }
     const total = plan.pull.length + plan.restore.length + plan.conflict.length + plan.push.length + plan.pushDelete.length;
     let done = 0;
     const tick = (): void => {
@@ -96,22 +106,15 @@ export function runSync(db: SongDb, remote: SongRemote, options: SyncOptions): P
         // One at a time: each of these is a commit, and GitHub rejects commits that race each other.
         plan.conflict.reduce(
           (chain, pair) =>
-            chain.then(() => {
-              const copyId = uniqueId(pair.local.id + '-copy', taken);
-              taken.push(copyId);
-              report.notes.push(
-                '"' + titleOf(pair.local) + '" was edited both here and in the repository. Your version is kept as "' + copyId + '".',
-              );
-              const copy: StoredSong = { id: copyId, text: pair.local.text, base: null, dirty: true };
-              // The original now counts as synced at the repository's hash, so a broken
-              // repository version cannot make every later sync produce another copy.
-              return db
-                .put(copy)
-                .then(() => db.put({ id: pair.local.id, text: pair.local.text, base: pair.remote.sha, dirty: false }))
-                .then(() => fetchInto(pair.remote, true))
-                .then(() => upload(copy))
-                .then(tick);
-            }),
+            chain.then(() =>
+              // Both sides changed: one of them has to go, and only the singer can say which.
+              options.resolveConflict(titleOf(pair.local)).then((keep) => {
+                if (keep === 'device') return upload({ id: pair.local.id, text: pair.local.text, base: pair.remote.sha, dirty: true }).then(tick);
+                if (keep === 'repository') return fetchInto(pair.remote, true).then(tick);
+                report.notes.push('"' + titleOf(pair.local) + '" differs here and in the repository. Left as it is; sync again to decide.');
+                tick();
+              }),
+            ),
           Promise.resolve(),
         ),
       )

@@ -13,12 +13,13 @@ import {
   SPEED_STEP,
 } from '../store/settings';
 import { pruneList } from '../store/tonight';
-import { el, formatTime, formatStamp } from './dom';
+import { el, formatTime, formatStamp, toast } from './dom';
 import { diafonMark, icon } from './icons';
 import { LyricsView } from './lyrics';
 import { createPicker } from './picker';
 import { createEditor } from './editor';
 import { createSettings } from './settings';
+import { uploadChanges, waiting } from '../sync/upload';
 import { reloadMessage, takeReloadNote } from '../update';
 import { sizeLabel } from './scale';
 import { activity } from './activity';
@@ -278,6 +279,19 @@ export function startApp(root: HTMLElement, library: Library): void {
 
   const find = (id: string | null): LibrarySong | null => library.find(id);
 
+  /** Uploads what this device changed, says how it went, and shows what the answer changed. */
+  let sending = false;
+  function sendChanges(): void {
+    if (sending) return;
+    sending = true;
+    uploadChanges(library).then((line) => {
+      sending = false;
+      if (line === null) return;
+      toast(line);
+      libraryChanged(null);
+    });
+  }
+
   /** The songs on the device changed (edit, delete, sync): catch up without losing the place. */
   function libraryChanged(show: string | null): void {
     state.tonight = pruneList(tonight(), ids());
@@ -321,12 +335,18 @@ export function startApp(root: HTMLElement, library: Library): void {
       if (guide !== current) open(guide, 0);
     },
     openSettings: () => settings.open(),
+    waiting: () => waiting(library),
+    upload: () => sendChanges(),
   });
 
   const editor = createEditor(root, {
     save: (id, text) => library.save(id, text),
     remove: (id) => library.remove(id),
-    closed: (id) => libraryChanged(id),
+    closed: (id) => {
+      libraryChanged(id);
+      // A saved or deleted song goes to the repository at once when there is a network.
+      if (id !== null || library.pending() > 0) sendChanges();
+    },
   });
   const settings = createSettings(root, {
     library,

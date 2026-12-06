@@ -82,6 +82,7 @@ export class LyricsView {
 
     song.sections.forEach((section, s) => {
       const instrumental = section.time !== null && !section.items.some((item) => item.kind === 'line');
+      for (let n = 0; n < section.gapsBefore; n++) fragment.appendChild(el('div', 'gap'));
       if (section.name !== '') {
         const label = el('div', 'sec');
         label.appendChild(el('span', 'sec-name', section.name));

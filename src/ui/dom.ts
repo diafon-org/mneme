@@ -26,3 +26,20 @@ export function formatStamp(iso: string): string {
     date.getFullYear() + '-' + two(date.getMonth() + 1) + '-' + two(date.getDate()) + ' ' + two(date.getHours()) + ':' + two(date.getMinutes())
   );
 }
+
+let toastTimer = 0;
+/** A line at the foot of the screen that goes away by itself. One at a time. */
+export function toast(text: string): void {
+  let node = document.querySelector('.toast') as HTMLElement | null;
+  if (!node) {
+    node = document.createElement('div');
+    node.className = 'toast';
+    document.body.appendChild(node);
+  }
+  node.textContent = text;
+  node.style.display = '';
+  window.clearTimeout(toastTimer);
+  toastTimer = window.setTimeout(() => {
+    if (node) node.style.display = 'none';
+  }, 5000);
+}

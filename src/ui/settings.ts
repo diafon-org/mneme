@@ -2,6 +2,7 @@ import { Library } from '../library';
 import { daysLeft, loadSync, saveSync } from '../store/settings';
 import { githubRemote } from '../sync/github';
 import { runSync } from '../sync/run';
+import { askConflict } from '../sync/upload';
 import { el, formatStamp } from './dom';
 import { icon } from './icons';
 import { forceReload, isNewer, latestRelease } from '../update';
@@ -145,6 +146,7 @@ export function createSettings(root: HTMLElement, host: SettingsHost): Settings 
     report(['Syncing…'], false);
     show();
     runSync(host.library.db, githubRemote(sync.repo, sync.token), {
+      resolveConflict: askConflict,
       confirmRemoval: (titles) =>
         Promise.resolve(
           window.confirm(

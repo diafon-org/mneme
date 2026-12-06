@@ -16,6 +16,10 @@ export interface PickerHost {
   /** Opens the song that explains the app. */
   openGuide(): void;
   openSettings(): void;
+  /** Changes on this device that could go to the repository now. */
+  waiting(): number;
+  /** Sends them. */
+  upload(): void;
 }
 
 export interface Picker {
@@ -151,6 +155,16 @@ export function createPicker(root: HTMLElement, host: PickerHost): Picker {
         host.newSong();
       }),
     );
+    // Edits made without a network wait here until the singer sends them.
+    const count = host.waiting();
+    if (count > 0) {
+      head.appendChild(
+        button('sq pending', 'Upload ' + count + (count === 1 ? ' change' : ' changes'), icon('sync', 24) + '<b>' + count + '</b>', () => {
+          close();
+          host.upload();
+        }),
+      );
+    }
     head.appendChild(
       button('sq', 'How it works', icon('help', 24), () => {
         close();

@@ -108,6 +108,8 @@ describe('sections', () => {
   it('keeps every blank line between lines as a gap, up to six, and drops those at the ends', () => {
     const s = ok('[A]\n\n\none\n\n\n\ntwo\nthree\n\n[B]\nfour\n\n');
     expect(lineTexts(s.sections[0].items)).toEqual(['one', 'gap', 'gap', 'gap', 'two', 'three']);
+    const apart = ok('[A]\none\n\n\n\n[B]\ntwo\n\n[C]\nthree');
+    expect(apart.sections.map((section) => section.gapsBefore)).toEqual([0, 2, 0]);
     const many = ok('[A]\none' + '\n'.repeat(12) + 'two');
     expect(lineTexts(many.sections[0].items).filter((text) => text === 'gap').length).toBe(6);
     expect(lineTexts(s.sections[1].items)).toEqual(['four']);

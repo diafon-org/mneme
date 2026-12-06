@@ -83,7 +83,9 @@ export class Library {
 
   /** The song that explains the app. Always there, also when it is not in the list. */
   guide(): LibrarySong {
-    return DEMOS[0];
+    // In the language of the device; the interface itself stays English.
+    const language = (typeof navigator !== 'undefined' && navigator.language) || 'hu';
+    return /^hu/i.test(language) || DEMOS.length < 2 ? DEMOS[0] : DEMOS[1];
   }
 
   /** Everything in the database, deletions waiting for sync included. */

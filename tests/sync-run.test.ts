@@ -30,7 +30,10 @@ function fakeRemote(files: { [id: string]: string }) {
   return { remote, store, log };
 }
 
-const options = (answer = true) => ({ confirmRemoval: () => Promise.resolve(answer) });
+const options = (answer = true, keep: 'device' | 'repository' | 'later' = 'later') => ({
+  confirmRemoval: () => Promise.resolve(answer),
+  resolveConflict: () => Promise.resolve(keep),
+});
 const byId = (list: StoredSong[]) => {
   const map: { [id: string]: StoredSong } = {};
   list.forEach((song) => (map[song.id] = song));
@@ -63,17 +66,42 @@ describe('runSync', () => {
     expect(await runSync(db, remote, options())).toEqual({ pulled: 0, pushed: 0, deleted: 0, notes: [] });
   });
 
-  it('on a conflict keeps both versions and loses nothing', async () => {
+  it('on a conflict asks, and the device wins if told so', async () => {
     const { remote, store } = fakeRemote({ a: text('A', 'from the repository') });
     const db = memoryDb([{ id: 'a', text: text('A', 'from the device'), base: 'old', dirty: true }]);
-    const report = await runSync(db, remote, options());
+    const report = await runSync(db, remote, options(true, 'device'));
     const songs = byId(await db.all());
-    expect(songs.a.text).toBe(text('A', 'from the repository'));
-    expect(songs['a-copy'].text).toBe(text('A', 'from the device'));
-    expect(store['a-copy'].text).toBe(text('A', 'from the device'));
-    expect(songs['a-copy'].dirty).toBe(false);
+    expect(store.a.text).toBe(text('A', 'from the device'));
+    expect(songs.a).toEqual({ id: 'a', text: text('A', 'from the device'), base: store.a.sha, dirty: false });
+    expect(report.pushed).toBe(1);
+    expect(Object.keys(songs)).toEqual(['a']);
+  });
+
+  it('on a conflict the repository wins if told so', async () => {
+    const { remote, store } = fakeRemote({ a: text('A', 'from the repository') });
+    const db = memoryDb([{ id: 'a', text: text('A', 'from the device'), base: 'old', dirty: true }]);
+    await runSync(db, remote, options(true, 'repository'));
+    const songs = byId(await db.all());
+    expect(store.a.text).toBe(text('A', 'from the repository'));
+    expect(songs.a).toEqual({ id: 'a', text: text('A', 'from the repository'), base: 'r1', dirty: false });
+  });
+
+  it('on a conflict left for later nothing changes', async () => {
+    const { remote, store } = fakeRemote({ a: text('A', 'from the repository') });
+    const db = memoryDb([{ id: 'a', text: text('A', 'from the device'), base: 'old', dirty: true }]);
+    const report = await runSync(db, remote, options(true, 'later'));
+    expect(store.a.text).toBe(text('A', 'from the repository'));
+    expect(byId(await db.all()).a.dirty).toBe(true);
     expect(report.notes.length).toBe(1);
-    expect(report.notes[0]).toContain('a-copy');
+  });
+
+  it('push only uploads edits and fetches nothing', async () => {
+    const { remote, store } = fakeRemote({ a: text('A'), other: text('Other') });
+    const db = memoryDb([{ id: 'a', text: text('A', 'edited'), base: 'r1', dirty: true }]);
+    const report = await runSync(db, remote, { confirmRemoval: () => Promise.resolve(true), resolveConflict: () => Promise.resolve('later' as const), pushOnly: true });
+    expect(report).toEqual({ pulled: 0, pushed: 1, deleted: 0, notes: [] });
+    expect(store.a.text).toBe(text('A', 'edited'));
+    expect(Object.keys(byId(await db.all()))).toEqual(['a']);
   });
 
   it('keeps the stored version when the repository has a broken song', async () => {
