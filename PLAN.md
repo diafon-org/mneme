@@ -130,7 +130,7 @@ Built 2026-12-06. Works in a desktop browser; not tried on the iPad yet.
 
 ## Palette
 
-Background #000 (lyrics) / #0E0F11 (chrome) / #121417 (overlays); text #F2F2F0; secondary #A7ADB4; muted #6E757D; lines #24272C / #2B2F35; accent #F5A524 (selected tint #2A2310). Font: Diafon Sans everywhere, the song editor and the form fields included (the editor was in Diafon Mono at first; the owner chose Sans, and the Mono web font is no longer shipped). Only the access token field is in a fixed-width system face. System UI is the fallback.
+Background #000 (lyrics) / #0E0F11 (chrome) / #121417 (overlays); text #F2F2F0; secondary #A7ADB4; muted #6E757D; lines #24272C / #2B2F35; accent #F5A524 (selected tint #2A2310). Font: Diafon Sans everywhere, Diafon Mono in the editor; web font subsets vendored in `src/fonts/` from the alphabet repo (regular weight only, OFL), cached by the service worker. System UI is the fallback.
 
 ## Repo layout (proposed)
 

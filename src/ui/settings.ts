@@ -57,7 +57,6 @@ export function createSettings(root: HTMLElement, host: SettingsHost): Settings 
   const body = el('div', 'settings scroll');
   const repo = field('Song repository', 'owner/name', 'A private GitHub repository with the songs in songs/*.txt.');
   const token = field('Access token', 'github_pat_…', 'Fine-grained token for that repository only, Contents: read and write. Stored on this device only.');
-  token.input.className = 'code';
   const expires = field('Token expires', 'YYYY-MM-DD', 'Optional. Type the date GitHub showed, and the app warns before it runs out.');
   const syncButton = el('button', 'pill primary sync-button');
   syncButton.type = 'button';
