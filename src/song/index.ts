@@ -22,3 +22,5 @@ export function loadSong(text: string, fallbackTitle?: string): LoadedSong {
   const warnings = parsed.warnings.concat(timeline.warnings).sort((a, b) => a.line - b.line);
   return { song: parsed.song, timeline, errors: [], warnings };
 }
+export { buildScrollMap, offsetAt, timeAt } from './scroll';
+export type { ScrollMap } from './scroll';

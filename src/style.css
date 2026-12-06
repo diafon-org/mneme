@@ -1,0 +1,320 @@
+/*
+ * Target: Safari 12 on iOS 12.5. No flexbox gap (margins instead), no inset,
+ * no clamp/min/max, no aspect-ratio. See PLAN.md, "Target device".
+ */
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: #000;
+  overflow: hidden;
+}
+
+body {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  color: #f2f2f0;
+  font-family: -apple-system, system-ui, 'Helvetica Neue', Arial, sans-serif;
+  -webkit-text-size-adjust: 100%;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+#app {
+  display: flex;
+  height: 100%;
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Header */
+.header {
+  flex: none;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  padding: 0 28px;
+}
+
+.position {
+  color: #f5a524;
+  font-size: 15px;
+  font-weight: 600;
+  margin-right: 14px;
+}
+
+.title {
+  flex: 1;
+  min-width: 0;
+  margin: 0 14px 0 0;
+  font-size: 19px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.clock {
+  color: #a7adb4;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.progress {
+  flex: none;
+  position: relative;
+  height: 6px;
+  margin: 0 28px;
+  background: #24272c;
+  border-radius: 3px;
+}
+
+.progress-fill {
+  height: 6px;
+  border-radius: 3px;
+  background: #f5a524;
+  -webkit-transform-origin: 0 50%;
+  transform-origin: 0 50%;
+  -webkit-transform: scaleX(0);
+  transform: scaleX(0);
+}
+
+.tick {
+  position: absolute;
+  top: -3px;
+  width: 2px;
+  height: 12px;
+  margin-left: -1px;
+  background: #6e757d;
+}
+
+/* Lyrics */
+.lyrics {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  margin-top: 10px;
+}
+
+.lyrics-content {
+  position: absolute;
+  top: 0;
+  left: 40px;
+  right: 40px;
+  font-size: 42px;
+  line-height: 1.32;
+  font-weight: 500;
+  will-change: transform;
+}
+
+/* Lines leaving at the top fade out instead of being cut in half. */
+.lyrics::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 20px;
+  background: linear-gradient(#000, rgba(0, 0, 0, 0));
+  pointer-events: none;
+}
+
+.guide {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  margin-top: -1px;
+  background: rgba(245, 165, 36, 0.33);
+  pointer-events: none;
+}
+
+.ln {
+  margin: 0;
+  padding-left: 1.1em;
+  text-indent: -1.1em;
+  -webkit-hyphens: none;
+  hyphens: none;
+  overflow-wrap: normal;
+  word-wrap: normal;
+  word-break: normal;
+}
+
+.gap {
+  height: 0.5em;
+}
+
+.sec {
+  margin: 30px 0 8px;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #a7adb4;
+}
+
+.sec:first-child {
+  margin-top: 0;
+}
+
+.badge {
+  display: inline-block;
+  margin-left: 10px;
+  padding: 0 8px;
+  border-radius: 6px;
+  font-size: 15px;
+  letter-spacing: 0;
+  color: #0e0f11;
+  background: #f5a524;
+}
+
+.box {
+  position: relative;
+  overflow: hidden;
+  box-sizing: border-box;
+  height: 48px;
+  margin: 4px 0;
+  padding: 0 18px;
+  border: 2px dashed #3a3f46;
+  border-radius: 12px;
+  font-size: 17px;
+  line-height: 44px;
+  color: #a7adb4;
+  font-variant-numeric: tabular-nums;
+}
+
+.box-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  background: #1a1d21;
+  -webkit-transform-origin: 0 50%;
+  transform-origin: 0 50%;
+  -webkit-transform: scaleX(0);
+  transform: scaleX(0);
+}
+
+.box-text {
+  position: relative;
+}
+
+.past,
+.past .sec-name {
+  color: #555b62;
+}
+
+.past .badge {
+  background: #555b62;
+}
+
+.box.past {
+  border-color: #24272c;
+}
+
+/* Rail */
+.rail {
+  flex: none;
+  box-sizing: border-box;
+  width: 104px;
+  padding: 10px 0;
+  background: #0e0f11;
+  border-left: 1px solid #1f2226;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.rb {
+  flex: 1 1 56px;
+  min-height: 44px;
+  max-height: 64px;
+  width: 72px;
+  margin: 0 0 8px;
+  padding: 0;
+  border: 1px solid #2b2f35;
+  border-radius: 16px;
+  background: #1a1d21;
+  color: #f2f2f0;
+  font: 600 18px/1.1 -apple-system, system-ui, 'Helvetica Neue', Arial, sans-serif;
+  text-align: center;
+  -webkit-appearance: none;
+  appearance: none;
+  touch-action: manipulation;
+}
+
+.rb.big {
+  font-size: 24px;
+}
+
+.rb svg {
+  display: block;
+  margin: 0 auto;
+}
+
+.rb small {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #a7adb4;
+}
+
+.rb:active {
+  background: #2a2310;
+  border-color: #f5a524;
+}
+
+.rb:disabled {
+  opacity: 0.35;
+}
+
+.rb.play {
+  flex: 1.4 1 72px;
+  max-height: 84px;
+  margin: auto 0 0;
+  border: 0;
+  background: #f5a524;
+  color: #0e0f11;
+}
+
+.rb.play:active {
+  background: #ffc35c;
+}
+
+.readout {
+  flex: none;
+  height: 18px;
+  margin-bottom: 8px;
+  font-size: 14px;
+  line-height: 18px;
+  color: #a7adb4;
+  font-variant-numeric: tabular-nums;
+}
+
+.readout.strong {
+  font-size: 16px;
+  font-weight: 600;
+  color: #f2f2f0;
+}
+
+.sep {
+  flex: none;
+  width: 72px;
+  height: 1px;
+  margin: 2px 0 10px;
+  background: #2b2f35;
+}

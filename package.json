@@ -8,7 +8,9 @@
     "build": "tsc --noEmit && vite build && npm run check:syntax",
     "check:syntax": "node scripts/check-syntax.mjs",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "ipad": "npm run build && vite preview --host",
+    "preview": "vite preview"
   },
   "devDependencies": {
     "acorn": "^8.19.0",

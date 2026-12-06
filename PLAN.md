@@ -1,6 +1,6 @@
 # Mnẹ́mẹ́: plan
 
-Offline lyrics prompter for a band's singer. Status: plan agreed 2026-12-06. Build step 1 (parser, timing model, tests) done.
+Offline lyrics prompter for a band's singer. Status: plan agreed 2026-12-06. Build steps 1 and 2 done (parser, timing model, lyrics view with autoscroll and persistence); step 2 still needs the check on the real iPad.
 Design mockups (layout B, icon 1): https://claude.ai/artifact/WyTQEr2Wf3kcYBJpopDx7F
 
 ## Name
@@ -78,14 +78,16 @@ second line
 - Speed: 0 to 200 % of nominal, 5 % steps. 0 = paused.
 - Reading line: a faint amber guide at about 20 % from the top; the line under it is the current line.
 - Manual drag pauses autoscroll; tap the middle resumes from the new position.
-- Per-song memory of size and speed, with global defaults.
+- Per-song memory of size and speed, with global defaults (42 px, 100 %). Changing either in a song stores it for that song only; the defaults themselves become editable in Settings.
+- The song maps to the screen through anchor points: at a segment's start time the top of its line (or dashed block) is on the reading line. Lines already passed are dimmed.
+- After a reload the app comes back on the same song and position, paused. The position is saved every second while playing and on every pause, drag and switch away.
 
 ## UI (layout B, see mockups)
 
 - Full-screen lyrics on black, side rail on the right (104 pt), all targets ≥ 56 pt.
 - Rail top to bottom: Songs, Prev, Next, A+, size readout, A−, Faster, speed readout, Slower, **Diafon toggle**, Play/Pause (large, amber).
 - Header: position in tonight's list (3 / 8), title, elapsed / total. Progress bar with section ticks.
-- Text sizes: 6 steps, roughly 28 to 64 px. Wrap at word boundaries only (`hyphens: none`, `overflow-wrap: normal`); wrapped continuation lines get a hanging indent.
+- Text sizes: 6 steps, 28, 34, 42, 50, 56, 64 px. Wrap at word boundaries only (`hyphens: none`, `overflow-wrap: normal`); wrapped continuation lines get a hanging indent.
 - Section labels small caps grey; repeat badge amber; instrumental blocks dashed with a countdown.
 - Song picker overlay: tonight's songs as numbered tiles (count, total time), all songs A-Z with search and a letter index, **Edit** button.
 - Edit tonight: left = tonight's list (drag handle, remove ×, total time), right = all songs with + / check, Clear all, Done. Stored on the device only.
@@ -132,7 +134,7 @@ mneme/
 ## Build order
 
 1. Parser + timing model + tests (with the demo songs as fixtures).
-2. Lyrics view with autoscroll, size, speed, persistence. Test on the real iPad over the LAN (`vite --host`).
+2. Lyrics view with autoscroll, size, speed, persistence. Test on the real iPad over the LAN with `npm run ipad` (build + `vite preview --host`): the Vite dev server cannot be used on iOS 12, its own client code uses newer syntax.
 3. Picker, Edit tonight.
 4. PWA: manifest, service worker, icons, install on the iPad, verify offline and reload-restore.
 5. Drive sync + manual import.
