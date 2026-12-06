@@ -36,11 +36,14 @@ export function diafonMark(size: number): string {
   );
 }
 
-/** The app's own mark: the three bars of its icon (`assets/icon.svg`), amber in the middle. */
-export function appMark(size: number): string {
+/**
+ * The app's own mark: the three bars of its icon (`assets/icon.svg`), amber in the middle.
+ * Sized in whole px, not rem, and drawn on that grid, so the bars come out equal and sharp on every screen.
+ */
+export function appMark(): string {
   return (
-    '<svg class="app-mark" style="width:' + size / 16 + 'rem;height:' + size / 16 + 'rem" viewBox="0 0 32 32" aria-hidden="true">' +
-    '<rect x="0" y="6" width="22" height="4" rx="2" fill="#737A83"/><rect x="0" y="14" width="32" height="4" rx="2" fill="#F5A524"/>' +
-    '<rect x="0" y="22" width="26" height="4" rx="2" fill="#737A83"/></svg>'
+    '<svg class="app-mark" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">' +
+    '<rect x="0" y="2" width="16" height="4" rx="2" fill="#8B929C"/><rect x="0" y="10" width="24" height="4" rx="2" fill="#F5A524"/>' +
+    '<rect x="0" y="18" width="20" height="4" rx="2" fill="#8B929C"/></svg>'
   );
 }

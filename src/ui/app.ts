@@ -59,7 +59,7 @@ export function startApp(root: HTMLElement, library: Library): void {
   editButton.innerHTML = icon('edit', 20);
   const clock = el('span', 'clock');
   const mark = el('span', 'mark');
-  mark.innerHTML = appMark(24);
+  mark.innerHTML = appMark();
   header.appendChild(mark);
   header.appendChild(title);
   header.appendChild(editButton);

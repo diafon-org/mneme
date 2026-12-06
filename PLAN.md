@@ -125,7 +125,7 @@ Built 2026-12-06. Works in a desktop browser; not tried on the iPad yet.
 
 ## Icon
 
-- Concept 1 "Olvasósor": three rounded bars on near-black #0E0F11, each 48 of 512 high with 44 between, the drawing 72 % of the icon's width; middle bar amber #F5A524 full width, grey #737A83 bars above (shorter) and below. The first drawing was smaller (59 %) with darker grey (#3A3F46) and did not read from a distance; the bars keep their proportions. Master: `assets/icon.svg`. The browser tab uses its own drawing, `assets/favicon.svg`: the same three bars in the same proportions, alone on a transparent ground, filling the square's width (4 of 32 high, 4 between), so there is no dark tile on the tab bar.
+- Concept 1 "Olvasósor": three rounded bars on near-black #0E0F11, each 48 of 512 high with 44 between, the drawing 72 % of the icon's width; middle bar amber #F5A524 full width, grey #737A83 bars above (shorter) and below. The first drawing was smaller (59 %) with darker grey (#3A3F46) and did not read from a distance; the bars keep their proportions. Master: `assets/icon.svg`. The browser tab uses its own drawing, `assets/favicon.svg`: a rounded dark tile with the three bars on a 16 px grid (bars 2, gaps 2), exported as PNG at 16, 32 and 48 so every size is on whole pixels. Bars alone on a transparent ground were tried and read badly in the tab.
 - Square, opaque (iOS rounds the corners). Export apple-touch-icon 152, 167, 180; manifest 192, 512, maskable 512; favicon 32; launch images 2048×1536 and 1536×2048.
 
 ## Palette

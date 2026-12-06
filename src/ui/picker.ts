@@ -143,7 +143,7 @@ export function createPicker(root: HTMLElement, host: PickerHost): Picker {
 
     const head = el('div', 'sheet-head');
     const mark = el('span', 'mark');
-    mark.innerHTML = appMark(24);
+    mark.innerHTML = appMark();
     head.appendChild(mark);
     head.appendChild(el('h1', 'sheet-title', 'Choose a song'));
     head.appendChild(
