@@ -1,7 +1,7 @@
 import { LibrarySong, NEW_SONG_TEMPLATE } from '../library';
 import { loadSong } from '../song';
 import { Meta, emptyMeta, headerLines, joinSource, splitSource } from '../song/source';
-import { el, formatTime } from './dom';
+import { el } from './dom';
 import { appMark, icon } from './icons';
 
 export interface EditorHost {
@@ -235,8 +235,9 @@ export function createEditor(root: HTMLElement, host: EditorHost): Editor {
     const untitled = current === null && loaded.song !== null && fields.title.trim() === '';
     if (untitled) issues.insertBefore(issueRow(0, 'Give the song a title.', true, offset), issues.firstChild);
     const ok = loaded.song !== null && loaded.timeline !== null && !untitled;
-    if (ok && loaded.song && loaded.timeline) {
-      status.textContent = formatTime(loaded.timeline.total);
+    if (ok) {
+      // Nothing to say: the length has its own field under Info.
+      status.textContent = '';
       status.className = 'sheet-count';
     } else {
       const count = loaded.errors.length + (untitled ? 1 : 0);
