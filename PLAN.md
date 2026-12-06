@@ -101,7 +101,7 @@ second line
 - Prev and Next walk tonight's list. If the song was playing, the next one starts playing from its beginning; only opening the song list pauses. A song picked from outside the list shows no position; Next then goes to the first song of the list. On first run tonight's list is the demo songs.
 - Opening the picker pauses the song. Sorting and search ignore case and accents; titles that do not start with a letter go under #.
 - Cover pictures are decoration only: a small thumbnail on tonight's tiles and a preview in the editor. Only the address is stored with the song; the picture is fetched when online and kept by the service worker once seen. A picture that does not load leaves no gap. Never shown in the lyrics view.
-- Settings screen: repository and token, Sync with its report, About (version, song count, last sync).
+- Settings screen: repository and token, Sync with its report, About (version, release time in the device's local time, commit, song count, last sync).
 - Disable pinch zoom, text selection and the iOS callout on lyrics. Landscape lock via manifest `orientation`.
 - Language of UI chrome: English.
 

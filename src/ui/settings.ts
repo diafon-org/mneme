@@ -2,7 +2,7 @@ import { Library } from '../library';
 import { daysLeft, loadSync, saveSync } from '../store/settings';
 import { githubRemote } from '../sync/github';
 import { runSync } from '../sync/run';
-import { el } from './dom';
+import { el, formatStamp } from './dom';
 import { icon } from './icons';
 
 export interface SettingsHost {
@@ -96,7 +96,7 @@ export function createSettings(root: HTMLElement, host: SettingsHost): Settings 
     state.className = 'sync-state' + (left !== null && left <= WARN_DAYS ? ' warn' : '');
     syncButton.disabled = busy || sync.token === '';
     about.textContent =
-      'Mnẹ́mẹ́ ' + __APP_VERSION__ + ' · ' + (real > 0 ? real + (real === 1 ? ' song' : ' songs') + ' on this device' : 'demo songs only');
+      'Mnẹ́mẹ́ ' + __APP_VERSION__ + ' · released ' + formatStamp(__BUILD_TIME__) + ' · ' + __BUILD_COMMIT__ + ' · ' + (real > 0 ? real + (real === 1 ? ' song' : ' songs') + ' on this device' : 'demo songs only');
   }
 
   function report(lines: string[], bad: boolean): void {

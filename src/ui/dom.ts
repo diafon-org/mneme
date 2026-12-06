@@ -16,3 +16,13 @@ export function formatTime(seconds: number): string {
   const rest = whole % 60;
   return Math.floor(whole / 60) + ':' + (rest < 10 ? '0' : '') + rest;
 }
+
+/** An ISO time as local `2026-12-06 14:05`, for the release line. */
+export function formatStamp(iso: string): string {
+  const date = new Date(iso);
+  if (isNaN(date.getTime())) return iso;
+  const two = (n: number): string => (n < 10 ? '0' : '') + n;
+  return (
+    date.getFullYear() + '-' + two(date.getMonth() + 1) + '-' + two(date.getDate()) + ' ' + two(date.getHours()) + ':' + two(date.getMinutes())
+  );
+}
