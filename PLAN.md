@@ -1,6 +1,6 @@
 # Mnẹ́mẹ́: plan
 
-Offline lyrics prompter for a band's singer. Status: plan agreed 2026-12-06. Build steps 1 to 6 done (parser, timing model, lyrics view with autoscroll and persistence, song picker, Edit tonight, icons, manifest, service worker, song store, editor, Settings, GitHub sync, Pages deploy on the custom domain with HTTPS). Step 2 runs on the real iPad; the picker, the editor, sync, installing from the https address and the offline start are not tried on the device yet. Launch images are not made.
+Offline lyrics prompter for a band's singer. Status: plan agreed 2026-12-06. Build steps 1 to 7 done (parser, timing model, lyrics view with autoscroll and persistence, song picker, Edit tonight, icons, manifest, service worker, song store, editor, Settings, GitHub sync, Pages deploy on the custom domain with HTTPS, Diafon reading mode). Step 2 runs on the real iPad; the picker, the editor, sync, the Diafon mode, installing from the https address and the offline start are not tried on the device yet. Launch images are not made.
 Design mockups (layout B, icon 1): https://claude.ai/artifact/WyTQEr2Wf3kcYBJpopDx7F
 
 ## Name
@@ -96,7 +96,7 @@ second line
 - Only the lyrics and typed text are in mixed case. Every other label, song titles in lists included, is in capitals, one weight, grey where secondary, so the focus stays on the lyrics.
 - Double tap and pinch zoom are blocked (touch events; fast repeated taps on a button still count). Wrap at word boundaries only (`hyphens: none`, `overflow-wrap: normal`); wrapped continuation lines get a hanging indent.
 - Section labels small caps grey; repeat badge amber; instrumental blocks dashed with a countdown.
-- Song picker overlay: tonight's songs as numbered tiles (count, total time), all songs A-Z with search and a letter index, **Edit** button. Also the way to New song and Settings; a song's source opens from the lyrics view.
+- Song picker overlay: tonight's songs as numbered tiles (count, total time), all songs A-Z with search and a letter index, a pencil button to edit tonight's list (buttons in the picker are icons only). Also the way to New song and Settings; a song's source opens from the lyrics view.
 - Edit tonight: left = tonight's list (drag handle, remove ×, total time), right = all songs with + / check, Clear all, Done. Stored on the device only. Clear all needs a second tap within 3 s.
 - Prev and Next walk tonight's list. If the song was playing, the next one starts playing from its beginning; only opening the song list pauses. A song picked from outside the list shows no position; Next then goes to the first song of the list. On first run tonight's list is the demo songs.
 - Opening the picker pauses the song. Sorting and search ignore case and accents; titles that do not start with a letter go under #.
@@ -107,12 +107,15 @@ second line
 
 ## Diafon reading mode
 
-- A rail toggle renders the lyrics in Diafon script instead of standard spelling.
-- Conversion uses the Diafon alphabet spec (`diafon-org/diafon`, `alphabet-spec.json`: points, stage tables, lexicons), vendored at build time with version and sha recorded.
-- `lang: hu`: orthography-to-phoneme stage rules. `lang: en`: lexicon lookup; words not found stay in standard spelling (visually marked).
-- Section names, badges and times are not converted.
-- Fonts: the Diafon web font subset from the alphabet repo, self-hosted and cached by the service worker. Check that combining marks (dot below plus acute, e.g. ẹ́) render on iOS 12.
-- Phase 2: ship the app without it first, keep the toggle hidden behind a flag until conversion is tested on real lyrics.
+Built 2026-12-06. Works in a desktop browser; not tried on the iPad yet.
+
+- The rail toggle (Dë) shows the lyrics in Diafon script instead of standard spelling. The choice is stored and survives a reload. Section names, badges and times are not converted.
+- Conversion runs on the device with the alphabet's reference code, vendored from `diafon-org/diafon` by `scripts/vendor-diafon.mjs` into `src/diafon/vendor/` (commit and hashes in `VERSION.json`). The alphabet repo is only read.
+- `lang: hu`: read by the Hungarian letter rules. No Hungarian or loan dictionary (3 MB, and they need regular expression lookbehind, which Safari 12 lacks). A word the letters cannot read is tried as English, then left as written.
+- `lang: en`: dictionary lookup (American readings). The dictionary is cut to the common words and contractions, about 44 000 words, 0.96 MB (0.3 MB compressed), a separate file fetched on first use and kept by the service worker. Words not found stay in standard spelling, grey with a dotted underline.
+- If the converter cannot load or fails, the lyrics stay in standard spelling.
+- Safari 12 notes: the core uses `String.prototype.matchAll` (polyfilled in `src/diafon/load.ts`) and Unicode classes in regular expressions (Safari 11.1+; the build turns the literals into `RegExp` calls). The build check refuses lookbehind anywhere in the output.
+- Font: Diafon Sans, already the app font. Check on the iPad that combining marks (dot below plus acute, e.g. ẹ́) render.
 
 ## Icon
 
@@ -132,7 +135,7 @@ mneme/
     song/         parser, timing model, validation
     store/        IndexedDB, settings, tonight list
     sync/         GitHub sync
-    diafon/       conversion (phase 2)
+    diafon/       Diafon conversion; vendor/ is copied from the alphabet repo
     ui/           views: lyrics, rail, picker, edit tonight, settings
   public/         manifest, icons, CNAME, demo songs
   songs/          demo songs (source of the shipped demos)
@@ -150,4 +153,4 @@ mneme/
 4. PWA: manifest, service worker, icons, install on the iPad, verify offline and reload-restore.
 5. Song store on the device, in-app editor, Settings, GitHub sync.
 6. GitHub Pages deploy to mneme.diafon.io.
-7. Diafon mode (phase 2).
+7. Diafon mode.

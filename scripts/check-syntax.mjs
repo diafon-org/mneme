@@ -19,6 +19,12 @@ for (const file of files) {
   const code = readFileSync(file, 'utf8');
   let ok = false;
   let lastError;
+  // Safari 12 has no lookbehind; a pattern may also be built from a string, so the text is searched.
+  if (/\(\?<[=!]/.test(code)) {
+    failed = true;
+    console.error('FAIL ' + file + ': regular expression lookbehind');
+    continue;
+  }
   for (const sourceType of ['module', 'script']) {
     try {
       parse(code, { ecmaVersion: 2017, sourceType });

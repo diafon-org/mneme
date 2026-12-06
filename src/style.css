@@ -340,6 +340,33 @@ body {
   border-color: #f5a524;
 }
 
+.rb b {
+  display: block;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 1.25rem;
+}
+
+.rb.on {
+  background: #2a2310;
+  border-color: #f5a524;
+  color: #f5a524;
+}
+
+.rb.on small {
+  color: #f5a524;
+}
+
+.rb.busy {
+  opacity: 0.6;
+}
+
+/* A word the Diafon mode could not read: left as written, set back a little. */
+.unread {
+  color: #a7adb4;
+  border-bottom: 0.0625rem dotted #6e757d;
+}
+
 .rb:disabled {
   opacity: 0.35;
 }

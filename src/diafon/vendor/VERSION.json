@@ -1,0 +1,11 @@
+{
+  "repository": "diafon-org/diafon",
+  "commit": "47467d3",
+  "alphabet": "1.0.0-pre.1",
+  "sha256": {
+    "docs/assets/diafon-core.js": "f69ef74f4d181ec8d0ac5081698474813c080d4b201a571c1563bae2be9c1599",
+    "docs/alphabet-spec.json": "6d28ee6d127d1ec3776d64c12f60b3915922063d4222e2f45a6bc9c2e9936c1f",
+    "data/lexicon/en.json": "cf56b8960e007b83d36e7925ba33119d5b9679fb7764a46f24b761ac9d40b08f"
+  },
+  "englishWords": 44228
+}

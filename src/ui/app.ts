@@ -20,6 +20,8 @@ import { createPicker } from './picker';
 import { createEditor } from './editor';
 import { createSettings } from './settings';
 import { sizeLabel } from './scale';
+import { Converter } from '../diafon/convert';
+import { loadDiafon } from '../diafon/load';
 
 /** Finger travel in px before a touch counts as a drag instead of a tap. */
 const DRAG_SLOP = 8;
@@ -36,6 +38,7 @@ export function startApp(root: HTMLElement, library: Library): void {
   let current: LibrarySong = library.all()[0];
   let time = 0;
   let playing = false;
+  let converter: Converter | null = null;
   let size = 0;
   let speed = 100;
   let lastFrame = 0;
@@ -93,6 +96,7 @@ export function startApp(root: HTMLElement, library: Library): void {
   const speedReadout = el('span', 'readout strong');
   rail.appendChild(speedReadout);
   const slowerButton = button('big', 'Slower', '−', () => setSpeed(speed - SPEED_STEP));
+  const diafonButton = button('', 'Diafon script', '<b>Dë</b><small>Diafon</small>', () => setDiafon(!state.diafon));
   const playButton = button('play', 'Play', icon('play', 30), () => toggle());
 
   root.appendChild(main);
@@ -133,6 +137,8 @@ export function startApp(root: HTMLElement, library: Library): void {
   function showControls(): void {
     sizeReadout.textContent = sizeLabel(SIZES[size], SIZES[DEFAULT_PREFS.size]);
     speedReadout.textContent = speed + '%';
+    diafonButton.className = 'rb' + (state.diafon ? ' on' : '');
+    diafonButton.setAttribute('aria-pressed', state.diafon ? 'true' : 'false');
     largerButton.disabled = size >= SIZES.length - 1;
     smallerButton.disabled = size <= 0;
     fasterButton.disabled = speed >= SPEED_MAX;
@@ -179,6 +185,43 @@ export function startApp(root: HTMLElement, library: Library): void {
     frame = window.requestAnimationFrame(tick);
   }
 
+  /** Draws the current song again (script changed) without losing the place. */
+  function redraw(): void {
+    view.render(current.song, current.timeline, state.diafon ? converter : null);
+    view.setFontSize(SIZES[size]);
+    view.setTime(time);
+    view.layout();
+    shownSecond = -1;
+    showChrome();
+  }
+
+  /**
+   * Diafon reading mode. The converter is fetched on first use; until it is
+   * there, and if it cannot be loaded, the lyrics stay in their usual spelling.
+   */
+  function setDiafon(on: boolean): void {
+    state.diafon = on;
+    saveState(state);
+    showControls();
+    if (!on || converter) {
+      redraw();
+      return;
+    }
+    diafonButton.className = 'rb busy';
+    loadDiafon().then(
+      (loaded) => {
+        converter = loaded;
+        showControls();
+        if (state.diafon) redraw();
+      },
+      () => {
+        state.diafon = false;
+        saveState(state);
+        showControls();
+      },
+    );
+  }
+
   function setSize(next: number): void {
     next = Math.min(SIZES.length - 1, Math.max(0, next));
     if (next === size) return;
@@ -215,7 +258,7 @@ export function startApp(root: HTMLElement, library: Library): void {
       tick.style.left = (start / entry.timeline.total) * 100 + '%';
       ticks.appendChild(tick);
     });
-    view.render(entry.song, entry.timeline);
+    view.render(entry.song, entry.timeline, state.diafon ? converter : null);
     view.setFontSize(SIZES[size]);
     shownSecond = -1;
     time = Math.min(entry.timeline.total, Math.max(0, at));
@@ -396,4 +439,5 @@ export function startApp(root: HTMLElement, library: Library): void {
   const saved = loadPosition();
   const start = find(state.songId) || find(tonight()[0] || null) || library.all()[0];
   open(start, saved && saved.songId === start.id ? saved.time : 0);
+  if (state.diafon) setDiafon(true);
 }

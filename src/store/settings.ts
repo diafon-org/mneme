@@ -18,6 +18,8 @@ export interface AppState {
   songs: { [id: string]: Partial<Prefs> };
   /** Tonight's list as song ids, in order. Null until it is first set. */
   tonight: string[] | null;
+  /** Lyrics shown in Diafon script. */
+  diafon: boolean;
 }
 
 export interface SavedPosition {
@@ -47,8 +49,9 @@ export function clampSpeed(value: unknown, fallback: number): number {
 
 /** Turns whatever was stored (older version, hand-edited, damaged) into a valid state. Pure. */
 export function sanitizeState(raw: unknown): AppState {
-  const state: AppState = { songId: null, defaults: { size: DEFAULT_PREFS.size, speed: DEFAULT_PREFS.speed }, songs: {}, tonight: null };
+  const state: AppState = { songId: null, defaults: { size: DEFAULT_PREFS.size, speed: DEFAULT_PREFS.speed }, songs: {}, tonight: null, diafon: false };
   if (!isObject(raw)) return state;
+  state.diafon = raw.diafon === true;
   if (typeof raw.songId === 'string') state.songId = raw.songId;
   if (isObject(raw.defaults)) {
     state.defaults.size = clampSize(raw.defaults.size, DEFAULT_PREFS.size);

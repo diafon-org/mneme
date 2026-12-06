@@ -4,7 +4,7 @@ import { clampSpeed, daysLeft, prefsFor, sanitizePosition, sanitizeState, saniti
 describe('stored state', () => {
   it('starts from defaults when nothing usable is stored', () => {
     for (const raw of [null, undefined, 'x', 3, [], { defaults: 'no', songs: [] }]) {
-      expect(sanitizeState(raw)).toEqual({ songId: null, defaults: { size: 2, speed: 100 }, songs: {}, tonight: null });
+      expect(sanitizeState(raw)).toEqual({ songId: null, defaults: { size: 2, speed: 100 }, songs: {}, tonight: null, diafon: false });
     }
   });
   it('keeps valid values and repairs the rest', () => {
@@ -18,6 +18,7 @@ describe('stored state', () => {
       defaults: { size: 5, speed: 85 },
       songs: { a: { size: 1 }, b: { speed: 200, size: 5 } },
       tonight: null,
+      diafon: false,
     });
   });
   it('a song uses its own values where set, the defaults otherwise', () => {

@@ -1,3 +1,4 @@
+import { Converter } from '../diafon/convert';
 import { buildScrollMap, locate, offsetAt, ScrollMap, Song, timeAt, Timeline } from '../song';
 import { el, formatTime } from './dom';
 
@@ -42,8 +43,8 @@ export class LyricsView {
     this.root.appendChild(this.guide);
   }
 
-  /** Builds the DOM for a song. Call `layout` afterwards. */
-  render(song: Song, timeline: Timeline): void {
+  /** Builds the DOM for a song, in Diafon script when a converter is given. Call `layout` afterwards. */
+  render(song: Song, timeline: Timeline, converter?: Converter | null): void {
     this.timeline = timeline;
     this.content.textContent = '';
     this.dimEls = [];
@@ -94,7 +95,16 @@ export class LyricsView {
       if (instrumental && section.time !== null) box(s, -1, section.repeat * section.time);
       section.items.forEach((item, i) => {
         if (item.kind === 'line') {
-          const line = el('p', 'ln', item.text);
+          const line = el('p', 'ln');
+          if (converter) {
+            // Diafon script; what could not be read stays as written, marked.
+            converter.line(item.text, song.lang).forEach((part) => {
+              if (part.plain) line.appendChild(el('span', 'unread', part.text));
+              else line.appendChild(document.createTextNode(part.text));
+            });
+          } else {
+            line.textContent = item.text;
+          }
           fragment.appendChild(line);
           place(line, s, i);
         } else if (item.kind === 'pause') {

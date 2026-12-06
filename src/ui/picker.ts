@@ -162,7 +162,7 @@ export function createPicker(root: HTMLElement, host: PickerHost): Picker {
     const left = el('div', 'pane pane-tonight');
     const bar = el('div', 'pane-bar');
     const caption = el('div', 'caption');
-    const edit = button('pill', 'Edit tonight', icon('edit', 18) + '<span>Edit</span>', showEdit);
+    const edit = button('sq', 'Edit tonight', icon('edit', 24), showEdit);
     bar.appendChild(caption);
     bar.appendChild(edit);
     const tiles = el('div', 'tiles scroll');
