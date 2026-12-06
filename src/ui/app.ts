@@ -11,23 +11,11 @@ import {
   SPEED_MIN,
   SPEED_STEP,
 } from '../store/settings';
+import { pruneList, sortByTitle } from '../store/tonight';
 import { el, formatTime } from './dom';
+import { icon } from './icons';
 import { LyricsView } from './lyrics';
-
-const ICONS = {
-  songs: '<path d="M4 6h16M4 12h16M4 18h10"/>',
-  prev: '<path d="M6 15l6-6 6 6"/>',
-  next: '<path d="M6 9l6 6 6-6"/>',
-  play: '<path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/>',
-  pause: '<path d="M6 5h4v14H6zM14 5h4v14h-4z" fill="currentColor" stroke="none"/>',
-};
-
-function icon(name: keyof typeof ICONS, size: number): string {
-  return (
-    '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
-    'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[name] + '</svg>'
-  );
-}
+import { createPicker } from './picker';
 
 /** Finger travel in px before a touch counts as a drag instead of a tap. */
 const DRAG_SLOP = 8;
@@ -37,9 +25,14 @@ const SAVE_EVERY_MS = 1000;
 
 export function startApp(root: HTMLElement, library: LibrarySong[]): void {
   const state: AppState = loadState();
-  // Until the picker exists, tonight's list is the whole library.
-  const list = library;
-  let current = 0;
+  const all: LibrarySong[] = sortByTitle(
+    library.map((entry) => ({ id: entry.id, title: entry.song.title, entry })),
+  ).map((item) => item.entry);
+  const ids = all.map((entry) => entry.id);
+  // First run: the demo songs are tonight's list, so Prev and Next have something to do.
+  const tonight = (): string[] => state.tonight || [];
+  state.tonight = pruneList(state.tonight || library.filter((entry) => entry.id.indexOf('demo/') === 0).map((entry) => entry.id), ids);
+  let current: LibrarySong = all[0];
   let time = 0;
   let playing = false;
   let size = 0;
@@ -78,10 +71,12 @@ export function startApp(root: HTMLElement, library: LibrarySong[]): void {
     rail.appendChild(node);
     return node;
   };
-  const songsButton = button('', 'Song list', icon('songs', 24) + '<small>Songs</small>', () => undefined);
-  songsButton.disabled = true; // build step 3
-  const prevButton = button('', 'Previous song', icon('prev', 24) + '<small>Prev</small>', () => go(current - 1));
-  const nextButton = button('', 'Next song', icon('next', 24) + '<small>Next</small>', () => go(current + 1));
+  button('', 'Song list', icon('songs', 24) + '<small>Songs</small>', () => {
+    setPlaying(false);
+    picker.open();
+  });
+  const prevButton = button('', 'Previous song', icon('prev', 24) + '<small>Prev</small>', () => step(-1));
+  const nextButton = button('', 'Next song', icon('next', 24) + '<small>Next</small>', () => step(1));
   rail.appendChild(el('div', 'sep'));
   const largerButton = button('big', 'Larger text', 'A+', () => setSize(size + 1));
   const sizeReadout = el('span', 'readout');
@@ -98,7 +93,8 @@ export function startApp(root: HTMLElement, library: LibrarySong[]): void {
   root.appendChild(rail);
 
   // State
-  const song = (): LibrarySong => list[current];
+  const song = (): LibrarySong => current;
+  const place = (): number => tonight().indexOf(current.id);
   const total = (): number => song().timeline.total;
 
   function remember(): void {
@@ -135,8 +131,13 @@ export function startApp(root: HTMLElement, library: LibrarySong[]): void {
     smallerButton.disabled = size <= 0;
     fasterButton.disabled = speed >= SPEED_MAX;
     slowerButton.disabled = speed <= SPEED_MIN;
-    prevButton.disabled = current <= 0;
-    nextButton.disabled = current >= list.length - 1;
+    const at = place();
+    const count = tonight().length;
+    // A song picked from outside tonight's list has no number; Next then leads into the list.
+    position.textContent = at >= 0 ? at + 1 + ' / ' + count : '';
+    position.style.display = at >= 0 ? '' : 'none';
+    prevButton.disabled = at <= 0;
+    nextButton.disabled = at < 0 ? count === 0 : at >= count - 1;
     playButton.innerHTML = icon(playing ? 'pause' : 'play', 30);
     playButton.setAttribute('aria-label', playing ? 'Pause' : 'Play');
   }
@@ -192,14 +193,12 @@ export function startApp(root: HTMLElement, library: LibrarySong[]): void {
     showControls();
   }
 
-  function open(index: number, at: number): void {
+  function open(entry: LibrarySong, at: number): void {
     setPlaying(false);
-    current = index;
-    const entry = song();
+    current = entry;
     const prefs = prefsFor(state, entry.id);
     size = prefs.size;
     speed = prefs.speed;
-    position.textContent = current + 1 + ' / ' + list.length;
     title.textContent = entry.song.title;
     ticks.textContent = '';
     entry.timeline.sectionStarts.forEach((start) => {
@@ -220,10 +219,31 @@ export function startApp(root: HTMLElement, library: LibrarySong[]): void {
     rememberPosition();
   }
 
-  function go(index: number): void {
-    if (index < 0 || index >= list.length || index === current) return;
-    open(index, 0);
+  function find(id: string | null): LibrarySong | null {
+    for (let i = 0; i < all.length; i++) if (all[i].id === id) return all[i];
+    return null;
   }
+
+  function step(delta: number): void {
+    const at = place();
+    const target = find(tonight()[at < 0 ? (delta > 0 ? 0 : -1) : at + delta] || null);
+    if (target && target !== current) open(target, 0);
+  }
+
+  const picker = createPicker(root, {
+    library: () => all,
+    tonight,
+    setTonight: (next) => {
+      state.tonight = pruneList(next, ids);
+      saveState(state);
+      showControls();
+    },
+    currentId: () => current.id,
+    choose: (id) => {
+      const target = find(id);
+      if (target && target !== current) open(target, 0);
+    },
+  });
 
   // Drag and tap on the lyrics. Touch events, because iOS 12 has no Pointer Events.
   let pressY = 0;
@@ -290,15 +310,29 @@ export function startApp(root: HTMLElement, library: LibrarySong[]): void {
     rememberPosition();
   });
   window.addEventListener('keydown', (event) => {
+    if (picker.isOpen()) {
+      if (event.key === 'Escape') picker.close();
+      return;
+    }
     if (event.key === ' ') toggle();
-    else if (event.key === 'ArrowRight') go(current + 1);
-    else if (event.key === 'ArrowLeft') go(current - 1);
+    else if (event.key === 'ArrowRight') step(1);
+    else if (event.key === 'ArrowLeft') step(-1);
     else return;
     event.preventDefault();
   });
 
   // No page scrolling, rubber band or pinch zoom anywhere in the app.
-  document.addEventListener('touchmove', (event) => event.preventDefault(), { passive: false });
+  // The lists in the picker are the exception: they scroll natively, except while a row is dragged.
+  document.addEventListener(
+    'touchmove',
+    (event) => {
+      const target = event.target as Element | null;
+      const list = target && target.closest ? target.closest('.scroll') : null;
+      if (list && list.className.indexOf('sorting') < 0) return;
+      event.preventDefault();
+    },
+    { passive: false },
+  );
   document.addEventListener('gesturestart', (event) => event.preventDefault());
 
   // iOS 12 reloads a home-screen app when it is switched away: save on the way out.
@@ -318,7 +352,6 @@ export function startApp(root: HTMLElement, library: LibrarySong[]): void {
 
   // Restore where the singer left off, paused.
   const saved = loadPosition();
-  let start = 0;
-  for (let i = 0; i < list.length; i++) if (list[i].id === state.songId) start = i;
-  open(start, saved && saved.songId === list[start].id ? saved.time : 0);
+  const start = find(state.songId) || find(tonight()[0] || null) || all[0];
+  open(start, saved && saved.songId === start.id ? saved.time : 0);
 }

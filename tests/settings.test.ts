@@ -4,7 +4,7 @@ import { clampSpeed, prefsFor, sanitizePosition, sanitizeState } from '../src/st
 describe('stored state', () => {
   it('starts from defaults when nothing usable is stored', () => {
     for (const raw of [null, undefined, 'x', 3, [], { defaults: 'no', songs: [] }]) {
-      expect(sanitizeState(raw)).toEqual({ songId: null, defaults: { size: 2, speed: 100 }, songs: {} });
+      expect(sanitizeState(raw)).toEqual({ songId: null, defaults: { size: 2, speed: 100 }, songs: {}, tonight: null });
     }
   });
   it('keeps valid values and repairs the rest', () => {
@@ -17,12 +17,18 @@ describe('stored state', () => {
       songId: 'a',
       defaults: { size: 5, speed: 85 },
       songs: { a: { size: 1 }, b: { speed: 200, size: 5 } },
+      tonight: null,
     });
   });
   it('a song uses its own values where set, the defaults otherwise', () => {
     const state = sanitizeState({ defaults: { size: 3, speed: 90 }, songs: { a: { speed: 120 } } });
     expect(prefsFor(state, 'a')).toEqual({ size: 3, speed: 120 });
     expect(prefsFor(state, 'new')).toEqual({ size: 3, speed: 90 });
+  });
+  it('keeps tonight\'s list, without repeats or junk', () => {
+    expect(sanitizeState({ tonight: ['b', 'a', 'b', 3, null] }).tonight).toEqual(['b', 'a']);
+    expect(sanitizeState({ tonight: [] }).tonight).toEqual([]);
+    expect(sanitizeState({ tonight: 'x' }).tonight).toBeNull();
   });
   it('speed stays on the 5 % grid between 0 and 200', () => {
     expect(clampSpeed(0, 100)).toBe(0);

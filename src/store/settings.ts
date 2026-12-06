@@ -16,6 +16,8 @@ export interface AppState {
   defaults: Prefs;
   /** Per-song overrides of the defaults. */
   songs: { [id: string]: Partial<Prefs> };
+  /** Tonight's list as song ids, in order. Null until it is first set. */
+  tonight: string[] | null;
 }
 
 export interface SavedPosition {
@@ -45,7 +47,7 @@ export function clampSpeed(value: unknown, fallback: number): number {
 
 /** Turns whatever was stored (older version, hand-edited, damaged) into a valid state. Pure. */
 export function sanitizeState(raw: unknown): AppState {
-  const state: AppState = { songId: null, defaults: { size: DEFAULT_PREFS.size, speed: DEFAULT_PREFS.speed }, songs: {} };
+  const state: AppState = { songId: null, defaults: { size: DEFAULT_PREFS.size, speed: DEFAULT_PREFS.speed }, songs: {}, tonight: null };
   if (!isObject(raw)) return state;
   if (typeof raw.songId === 'string') state.songId = raw.songId;
   if (isObject(raw.defaults)) {
@@ -61,6 +63,9 @@ export function sanitizeState(raw: unknown): AppState {
       if (entry.speed !== undefined) prefs.speed = clampSpeed(entry.speed, state.defaults.speed);
       state.songs[id] = prefs;
     }
+  }
+  if (Array.isArray(raw.tonight)) {
+    state.tonight = raw.tonight.filter((id, i, all) => typeof id === 'string' && all.indexOf(id) === i);
   }
   return state;
 }

@@ -1,6 +1,6 @@
 # Mnẹ́mẹ́: plan
 
-Offline lyrics prompter for a band's singer. Status: plan agreed 2026-12-06. Build steps 1 and 2 done (parser, timing model, lyrics view with autoscroll and persistence); step 2 still needs the check on the real iPad.
+Offline lyrics prompter for a band's singer. Status: plan agreed 2026-12-06. Build steps 1 to 3 done (parser, timing model, lyrics view with autoscroll and persistence, song picker, Edit tonight). Step 2 runs on the real iPad; step 3 is not tried there yet. The home screen icon and the iOS full-screen meta tags from step 4 are in; manifest and service worker are not.
 Design mockups (layout B, icon 1): https://claude.ai/artifact/WyTQEr2Wf3kcYBJpopDx7F
 
 ## Name
@@ -90,7 +90,9 @@ second line
 - Text sizes: 6 steps, 28, 34, 42, 50, 56, 64 px. Wrap at word boundaries only (`hyphens: none`, `overflow-wrap: normal`); wrapped continuation lines get a hanging indent.
 - Section labels small caps grey; repeat badge amber; instrumental blocks dashed with a countdown.
 - Song picker overlay: tonight's songs as numbered tiles (count, total time), all songs A-Z with search and a letter index, **Edit** button.
-- Edit tonight: left = tonight's list (drag handle, remove ×, total time), right = all songs with + / check, Clear all, Done. Stored on the device only.
+- Edit tonight: left = tonight's list (drag handle, remove ×, total time), right = all songs with + / check, Clear all, Done. Stored on the device only. Clear all needs a second tap within 3 s.
+- Prev and Next walk tonight's list. A song picked from outside the list shows no position; Next then goes to the first song of the list. On first run tonight's list is the demo songs.
+- Opening the picker pauses the song. Sorting and search ignore case and accents; titles that do not start with a letter go under #.
 - Settings screen: Drive folder link, Update songs, Import file, About (version, song count, last update).
 - Disable pinch zoom, text selection and the iOS callout on lyrics. Landscape lock via manifest `orientation`.
 - Language of UI chrome: English.
