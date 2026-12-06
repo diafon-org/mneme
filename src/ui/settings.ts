@@ -1,6 +1,7 @@
 import { Library } from '../library';
 import { LyricsFont, daysLeft, loadSync, saveSync } from '../store/settings';
 import { githubRemote } from '../sync/github';
+import { beginSync, endSync, isSyncing } from '../sync/lock';
 import { runSync } from '../sync/run';
 import { askConflict } from '../sync/upload';
 import { el, formatStamp } from './dom';
@@ -238,6 +239,8 @@ export function createSettings(root: HTMLElement, host: SettingsHost): Settings 
 
   let open = false;
   let busy = false;
+  // A sync that ended while Settings was closed: its report waits for the next look.
+  let unseen = false;
 
   function store(): void {
     const sync = loadSync();
@@ -262,7 +265,7 @@ export function createSettings(root: HTMLElement, host: SettingsHost): Settings 
     fontButtons.forEach((node, i) => (node.className = 'tab' + (fontChoices[i] === host.font() ? ' on' : '')));
     state.textContent = parts.join(' ');
     state.className = 'sync-state' + (left !== null && left <= WARN_DAYS ? ' warn' : '');
-    syncButton.disabled = busy || sync.token === '';
+    syncButton.disabled = busy || isSyncing() || sync.token === '';
     about.textContent =
       'Mnẹ́mẹ́ ' + __APP_VERSION__ + ' · released ' + formatStamp(__BUILD_TIME__) + ' · ' + __BUILD_COMMIT__ + ' · ' + (real > 0 ? real + (real === 1 ? ' song' : ' songs') + ' on this device' : 'demo songs only');
   }
@@ -280,7 +283,7 @@ export function createSettings(root: HTMLElement, host: SettingsHost): Settings 
   );
 
   syncButton.addEventListener('click', () => {
-    if (busy) return;
+    if (busy || !beginSync()) return;
     store();
     const sync = loadSync();
     busy = true;
@@ -314,6 +317,8 @@ export function createSettings(root: HTMLElement, host: SettingsHost): Settings 
       .then((outcome) =>
         host.library.reload().then(() => {
           busy = false;
+          endSync();
+          unseen = !open;
           report(outcome.lines, outcome.bad);
           show();
           host.changed();
@@ -340,7 +345,9 @@ export function createSettings(root: HTMLElement, host: SettingsHost): Settings 
       repo.input.value = sync.repo;
       token.input.value = sync.token;
       expires.input.value = sync.expires;
-      reportBox.textContent = '';
+      // A running sync keeps its progress line, and one that ended meanwhile shows how it went.
+      if (!busy && !unseen) reportBox.textContent = '';
+      unseen = false;
       setupState.textContent = '';
       hideCode();
       overlay.style.display = '';

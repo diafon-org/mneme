@@ -1,6 +1,7 @@
 import { Library } from '../library';
 import { loadSync } from '../store/settings';
 import { githubRemote } from './github';
+import { beginSync, endSync } from './lock';
 import { runSync, SyncOptions } from './run';
 
 /**
@@ -34,6 +35,7 @@ export function uploadChanges(library: Library): Promise<string | null> {
   if (navigator.onLine === false) {
     return Promise.resolve('Saved on this device. No network: upload it later from the song list.');
   }
+  if (!beginSync()) return Promise.resolve('Saved on this device. A sync is running: upload it from the song list when that has ended.');
   let tookTheirs = false;
   return runSync(library.db, githubRemote(sync.repo, sync.token), {
     pushOnly: true,
@@ -53,5 +55,14 @@ export function uploadChanges(library: Library): Promise<string | null> {
       }),
     (error: Error) =>
       library.reload().then(() => 'Saved on this device. Not uploaded: ' + (error.message || 'no connection') + '.'),
+  ).then(
+    (line) => {
+      endSync();
+      return line;
+    },
+    (error) => {
+      endSync();
+      throw error;
+    },
   );
 }
