@@ -250,8 +250,13 @@ export function createPicker(root: HTMLElement, host: PickerHost): Picker {
 
     const head = el('div', 'sheet-head');
     head.appendChild(el('h1', 'sheet-title', 'Edit tonight'));
-    const count = el('span', 'sheet-count');
-    head.appendChild(count);
+    // The same search as when choosing a song, in the same place.
+    head.appendChild(
+      searchBox('Search ' + host.library().length + ' songs', (value) => {
+        query = value;
+        drawAll();
+      }),
+    );
     // Clearing a set list by accident right before a gig would hurt: ask for a second tap.
     let armed = 0;
     const clear = button('pill', 'Clear all', '<span>Clear all</span>', () => {
@@ -277,19 +282,16 @@ export function createPicker(root: HTMLElement, host: PickerHost): Picker {
 
     const body = el('div', 'sheet-body');
     const left = el('div', 'pane pane-edit');
-    left.appendChild(el('div', 'caption', 'Tonight · drag to reorder'));
+    const caption = el('div', 'caption');
+    left.appendChild(caption);
     const rows = el('div', 'rows scroll');
     left.appendChild(rows);
 
-    const right = el('div', 'pane pane-add');
-    right.appendChild(
-      searchBox('Search, then tap a song to add or remove', (value) => {
-        query = value;
-        drawAll();
-      }),
-    );
+    const right = el('div', 'pane pane-all adding');
     const all = el('div', 'all scroll');
+    const indexSlot = el('div', 'letters-slot');
     right.appendChild(all);
+    right.appendChild(indexSlot);
 
     body.appendChild(left);
     body.appendChild(right);
@@ -299,7 +301,7 @@ export function createPicker(root: HTMLElement, host: PickerHost): Picker {
     function drawAll(): void {
       const keep = all.scrollTop;
       const tonight = host.tonight();
-      fillAll(all, (entry) => {
+      const heads = fillAll(all, (entry) => {
         const at = tonight.indexOf(entry.id);
         const row = el('button', 'li' + (at >= 0 ? ' picked' : ''));
         row.type = 'button';
@@ -315,6 +317,8 @@ export function createPicker(root: HTMLElement, host: PickerHost): Picker {
         });
         return row;
       });
+      indexSlot.textContent = '';
+      if (query === '' && Object.keys(heads).length > 1) indexSlot.appendChild(letterIndex(all, heads));
       all.scrollTop = keep;
     }
 
@@ -450,7 +454,7 @@ export function createPicker(root: HTMLElement, host: PickerHost): Picker {
     sheet.onmouseleave = () => endDrag(false);
 
     refresh = () => {
-      count.textContent = summary();
+      caption.textContent = 'Tonight · ' + summary() + ' · drag to reorder';
       drawRows();
       drawAll();
     };

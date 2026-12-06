@@ -477,8 +477,7 @@ body {
 }
 
 .pane-tonight,
-.pane-edit,
-.pane-add {
+.pane-edit {
   flex-direction: column;
 }
 
@@ -653,11 +652,6 @@ body {
   -webkit-appearance: none;
 }
 
-.pane-add > .search {
-  flex: none;
-  margin: 0.75rem 1rem 0.25rem;
-}
-
 /* Tonight's tiles */
 .tiles {
   flex: 1;
@@ -757,10 +751,6 @@ body {
   padding: 0.375rem 0.5rem 0.75rem;
 }
 
-.pane-add > .all {
-  padding: 0 0.75rem 0.75rem;
-}
-
 .ltr {
   padding: 0.625rem 0.75rem 0.25rem;
   font-size: 0.8125rem;
@@ -780,7 +770,7 @@ body {
   color: #d6d9dc;
 }
 
-.pane-add .li {
+.adding .li {
   padding-right: 0.25rem;
 }
 
