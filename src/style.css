@@ -365,10 +365,15 @@ body {
   opacity: 0.35;
 }
 
+.spring {
+  flex: 1 1 0.75rem;
+  min-height: 0.5rem;
+}
+
 .rb.play {
   flex: 1.4 1 4.5rem;
   max-height: 5.25rem;
-  margin: auto 0 0;
+  margin: 0;
   border: 0;
   background: #f5a524;
   color: #0e0f11;

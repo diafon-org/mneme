@@ -97,7 +97,10 @@ export function startApp(root: HTMLElement, library: Library): void {
   const speedReadout = el('span', 'readout strong');
   rail.appendChild(speedReadout);
   const slowerButton = button('big', 'Slower', '−', () => setSpeed(speed - SPEED_STEP));
+  // On its own, halfway between the controls and Play: not next to anything tapped during a song.
+  rail.appendChild(el('div', 'spring'));
   const diafonButton = button('', 'Diafon script', diafonMark(34), () => setDiafon(!state.diafon));
+  rail.appendChild(el('div', 'spring'));
   const playButton = button('play', 'Play', icon('play', 30), () => toggle());
 
   root.appendChild(main);
