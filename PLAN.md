@@ -27,7 +27,7 @@ Design mockups (layout B, icon 1): https://claude.ai/artifact/WyTQEr2Wf3kcYBJpop
 Decided 2026-12-06, replacing Google Docs and Drive.
 
 - Songs are plain `.txt` files in `songs/` of the private repository `diafon-org/mneme-songs`, one file per song. The file name is the song's id. Nothing from that repository is ever copied into this one.
-- The app is also the editor, in two parts: **Info** (the header as a form: title, artist, language, key, duration, cover picture, other header lines) and **Lyrics** (the flow as text). Both are joined and parsed while typing; errors say Info or the lyrics line number. Editing Info never changes the lyrics text. A song with errors cannot be saved over a good one. New song (from a template), Delete (with confirmation).
+- The app is also the editor, in two parts: **Info** (the header as a form: title, artist, language, key, duration, cover picture; other header lines are kept untouched and not shown) and **Lyrics** (the flow as text). Both are joined and parsed while typing; errors say Info or the lyrics line number. Editing Info never changes the lyrics text. A song with errors cannot be saved over a good one. New song (from a template), Delete (with confirmation).
 - On the device songs live in IndexedDB (localStorage for small settings), so everything works offline, editing included. Demo songs ship with the app and are shown only while the library is empty.
 - **Sync** button (needs Wi-Fi) talks to the GitHub REST API, which allows cross-origin requests:
   - Pull: one tree listing with a hash per file; only files whose hash changed are fetched.
@@ -64,7 +64,7 @@ second line
 [Chorus] x2
 ```
 
-- Header: `title` (defaults to the Doc name), `lang` (`hu` default, `en`; drives Diafon), `key`, `duration` (`m:ss` or seconds). Optional, informational: `artist` (shown and searched in the picker), `cover` (an https address of a picture), `mbid` (MusicBrainz recording the metadata came from), `meta` (note on guessed metadata), `source`. Other unknown keys are kept and ignored.
+- Header: `title` (defaults to the Doc name), `lang` (`hu` default, `en`; drives Diafon), `key`, `duration` (`m:ss` or seconds). Optional, informational: `artist` (shown and searched in the picker), `cover` (an https address of a picture), `mbid` (MusicBrainz recording the metadata came from), `meta` (note on guessed or estimated metadata). Other unknown keys are kept and ignored.
 - `[Name]` starts a section. Any name, any language.
 - `{m:ss}` after a section name (or on its own line) marks an instrumental placeholder with a fixed time; a section with only a time renders as a dashed block with a countdown.
 - `{m:ss}` on a section header that has lyric lines overrides that section's time budget. On its own line among the lyrics it is a pause inside the section (dashed block), not an override; its time is added on top of the header time.

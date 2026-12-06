@@ -135,18 +135,6 @@ export function createEditor(root: HTMLElement, host: EditorHost): Editor {
   });
   langField.appendChild(langs);
   form.insertBefore(langField, inputs.key.parentNode);
-  const otherField = el('label', 'field');
-  otherField.appendChild(el('span', 'field-label', 'Other header lines'));
-  const other = el('textarea', 'other');
-  other.rows = 3;
-  other.setAttribute('autocomplete', 'off');
-  other.setAttribute('autocorrect', 'off');
-  other.setAttribute('autocapitalize', 'off');
-  other.spellcheck = false;
-  other.addEventListener('input', check);
-  otherField.appendChild(other);
-  otherField.appendChild(el('span', 'field-hint', 'key: value, one per line. Kept with the song, not used by the app.'));
-  form.appendChild(otherField);
   const cover = el('img', 'cover-preview');
   cover.alt = '';
   cover.addEventListener('error', () => {
@@ -171,6 +159,8 @@ export function createEditor(root: HTMLElement, host: EditorHost): Editor {
   let original = '';
   let lang = 'hu';
   let shownCover = '';
+  // Header lines the form has no field for (mbid, meta): kept as they are, not shown.
+  let otherLines = '';
 
   function meta(): Meta {
     const value = emptyMeta();
@@ -178,7 +168,7 @@ export function createEditor(root: HTMLElement, host: EditorHost): Editor {
       value[spec.key] = inputs[spec.key].value;
     });
     value.lang = lang;
-    value.other = other.value;
+    value.other = otherLines;
     return value;
   }
 
@@ -243,7 +233,6 @@ export function createEditor(root: HTMLElement, host: EditorHost): Editor {
     disarm();
     area.blur();
     FIELDS.forEach((spec) => inputs[spec.key].blur());
-    other.blur();
     overlay.style.display = 'none';
     host.closed(changed ? id : null);
   }
@@ -259,7 +248,7 @@ export function createEditor(root: HTMLElement, host: EditorHost): Editor {
         inputs[spec.key].value = parts.meta[spec.key];
       });
       lang = parts.meta.lang.toLowerCase() === 'en' ? 'en' : 'hu';
-      other.value = parts.meta.other;
+      otherLines = parts.meta.other;
       area.value = parts.flow;
       // Compared in joined form, so reordering the header alone is not a change.
       original = text();

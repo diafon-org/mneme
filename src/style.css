@@ -977,25 +977,6 @@ span.ib svg {
   margin-right: 1.25rem;
 }
 
-.other {
-  display: block;
-  box-sizing: border-box;
-  width: 100%;
-  margin: 0;
-  padding: 0.625rem 0.875rem;
-  border: 0.0625rem solid #2b2f35;
-  border-radius: 0.75rem;
-  outline: none;
-  resize: none;
-  background: #0e0f11;
-  color: #f2f2f0;
-  font: 1.0625rem/1.4 'Diafon Mono', Menlo, 'Courier New', monospace;
-  -webkit-appearance: none;
-  appearance: none;
-  -webkit-user-select: text;
-  user-select: text;
-}
-
 .cover-preview {
   float: right;
   width: 10rem;
