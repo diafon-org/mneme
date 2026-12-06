@@ -29,7 +29,7 @@ export function uniqueId(base: string, taken: string[]): string {
   return base + '-' + n;
 }
 
-export const NEW_SONG_TEMPLATE = 'title: \nlang: hu\nduration: 3:30\n---\n[Intro] {0:10}\n\n[Verse 1]\n\n\n[Chorus]\n\n';
+export const NEW_SONG_TEMPLATE = 'title: \nlang: hu\n---\n[Intro] {0:10}\n\n[Verse 1]\n\n\n[Chorus]\n\n';
 
 function build(id: string, text: string, demo: boolean, dirty: boolean): LibrarySong | null {
   const loaded = loadSong(text, id);

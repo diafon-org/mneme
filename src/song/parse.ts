@@ -237,7 +237,8 @@ export function parseSong(text: string, fallbackTitle?: string): ParseResult {
     errors.push({ line: separator + 1, message: 'The song is empty.' });
   }
   if (song.duration === null && errors.length === 0) {
-    warnings.push({ line: 1, message: 'No duration in the header, using 4 s per line.' });
+    // The scroll speed comes from it; a guess per line was never close enough to sing to.
+    errors.push({ line: 1, message: 'The song needs a duration (m:ss).' });
   }
 
   // Keep the reading order of the source in the report.

@@ -60,9 +60,14 @@ describe('demo songs', () => {
 
 describe('header', () => {
   it('applies defaults', () => {
-    const result = parseSong('---\n[A]\nla', 'Doc name');
-    expect(result.song).toMatchObject({ title: 'Doc name', lang: 'hu', key: null, duration: null });
-    expect(result.warnings).toEqual([{ line: 1, message: expect.stringContaining('duration') }]);
+    const result = parseSong('duration: 60\n---\n[A]\nla', 'Doc name');
+    expect(result.song).toMatchObject({ title: 'Doc name', lang: 'hu', key: null, duration: 60 });
+    expect(result.warnings).toEqual([]);
+  });
+  it('refuses a song without a duration', () => {
+    const result = parseSong('title: T\n---\n[A]\nla');
+    expect(result.song).toBeNull();
+    expect(result.errors).toEqual([{ line: 1, message: expect.stringContaining('duration') }]);
   });
   it('keeps unknown keys and ignores case', () => {
     const s = ok('[A]\nla', 'Title: X\nTempo: 120\nLANG: EN\nduration: 90');

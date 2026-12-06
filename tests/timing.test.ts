@@ -67,10 +67,10 @@ describe('buildTimeline', () => {
     ]);
     expect(lengths(t)).toEqual([10, 10, 10]);
   });
-  it('without a duration uses 4 s per line', () => {
+  it('a song without a duration has no timeline', () => {
     const loaded = loadSong('title: T\n---\n[I] {0:10}\n[A] x2\na\nb');
-    expect(loaded.timeline!.total).toBe(26);
-    expect(loaded.warnings).toEqual([{ line: 1, message: expect.stringContaining('duration') }]);
+    expect(loaded.timeline).toBeNull();
+    expect(loaded.errors).toEqual([{ line: 1, message: expect.stringContaining('duration') }]);
   });
   it('falls back and warns when the instrumental time eats the duration', () => {
     for (const duration of ['0:30', '0:31', '0:20']) {

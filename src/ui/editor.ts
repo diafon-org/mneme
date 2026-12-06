@@ -2,6 +2,7 @@ import { LibrarySong, NEW_SONG_TEMPLATE } from '../library';
 import { loadSong } from '../song';
 import { Meta, coverUrl, emptyMeta, headerLines, joinSource, splitSource } from '../song/source';
 import { el, formatTime } from './dom';
+import { icon } from './icons';
 
 export interface EditorHost {
   /** Stores the text. `id` is null for a new song. Resolves with the song's id. */
@@ -63,7 +64,19 @@ export function createEditor(root: HTMLElement, host: EditorHost): Editor {
     if (!window.confirm('Delete “' + name + '”?\n\nIt is removed from this device, and from the song repository at the next sync.')) return;
     host.remove(current).then(() => close(null, true));
   });
-  const cancel = pill('', 'Cancel', () => close(null, false));
+  // Closing never loses work without a word: it asks, but only when something changed.
+  const leave = (): void => {
+    if (text() !== original && !window.confirm('Close without saving the changes?')) return;
+    close(null, false);
+  };
+  const cancel = el('button', 'sq');
+  cancel.type = 'button';
+  cancel.setAttribute('aria-label', 'Close');
+  cancel.innerHTML = icon('close', 24);
+  cancel.addEventListener('click', leave);
+  overlay.addEventListener('click', (event) => {
+    if (event.target === overlay) leave();
+  });
   const save = pill('primary', 'Save', () => {
     if (save.disabled) return;
     save.disabled = true;
@@ -84,8 +97,8 @@ export function createEditor(root: HTMLElement, host: EditorHost): Editor {
   head.appendChild(title);
   head.appendChild(tabs);
   head.appendChild(status);
-  head.appendChild(cancel);
   head.appendChild(save);
+  head.appendChild(cancel);
 
   const area = el('textarea', 'source scroll');
   area.setAttribute('autocomplete', 'off');
@@ -232,8 +245,7 @@ export function createEditor(root: HTMLElement, host: EditorHost): Editor {
     if (untitled) issues.insertBefore(issueRow(0, 'Give the song a title.', true, offset), issues.firstChild);
     const ok = loaded.song !== null && loaded.timeline !== null && !untitled;
     if (ok && loaded.song && loaded.timeline) {
-      const lines = loaded.song.sections.reduce((sum, section) => sum + section.items.filter((item) => item.kind === 'line').length, 0);
-      status.textContent = loaded.song.sections.length + ' sections · ' + lines + ' lines · ' + formatTime(loaded.timeline.total);
+      status.textContent = formatTime(loaded.timeline.total);
       status.className = 'sheet-count';
     } else {
       const count = loaded.errors.length + (untitled ? 1 : 0);

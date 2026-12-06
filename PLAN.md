@@ -14,6 +14,8 @@ Design mockups (layout B, icon 1): https://claude.ai/artifact/WyTQEr2Wf3kcYBJpop
 - iPad Air 1st gen (A1474), **iOS 12.5 max**, landscape only, 1024×768 pt.
 - Installed as a home-screen web app (PWA). Service worker caches the app shell; all features work offline.
 - Version switch: the service worker keeps the previous version's files until the one after next, and looks up a missing file there before the network, so a page that began loading the old version still finds its files (their names change with every build). Lookups ignore `Vary`. If the app has not started 5 s after load, the page reloads once.
+- Editor: tabs Lyrics and Info, the song's length beside them, Save, and a close button (a tap outside the sheet closes too); closing asks only when something changed. Delete sits at the foot of Info, red, and asks. No Key field (nothing shows the key; the header line is still read and kept). A duration that the import estimated is marked under the field until a length is typed.
+- `duration` is required: a song without it is an error. The 4 s per line fallback remains only for a duration that the instrumental time leaves too little of.
 - Forced update: the build writes `version.json` (release time, commit), never cached. The app reads it on start and when it comes back to the front. If a newer release is out and the app is still the old one 15 s later (and not playing, no sheet open), it drops the service worker and the stored app files and loads from the network, once per release; after that a note stays on screen to do it by a tap. Settings has a button for the same, which also reloads when nothing is newer. The service worker fetches its files past the browser cache.
 - Updates: the app looks for a new version on start and whenever it comes back to the front (needs a network). When one is installed, the page reloads itself once, unless a song is playing or a sheet is open; it then waits. Settings shows the release time and commit of what is running.
 - Consequences of iOS 12 / Safari 12:
@@ -29,7 +31,7 @@ Design mockups (layout B, icon 1): https://claude.ai/artifact/WyTQEr2Wf3kcYBJpop
 Decided 2026-12-06, replacing Google Docs and Drive.
 
 - Songs are plain `.txt` files in `songs/` of the private repository `diafon-org/mneme-songs`, one file per song. The file name is the song's id. Nothing from that repository is ever copied into this one.
-- The app is also the editor, in two parts: **Info** (the header as a form: title, artist, language, key, duration, cover picture; other header lines are kept untouched and not shown) and **Lyrics** (the flow as text). Both are joined and parsed while typing; errors say Info or the lyrics line number. Editing Info never changes the lyrics text. A song with errors cannot be saved over a good one. New song (from a template), Delete (with confirmation).
+- The app is also the editor, in two parts: **Info** (the header as a form: title, artist, language, duration, cover picture; other header lines are kept untouched and not shown) and **Lyrics** (the flow as text). Both are joined and parsed while typing; errors say Info or the lyrics line number. Editing Info never changes the lyrics text. A song with errors cannot be saved over a good one. New song (from a template), Delete (with confirmation).
 - On the device songs live in IndexedDB (localStorage for small settings), so everything works offline, editing included. Demo songs ship with the app and are shown only while the library is empty.
 - **Sync** button (needs Wi-Fi) talks to the GitHub REST API, which allows cross-origin requests:
   - Pull: one tree listing with a hash per file; only files whose hash changed are fetched.
@@ -66,7 +68,7 @@ second line
 [Chorus] x2
 ```
 
-- Header: `title` (defaults to the Doc name), `lang` (`hu` default, `en`; drives Diafon), `key`, `duration` (`m:ss` or seconds). Optional, informational: `artist` (shown and searched in the picker), `cover` (an https address of a picture), `mbid` (MusicBrainz recording the metadata came from), `meta` (note on guessed or estimated metadata). Other unknown keys are kept and ignored.
+- Header: `title` (defaults to the Doc name), `lang` (`hu` default, `en`; drives Diafon), `key` (read and kept, shown nowhere), `duration` (`m:ss` or seconds, required). Optional, informational: `artist` (shown and searched in the picker), `cover` (an https address of a picture), `mbid` (MusicBrainz recording the metadata came from), `meta` (note on guessed or estimated metadata). Other unknown keys are kept and ignored.
 - `[Name]` starts a section. Any name, any language.
 - `{m:ss}` after a section name (or on its own line) marks an instrumental placeholder with a fixed time; a section with only a time renders as a dashed block with a countdown.
 - `{m:ss}` on a section header that has lyric lines overrides that section's time budget. On its own line among the lyrics it is a pause inside the section (dashed block), not an override; its time is added on top of the header time.
@@ -75,12 +77,12 @@ second line
 - Blank lines inside a section are kept as visual gaps, one per blank line (at most six in a row); leading and trailing ones are dropped. Gaps get no time. On screen two lines stand about half a line apart, and every blank line adds half a line more.
 - Tolerate Google Docs autocorrect: curly quotes, `×`, non-breaking spaces, trailing whitespace, blank lines, `---` turned into a dash.
 - Errors carry line numbers: bad time, unclosed bracket or brace, header without `---`, header line without a colon, text after a section name that is neither a repeat nor a time, empty song. A song with errors is not stored.
-- Warnings carry line numbers and do not block the song: missing `duration`, instrumental time reaching the duration, unknown `lang`, empty section with nothing to reuse, text before the first section.
+- Warnings carry line numbers and do not block the song: instrumental time reaching the duration, unknown `lang`, empty section with nothing to reuse, text before the first section.
 
 ## Timing and autoscroll
 
 - Song time = `duration`. Instrumental time = sum of `{}` blocks (× repeats). Remaining time is spread over lyric lines (× repeats) in proportion to line count; a section header may override with its own `{m:ss}`.
-- Without a `duration`, or when the instrumental time leaves nothing for the lyrics, (under 1 s per line) lines get 4 s each and the song runs longer than declared (warning).
+- A missing `duration` is an error. When the instrumental time leaves nothing for the lyrics, (under 1 s per line) lines get 4 s each and the song runs longer than declared (warning).
 - Scroll position is piecewise linear over the section time budgets, so each section scrolls at its own pace.
 - Speed: 0 to 200 % of nominal, 5 % steps. 0 = paused.
 - Reading line: a faint amber guide at about 20 % from the top; the line under it is the current line.
