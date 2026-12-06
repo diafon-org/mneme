@@ -124,7 +124,7 @@ Built 2026-12-06. Works in a desktop browser; not tried on the iPad yet.
 
 ## Icon
 
-- Concept 1 "Olvasósor": three rounded bars on near-black #0E0F11; middle bar amber #F5A524 full width, grey #3A3F46 bars above (shorter) and below. Master: `assets/icon.svg`.
+- Concept 1 "Olvasósor": three rounded bars on near-black #0E0F11; middle bar amber #F5A524 full width, grey #8B929C bars above (shorter) and below, all 52 of 512 high so they read from a distance. Master: `assets/icon.svg`.
 - Square, opaque (iOS rounds the corners). Export apple-touch-icon 152, 167, 180; manifest 192, 512, maskable 512; favicon 32; launch images 2048×1536 and 1536×2048.
 
 ## Palette
