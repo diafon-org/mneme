@@ -246,7 +246,11 @@ export function startApp(root: HTMLElement, library: Library): void {
   function step(delta: number): void {
     const at = place();
     const target = find(tonight()[at < 0 ? (delta > 0 ? 0 : -1) : at + delta] || null);
-    if (target && target !== current) open(target, 0);
+    if (!target || target === current) return;
+    // Prev and Next keep the show running; only the song list pauses.
+    const wasPlaying = playing;
+    open(target, 0);
+    if (wasPlaying) setPlaying(true);
   }
 
   const picker = createPicker(root, {

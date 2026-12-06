@@ -98,7 +98,7 @@ second line
 - Section labels small caps grey; repeat badge amber; instrumental blocks dashed with a countdown.
 - Song picker overlay: tonight's songs as numbered tiles (count, total time), all songs A-Z with search and a letter index, **Edit** button. Also the way to New song and Settings; a song's source opens from the lyrics view.
 - Edit tonight: left = tonight's list (drag handle, remove ×, total time), right = all songs with + / check, Clear all, Done. Stored on the device only. Clear all needs a second tap within 3 s.
-- Prev and Next walk tonight's list. A song picked from outside the list shows no position; Next then goes to the first song of the list. On first run tonight's list is the demo songs.
+- Prev and Next walk tonight's list. If the song was playing, the next one starts playing from its beginning; only opening the song list pauses. A song picked from outside the list shows no position; Next then goes to the first song of the list. On first run tonight's list is the demo songs.
 - Opening the picker pauses the song. Sorting and search ignore case and accents; titles that do not start with a letter go under #.
 - Cover pictures are decoration only: a small thumbnail on tonight's tiles and a preview in the editor. Only the address is stored with the song; the picture is fetched when online and kept by the service worker once seen. A picture that does not load leaves no gap. Never shown in the lyrics view.
 - Settings screen: repository and token, Sync with its report, About (version, song count, last sync).
