@@ -23,7 +23,38 @@ export function latestRelease(): Promise<string | null> {
  * this when the network was just seen working: until the load is done the app
  * cannot start offline.
  */
-export function forceReload(): Promise<void> {
+const RETURN_KEY = 'mneme.reloaded';
+
+/**
+ * The release that asked for a reload from Settings, if this start follows one.
+ * Read once: the next start is an ordinary one again.
+ */
+export function takeReloadNote(): string | null {
+  try {
+    const previous = window.localStorage.getItem(RETURN_KEY);
+    if (previous !== null) window.localStorage.removeItem(RETURN_KEY);
+    return previous;
+  } catch (error) {
+    return null;
+  }
+}
+
+/** What to tell the user after that reload. `stamp` formats a release time. Pure. */
+export function reloadMessage(previous: string, current: string, stamp: (iso: string) => string): string {
+  return isNewer(current, previous)
+    ? 'Updated. This is now the release of ' + stamp(current) + ' (it was ' + stamp(previous) + ').'
+    : 'Reloaded. Nothing newer was out: still the release of ' + stamp(current) + '.';
+}
+
+/** `returnFrom`: the running release, when the user asked from Settings and should land there again. */
+export function forceReload(returnFrom?: string): Promise<void> {
+  if (returnFrom) {
+    try {
+      window.localStorage.setItem(RETURN_KEY, returnFrom);
+    } catch (error) {
+      // No storage: the reload still happens, only the note afterwards is lost.
+    }
+  }
   const quiet = (): void => undefined;
   const worker = navigator.serviceWorker;
   const unregister =

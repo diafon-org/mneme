@@ -13,12 +13,13 @@ import {
   SPEED_STEP,
 } from '../store/settings';
 import { pruneList } from '../store/tonight';
-import { el, formatTime } from './dom';
+import { el, formatTime, formatStamp } from './dom';
 import { diafonMark, icon } from './icons';
 import { LyricsView } from './lyrics';
 import { createPicker } from './picker';
 import { createEditor } from './editor';
 import { createSettings } from './settings';
+import { reloadMessage, takeReloadNote } from '../update';
 import { sizeLabel } from './scale';
 import { activity } from './activity';
 import { Converter } from '../diafon/convert';
@@ -449,4 +450,8 @@ export function startApp(root: HTMLElement, library: Library): void {
   const start = find(state.songId) || find(tonight()[0] || null) || library.all()[0];
   open(start, saved && saved.songId === start.id ? saved.time : 0);
   if (state.diafon) setDiafon(true);
+
+  // Back from a reload asked for in Settings: return there and say what it did.
+  const before = takeReloadNote();
+  if (before !== null) settings.open(reloadMessage(before, __BUILD_TIME__, formatStamp));
 }

@@ -14,7 +14,8 @@ export interface SettingsHost {
 }
 
 export interface Settings {
-  open(): void;
+  /** `note`: a line to show by the update button (what a reload just did). */
+  open(note?: string): void;
   isOpen(): boolean;
 }
 
@@ -80,7 +81,7 @@ export function createSettings(root: HTMLElement, host: SettingsHost): Settings 
         updateState.textContent = 'No answer. The app can only be reloaded with a network connection.';
       } else if (isNewer(latest, __BUILD_TIME__) || sure) {
         updateState.textContent = 'Loading the app again…';
-        forceReload();
+        forceReload(__BUILD_TIME__);
       } else {
         sure = true;
         update.textContent = 'Reload the app anyway';
@@ -188,8 +189,9 @@ export function createSettings(root: HTMLElement, host: SettingsHost): Settings 
   });
 
   return {
-    open(): void {
+    open(note?: string): void {
       open = true;
+      updateState.textContent = note || '';
       const sync = loadSync();
       repo.input.value = sync.repo;
       token.input.value = sync.token;
