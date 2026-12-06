@@ -880,9 +880,9 @@ span.ib svg {
 /* Header: edit the current song */
 .edit-song {
   flex: none;
-  width: 2.75rem;
-  height: 2.75rem;
-  margin: 0 0.625rem 0 -0.5rem;
+  width: 3.25rem;
+  height: 3.25rem;
+  margin: 0 -0.75rem 0 0;
   padding: 0;
   border: 0;
   background: none;
@@ -901,12 +901,40 @@ span.ib svg {
   color: #f5a524;
 }
 
+/* Two sides of equal width keep the clock in the middle of the screen whatever the title's length. */
+.header-side {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+
+.header-side.end {
+  justify-content: flex-end;
+}
+
 .title {
   flex: 0 1 auto;
 }
 
 .clock {
-  margin-left: auto;
+  flex: none;
+  margin: 0 1rem;
+}
+
+/* The app's name is a wordmark in Diafon spelling: never set in capitals. */
+.app-name {
+  flex: none;
+  font-size: 1.25rem;
+  text-transform: none;
+  letter-spacing: 0;
+  color: #f5a524;
+}
+
+.title-sep {
+  flex: none;
+  margin: 0 0.5rem;
+  color: #6e757d;
 }
 
 /* Song editor */

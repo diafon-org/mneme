@@ -56,14 +56,21 @@ export function startApp(root: HTMLElement, library: Library): void {
   const editButton = el('button', 'edit-song');
   editButton.type = 'button';
   editButton.setAttribute('aria-label', 'Edit this song');
-  editButton.innerHTML = icon('edit', 20);
+  editButton.innerHTML = icon('edit', 26);
   const clock = el('span', 'clock');
   const mark = el('span', 'mark');
   mark.innerHTML = appMark();
-  header.appendChild(mark);
-  header.appendChild(title);
-  header.appendChild(editButton);
+  // Name and song on the left, the time in the middle of the screen, Edit at the far end.
+  const headLeft = el('div', 'header-side');
+  headLeft.appendChild(mark);
+  headLeft.appendChild(el('span', 'app-name', 'Mnẹ́mẹ́'));
+  headLeft.appendChild(el('span', 'title-sep', '-'));
+  headLeft.appendChild(title);
+  const headRight = el('div', 'header-side end');
+  headRight.appendChild(editButton);
+  header.appendChild(headLeft);
   header.appendChild(clock);
+  header.appendChild(headRight);
   const progress = el('div', 'progress');
   const progressFill = el('div', 'progress-fill');
   const ticks = el('div', 'ticks');

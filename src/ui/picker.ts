@@ -145,7 +145,6 @@ export function createPicker(root: HTMLElement, host: PickerHost): Picker {
     const mark = el('span', 'mark');
     mark.innerHTML = appMark();
     head.appendChild(mark);
-    head.appendChild(el('h1', 'sheet-title', 'Choose a song'));
     head.appendChild(
       searchBox('Search ' + host.library().length + ' songs', (value) => {
         query = value;

@@ -1,5 +1,6 @@
 const PATHS = {
-  songs: '<path d="M4 6h16M4 12h16M4 18h10"/>',
+  // A note, not three lines: those are the app's own mark. Outline from Feather Icons (MIT).
+  songs: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
   prev: '<path d="M6 15l6-6 6 6"/>',
   next: '<path d="M6 9l6 6 6-6"/>',
   play: '<path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/>',
