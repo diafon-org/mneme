@@ -20,6 +20,7 @@ import { createPicker } from './picker';
 import { createEditor } from './editor';
 import { createSettings } from './settings';
 import { sizeLabel } from './scale';
+import { activity } from './activity';
 import { Converter } from '../diafon/convert';
 import { loadDiafon } from '../diafon/load';
 
@@ -157,6 +158,7 @@ export function startApp(root: HTMLElement, library: Library): void {
   function setPlaying(next: boolean): void {
     if (next === playing) return;
     playing = next;
+    activity.playing = next;
     if (playing) {
       if (time >= total()) seek(0);
       lastFrame = 0;

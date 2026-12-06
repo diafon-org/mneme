@@ -13,6 +13,7 @@ Design mockups (layout B, icon 1): https://claude.ai/artifact/WyTQEr2Wf3kcYBJpop
 
 - iPad Air 1st gen (A1474), **iOS 12.5 max**, landscape only, 1024×768 pt.
 - Installed as a home-screen web app (PWA). Service worker caches the app shell; all features work offline.
+- Updates: the app looks for a new version on start and whenever it comes back to the front (needs a network). When one is installed, the page reloads itself once, unless a song is playing or a sheet is open; it then waits. Settings shows the release time and commit of what is running.
 - Consequences of iOS 12 / Safari 12:
   - Build target ES2017. No optional chaining, nullish coalescing, private fields (transpile them).
   - No flexbox `gap` (Safari 14.1): use margins. CSS grid `gap` is fine.

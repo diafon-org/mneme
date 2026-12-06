@@ -5,6 +5,7 @@ import { memoryDb, openSongDb } from './store/db';
 import { startApp } from './ui/app';
 import { rootSize } from './ui/scale';
 import { preventZoom } from './ui/nozoom';
+import { activity } from './ui/activity';
 
 preventZoom();
 
@@ -35,7 +36,37 @@ if (root) {
 
 // Offline start. Needs HTTPS (or localhost), so it is skipped on the LAN preview.
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  const worker = navigator.serviceWorker;
+  // A new version: the new service worker takes over while this page still runs the
+  // old files. Reload once to get them, but never in the middle of a song. Song,
+  // position and settings are stored, so the reload comes back to the same place.
+  const hadController = !!worker.controller;
+  let updated = false;
+  worker.addEventListener('controllerchange', () => {
+    updated = hadController;
+  });
+  window.setInterval(() => {
+    // Nor while a sheet is open: an editor may hold unsaved text.
+    const sheetOpen = [].some.call(document.querySelectorAll('.overlay'), (node: HTMLElement) => node.style.display !== 'none');
+    if (updated && !activity.playing && !sheetOpen) {
+      updated = false;
+      window.location.reload();
+    }
+  }, 2000);
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js').catch(() => undefined);
+    worker
+      // Do not let the browser's cache hold back sw.js (GitHub Pages allows 10 minutes).
+      .register('sw.js', { updateViaCache: 'none' })
+      .then((registration) => {
+        const check = (): void => {
+          registration.update().catch(() => undefined);
+        };
+        check();
+        // The home screen app is often resumed, not started: look for a new version then too.
+        document.addEventListener('visibilitychange', () => {
+          if (!document.hidden) check();
+        });
+      })
+      .catch(() => undefined);
   });
 }
