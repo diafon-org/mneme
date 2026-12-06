@@ -340,21 +340,15 @@ body {
   border-color: #f5a524;
 }
 
-.rb b {
-  display: block;
-  text-transform: none;
-  letter-spacing: 0;
-  font-size: 1.25rem;
-}
-
+/* Diafon mode on: solid amber, so a mode switched on by accident is seen at once. */
 .rb.on {
-  background: #2a2310;
+  background: #f5a524;
   border-color: #f5a524;
-  color: #f5a524;
+  color: #0e0f11;
 }
 
-.rb.on small {
-  color: #f5a524;
+.rb[aria-pressed='false'] {
+  color: #a7adb4;
 }
 
 .rb.busy {

@@ -14,7 +14,7 @@ import {
 } from '../store/settings';
 import { pruneList } from '../store/tonight';
 import { el, formatTime } from './dom';
-import { icon } from './icons';
+import { diafonMark, icon } from './icons';
 import { LyricsView } from './lyrics';
 import { createPicker } from './picker';
 import { createEditor } from './editor';
@@ -97,7 +97,7 @@ export function startApp(root: HTMLElement, library: Library): void {
   const speedReadout = el('span', 'readout strong');
   rail.appendChild(speedReadout);
   const slowerButton = button('big', 'Slower', '−', () => setSpeed(speed - SPEED_STEP));
-  const diafonButton = button('', 'Diafon script', '<b>Dë</b><small>Diafon</small>', () => setDiafon(!state.diafon));
+  const diafonButton = button('', 'Diafon script', diafonMark(34), () => setDiafon(!state.diafon));
   const playButton = button('play', 'Play', icon('play', 30), () => toggle());
 
   root.appendChild(main);

@@ -62,6 +62,8 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
           registration.update().catch(() => undefined);
         };
         check();
+        // This page runs: files of earlier versions are no longer needed.
+        if (worker.controller) worker.controller.postMessage('cleanup');
         // The home screen app is often resumed, not started: look for a new version then too.
         document.addEventListener('visibilitychange', () => {
           if (!document.hidden) check();

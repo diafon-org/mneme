@@ -25,3 +25,12 @@ export function icon(name: IconName, size: number): string {
     'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + PATHS[name] + '</svg>'
   );
 }
+
+/** The Diafon mark (two dots over a stroke), from the alphabet's logo, in the current colour. */
+export function diafonMark(size: number): string {
+  return (
+    '<svg style="width:' + size / 16 + 'rem;height:' + size / 16 + 'rem" viewBox="0 0 1024 1024" fill="currentColor" aria-hidden="true">' +
+    '<g transform="translate(0 45.3)"><circle cx="368.64" cy="215.04" r="92.16"/><circle cx="655.36" cy="215.04" r="92.16"/>' +
+    '<path d="M600.8 476.2A51.2 51.2 0 0 1 689.5 527.4C624.1 647.3 498.4 757 371.3 806.9A61.44 61.44 0 0 1 329.3 691.4C458.7 647.9 529.6 592.7 600.8 476.2Z"/></g></svg>'
+  );
+}

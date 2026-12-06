@@ -110,7 +110,7 @@ second line
 
 Built 2026-12-06. Works in a desktop browser; not tried on the iPad yet.
 
-- The rail toggle (Dë) shows the lyrics in Diafon script instead of standard spelling. The choice is stored and survives a reload. Section names, badges and times are not converted.
+- The rail toggle (the Diafon mark, no text; solid amber while on, so an accidental switch is obvious) shows the lyrics in Diafon script instead of standard spelling. The choice is stored and survives a reload. Section names, badges and times are not converted.
 - Conversion runs on the device with the alphabet's reference code, vendored from `diafon-org/diafon` by `scripts/vendor-diafon.mjs` into `src/diafon/vendor/` (commit and hashes in `VERSION.json`). The alphabet repo is only read.
 - `lang: hu`: read by the Hungarian letter rules. No Hungarian or loan dictionary (3 MB, and they need regular expression lookbehind, which Safari 12 lacks). A word the letters cannot read is tried as English, then left as written.
 - `lang: en`: dictionary lookup (American readings). The dictionary is cut to the common words and contractions, about 44 000 words, 0.96 MB (0.3 MB compressed), a separate file fetched on first use and kept by the service worker. Words not found stay in standard spelling, grey with a dotted underline.

@@ -22,23 +22,25 @@ self.addEventListener('install', function (event) {
 });
 
 self.addEventListener('activate', function (event) {
+  // Older caches are kept for now: a page that started loading from the old
+  // version may still ask for its files. The page asks for the cleanup once it runs.
+  event.waitUntil(self.clients.claim());
+});
+
+self.addEventListener('message', function (event) {
+  if (event.data !== 'cleanup') return;
   event.waitUntil(
-    caches
-      .keys()
-      .then(function (keys) {
-        return Promise.all(
-          keys
-            .filter(function (key) {
-              return key.indexOf('mneme-') === 0 && key !== CACHE;
-            })
-            .map(function (key) {
-              return caches.delete(key);
-            }),
-        );
-      })
-      .then(function () {
-        return self.clients.claim();
-      }),
+    caches.keys().then(function (keys) {
+      return Promise.all(
+        keys
+          .filter(function (key) {
+            return key.indexOf('mneme-') === 0 && key !== CACHE;
+          })
+          .map(function (key) {
+            return caches.delete(key);
+          }),
+      );
+    }),
   );
 });
 
@@ -73,7 +75,11 @@ self.addEventListener('fetch', function (event) {
           return cache.match('./');
         })
         .then(function (hit) {
-          return hit || fetch(request);
+          if (hit) return hit;
+          // Not in this version: a file of the previous one, still wanted by a page that began with it.
+          return caches.match(request, { ignoreSearch: true }).then(function (old) {
+            return old || fetch(request);
+          });
         });
     }),
   );
