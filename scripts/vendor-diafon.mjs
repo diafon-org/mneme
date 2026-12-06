@@ -27,7 +27,9 @@ const en = JSON.parse(readFileSync(join(source, 'data/lexicon/en.json'), 'utf8')
 writeFileSync(
   join(out, 'core.js'),
   '/* Vendored from diafon-org/diafon, docs/assets/diafon-core.js (MIT). Do not edit; see scripts/vendor-diafon.mjs. */\n' +
-    'var module = { exports: {} };\n' + coreText + '\nexport default module.exports;\n',
+    '/* Wrapped in a function: nothing of it runs until the Diafon mode is first used, so a browser that\n' +
+    '   cannot run it still starts the app. */\n' +
+    'export default function loadCore() {\nvar module = { exports: {} };\n' + coreText + '\nreturn module.exports;\n}\n',
 );
 
 const smallSpec = {

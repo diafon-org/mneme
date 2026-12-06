@@ -1,5 +1,5 @@
 import { Converter, makeConverter } from './convert';
-import api from './vendor/core.js';
+import loadCore from './vendor/core.js';
 import spec from './vendor/spec.json';
 
 /** src/diafon/vendor/en.json, copied next to the page by the build. */
@@ -42,7 +42,7 @@ export function loadDiafon(): Promise<Converter> {
         return response.json();
       })
       .then((dictionary) => {
-        const core = api.create(spec);
+        const core = loadCore().create(spec);
         core.addLexicon('en', dictionary);
         return makeConverter(core);
       });

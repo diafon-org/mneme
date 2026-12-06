@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import api from '../src/diafon/vendor/core.js';
+import loadCore from '../src/diafon/vendor/core.js';
 import spec from '../src/diafon/vendor/spec.json';
 import en from '../src/diafon/vendor/en.json';
 import vectors from './fixtures/diafon-vectors.json';
 import { makeConverter } from '../src/diafon/convert';
 
-const core = api.create(spec);
+const core = loadCore().create(spec);
 core.addLexicon('en', en);
 const converter = makeConverter(core);
 const text = (line: string, lang: 'hu' | 'en'): string => converter.line(line, lang).map((part) => part.text).join('');

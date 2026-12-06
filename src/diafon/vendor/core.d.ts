@@ -6,5 +6,5 @@ export interface DiafonCore {
   readWord(word: string, code: string): { tokens: unknown[]; how: string };
   write(tokens: unknown[]): string;
 }
-declare const api: { create(spec: unknown): DiafonCore };
-export default api;
+/** Evaluates the core. May throw on a browser that cannot run it. */
+export default function loadCore(): { create(spec: unknown): DiafonCore };

@@ -1,4 +1,7 @@
 /* Vendored from diafon-org/diafon, docs/assets/diafon-core.js (MIT). Do not edit; see scripts/vendor-diafon.mjs. */
+/* Wrapped in a function: nothing of it runs until the Diafon mode is first used, so a browser that
+   cannot run it still starts the app. */
+export default function loadCore() {
 var module = { exports: {} };
 /* Diafon core: the script, the spelling stages and the lexicon layer in the
    browser and in Node, a port of scripts/script.py, scripts/stages.py and
@@ -1019,4 +1022,5 @@ var module = { exports: {} };
   return { create: create };
 });
 
-export default module.exports;
+return module.exports;
+}
