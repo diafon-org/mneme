@@ -3,7 +3,7 @@
 add header fields. The lyrics (everything from the --- line on) are never
 touched; the script checks this by hash before writing.
 
-Usage: python3 tools/enrich-apply.py <songs dir> <cache dir> <report.tsv> [--write] [--covers]
+Usage: python3 tools/enrich-apply.py <songs dir> <cache dir> <report.tsv> [--write] [--covers] [--skip=id,id]
 Without --write it only writes the report. --covers asks the Cover Art
 Archive whether a front cover exists (one request per accepted song).
 """
@@ -133,6 +133,8 @@ def has_cover(group):
 def main():
     src, cache, report = sys.argv[1:4]
     write, covers = '--write' in sys.argv, '--covers' in sys.argv
+    # --skip=id,id: matches seen to be wrong in the report.
+    skip = set(a[7:] for a in sys.argv if a.startswith('--skip=')) and set(','.join(a[7:] for a in sys.argv if a.startswith('--skip=')).split(','))
     rows, stats = [], collections.Counter()
     for path in sorted(glob.glob(os.path.join(src, '*.txt'))):
         sid = os.path.basename(path)[:-4]
@@ -141,6 +143,8 @@ def main():
             continue
         entry = json.load(open(cpath, encoding='utf8'))
         fields, confidence, note = choose(entry)
+        if skip and sid in skip:
+            fields, confidence, note = None, 'none', 'skipped by hand: wrong match'
         stats[confidence] += 1
         fields = fields or {}
         groups = fields.pop('_groups', [])
