@@ -1145,19 +1145,46 @@ span.ib svg {
 .update-note {
   position: fixed;
   z-index: 50;
-  top: 0.75rem;
+  /* Centred under the lyrics, not under the whole screen: the rail takes 6.5rem on the right. */
   left: 50%;
+  bottom: 1rem;
+  margin-left: -3.25rem;
   -webkit-transform: translateX(-50%);
   transform: translateX(-50%);
+  display: flex;
+  align-items: center;
   height: 2.75rem;
-  margin: 0;
-  padding: 0 1.25rem;
-  border: 0;
   border-radius: 1.375rem;
   background: #f5a524;
   color: #0e0f11;
+  text-transform: none;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+.update-note button {
+  height: 2.75rem;
+  margin: 0;
+  border: 0;
+  background: none;
+  color: inherit;
   font: inherit;
   font-size: 1rem;
+  -webkit-appearance: none;
+  appearance: none;
+  touch-action: manipulation;
+}
+
+.update-take {
+  padding: 0 0.5rem 0 1.25rem;
+}
+
+.update-note .update-dismiss {
+  width: 2.75rem;
+  padding: 0;
+  border-left: 0.0625rem solid rgba(14, 15, 17, 0.25);
+  font-size: 1.375rem;
+  line-height: 1;
 }
 
 .update-button {

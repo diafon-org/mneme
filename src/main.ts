@@ -44,19 +44,37 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
 
   // A running app never reloads by itself. It asks the server which release is out
   // (which also proves there is a network) and, if that is newer, offers it: a note
-  // the singer can tap, shown only while nothing plays and no sheet is open.
+  // at the foot of the screen, shown only while nothing plays and no sheet is open.
+  // It can be tapped to update or closed; closed, it stays away until a still newer release.
   let note: HTMLElement | null = null;
+  let declined = __BUILD_TIME__;
   const idle = (): boolean =>
     !activity.playing && ![].some.call(document.querySelectorAll('.overlay'), (node: HTMLElement) => node.style.display !== 'none');
   const lookForRelease = (): void => {
     latestRelease().then((latest) => {
-      if (note || latest === null || !isNewer(latest, __BUILD_TIME__)) return;
-      note = document.createElement('button');
-      note.className = 'update-note';
-      note.textContent = 'New version · tap to update';
-      note.style.display = idle() ? '' : 'none';
-      note.addEventListener('click', () => forceReload());
-      document.body.appendChild(note);
+      if (note || latest === null || !isNewer(latest, declined)) return;
+      const box = document.createElement('div');
+      box.className = 'update-note';
+      const take = document.createElement('button');
+      take.type = 'button';
+      take.className = 'update-take';
+      take.textContent = 'New version · tap to update';
+      take.addEventListener('click', () => forceReload());
+      const dismiss = document.createElement('button');
+      dismiss.type = 'button';
+      dismiss.className = 'update-dismiss';
+      dismiss.setAttribute('aria-label', 'Not now');
+      dismiss.textContent = '×';
+      dismiss.addEventListener('click', () => {
+        declined = latest;
+        if (box.parentNode) box.parentNode.removeChild(box);
+        note = null;
+      });
+      box.appendChild(take);
+      box.appendChild(dismiss);
+      box.style.display = idle() ? '' : 'none';
+      document.body.appendChild(box);
+      note = box;
     });
   };
   window.setInterval(() => {
