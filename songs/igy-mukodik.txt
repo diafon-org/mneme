@@ -1,0 +1,41 @@
+title: Így működik
+lang: hu
+key: G
+duration: 3:30
+---
+[Intro] {0:12}
+
+[Versszak 1]
+Koppints a képernyő közepére, és a szöveg elindul
+A borostyánszínű sor mutatja, hol tartasz éppen
+A mai dalok elöl várnak
+Az összes többi egy érintésnyire van
+
+[Előrefrén]
+A plusszal nagyobb lesz a betű, a mínusszal kisebb
+A szavakat sosem vágja ketté, csak a sort töri meg
+
+[Refrén] x2
+Mnẹ́mẹ́, a múzsa, aki emlékszik helyetted
+Amikor kigyullad a fény, és kiesik a következő sor
+Lassíthatod, gyorsíthatod, egészen a dupla tempóig
+Vagy meg is állíthatod, és ott vár, ahol abbahagytad
+
+[Szóló] {0:20}
+
+[Versszak 2]
+A mai listát itt állítod össze a táblán
+Húzd egyik helyről a másikra, vagy vedd ki belőle
+A pincében nem kell hozzá internet
+Minden dal már itt van a készüléken
+
+[Híd]
+Szögletes zárójelben áll a rész neve
+Kapcsos zárójelben a hangszeres rész hossza
+Az x2 azt jelenti, kétszer énekeled
+A szünetet szaggatott keret jelzi
+A Diafon gombbal úgy olvashatod, ahogy kiejted
+
+[Refrén] x2
+
+[Outro] {0:15}

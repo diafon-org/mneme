@@ -1,0 +1,41 @@
+title: How It Works
+lang: en
+key: G
+duration: 3:30
+---
+[Intro] {0:12}
+
+[Verse 1]
+Tap the middle of the screen and the words start moving
+The amber line shows you where you are
+Tonight's songs wait at the front
+Every other song is one touch away
+
+[Pre-Chorus]
+Plus makes the letters bigger, minus makes them smaller
+It never cuts a word in half, it only breaks the line
+
+[Chorus] x2
+Mnẹ́mẹ́, the muse who remembers for you
+When the lights come up and the next line slips away
+Slow it down, speed it up, all the way to double time
+Or stop it, and it waits right where you left it
+
+[Solo] {0:20}
+
+[Verse 2]
+You put tonight's list together here on the screen
+Drag a song from one place to another, or take it out
+No internet needed down in the cellar
+Every song is already on the device
+
+[Bridge]
+Square brackets hold the name of the part
+Curly braces hold the length of the instrumental
+x2 means you sing it twice
+A dashed frame marks the silence
+The Diafon button shows the words the way you say them
+
+[Chorus] x2
+
+[Outro] {0:15}
