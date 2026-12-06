@@ -5,7 +5,8 @@ title and artist both match the header. The lyrics (everything from the ---
 line on) are never touched; the script checks this by hash before writing.
 
 Usage: python3 tools/covers-itunes.py <songs dir> [--write] [--country=hu]
-Without --write it only prints what it would do. About 3 s per song (rate limit).
+Without --write it only prints what it would do. A header line
+`meta: no catalogue match` keeps a song out (for a wrong match found before). About 3 s per song (rate limit).
 """
 import glob, hashlib, json, os, re, sys, time, unicodedata, urllib.parse, urllib.request
 
@@ -56,7 +57,7 @@ def main():
         lines = head.split('\n')
         get = lambda key: next((l.split(':', 1)[1].strip() for l in lines if l.lower().startswith(key + ':')), '')
         title, artist = get('title'), get('artist')
-        if not artist or get('cover'):
+        if not artist or get('cover') or 'meta: no catalogue match' in lines:
             continue
         name = os.path.basename(path)[:-4]
         results = search(artist + ' ' + title, country)
