@@ -87,7 +87,8 @@ export function parseSong(text: string, fallbackTitle?: string): ParseResult {
       if (value !== '') song.title = value;
     } else if (key === 'lang') {
       const lang = value.toLowerCase();
-      if (lang === 'hu' || lang === 'en') song.lang = lang as Lang;
+      if (lang === 'hu' || lang === 'en' || lang === 'en-gb') song.lang = lang as Lang;
+      else if (lang === 'en-us') song.lang = 'en';
       else warnings.push({ line, message: 'Unknown lang "' + value + '", using hu.' });
     } else if (key === 'key') {
       song.key = value === '' ? null : value;

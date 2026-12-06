@@ -1321,3 +1321,8 @@ span.ib svg {
 .sq.primary:active {
   background: #ffc35c;
 }
+
+/* Three languages need more room than the half field has. */
+.meta-form .field.half.lang {
+  width: auto;
+}

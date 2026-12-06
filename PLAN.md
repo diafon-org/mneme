@@ -71,7 +71,7 @@ second line
 [Chorus] x2
 ```
 
-- Header: `title` (defaults to the Doc name), `lang` (`hu` default, `en`; drives Diafon), `key` (read and kept, shown nowhere), `duration` (`m:ss` or seconds, required). Optional, informational: `artist` (shown and searched in the picker), `cover` (an https address of a picture), `mbid` (MusicBrainz recording the metadata came from), `meta` (note on guessed or estimated metadata). Other unknown keys are kept and ignored.
+- Header: `title` (defaults to the Doc name), `lang` (`hu` default, `en` American English, `en-gb` British English; `en-us` is read as `en`; drives Diafon, the two English accents differ in nothing else), `key` (read and kept, shown nowhere), `duration` (`m:ss` or seconds, required). Optional, informational: `artist` (shown and searched in the picker), `cover` (an https address of a picture), `mbid` (MusicBrainz recording the metadata came from), `meta` (note on guessed or estimated metadata). Other unknown keys are kept and ignored.
 - `[Name]` starts a section. Any name, any language.
 - `{m:ss}` after a section name (or on its own line) marks an instrumental placeholder with a fixed time; a section with only a time renders as a dashed block with a countdown.
 - `{m:ss}` on a section header that has lyric lines overrides that section's time budget. On its own line among the lyrics it is a pause inside the section (dashed block), not an override; its time is added on top of the header time.
@@ -121,6 +121,7 @@ Built 2026-12-06. Works in a desktop browser; not tried on the iPad yet.
 - Conversion runs on the device with the alphabet's reference code, vendored from `diafon-org/diafon` by `scripts/vendor-diafon.mjs` into `src/diafon/vendor/` (commit and hashes in `VERSION.json`). The alphabet repo is only read.
 - `lang: hu`: read by the Hungarian letter rules. No Hungarian or loan dictionary (3 MB, and they need regular expression lookbehind, which Safari 12 lacks). A word the letters cannot read is tried as English, then left as written.
 - `lang: en`: dictionary lookup (American readings). The dictionary is cut to the common words and contractions, about 44 000 words, 0.96 MB (0.3 MB compressed), a separate file fetched on first use and kept by the service worker. Words not found stay in standard spelling, grey with a dotted underline.
+- `lang: en-gb`: the British dictionary of the alphabet repo, whole (15 000 words, 0.31 MB, 95 KB compressed), a separate file fetched when a British song is first shown in Diafon script. A word it lacks is read the American way, not left plain. The editor's language choice is Magyar, American, British.
 - If the converter cannot load or fails, the lyrics stay in standard spelling.
 - Safari 12 notes: the core uses `String.prototype.matchAll` (polyfilled in `src/diafon/load.ts`) and Unicode classes in regular expressions (Safari 11.1+; the build turns the literals into `RegExp` calls). The build check refuses lookbehind anywhere in the output.
 - Font: Diafon Sans, already the app font. Check on the iPad that combining marks (dot below plus acute, e.g. ẹ́) render.

@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build && vite build --config vite.qr.config.ts && cp src/diafon/vendor/en.json dist/diafon-en.json && node scripts/make-sw.mjs && npm run check:syntax",
+    "build": "tsc --noEmit && vite build && vite build --config vite.qr.config.ts && cp src/diafon/vendor/en.json dist/diafon-en.json && cp src/diafon/vendor/en-gb.json dist/diafon-en-gb.json && node scripts/make-sw.mjs && npm run check:syntax",
     "check:syntax": "node scripts/check-syntax.mjs",
     "test": "vitest run",
     "test:watch": "vitest",

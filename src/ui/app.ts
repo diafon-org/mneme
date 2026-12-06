@@ -24,7 +24,7 @@ import { reloadMessage, takeReloadNote } from '../update';
 import { sizeLabel } from './scale';
 import { activity } from './activity';
 import { Converter } from '../diafon/convert';
-import { loadDiafon } from '../diafon/load';
+import { hasBritish, loadBritish, loadDiafon } from '../diafon/load';
 
 /** Finger travel in px before a touch counts as a drag instead of a tap. */
 const DRAG_SLOP = 8;
@@ -245,12 +245,25 @@ export function startApp(root: HTMLElement, library: Library): void {
         converter = loaded;
         showControls();
         if (state.diafon) redraw();
+        needBritish();
       },
       () => {
         state.diafon = false;
         saveState(state);
         showControls();
       },
+    );
+  }
+
+  /** A British song in Diafon script needs its own dictionary: fetch it, then draw the song again. */
+  function needBritish(): void {
+    if (!state.diafon || !converter || current.song.lang !== 'en-gb' || hasBritish()) return;
+    const asked = current;
+    loadBritish().then(
+      () => {
+        if (state.diafon && current === asked) redraw();
+      },
+      () => undefined,
     );
   }
 
@@ -297,6 +310,7 @@ export function startApp(root: HTMLElement, library: Library): void {
     view.setTime(time);
     view.layout();
     showChrome();
+    needBritish();
     showControls();
     remember();
     rememberPosition();

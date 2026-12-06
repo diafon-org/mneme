@@ -133,12 +133,14 @@ export function createEditor(root: HTMLElement, host: EditorHost): Editor {
     }
     form.appendChild(field);
   });
-  const langField = el('div', 'field half');
+  const langField = el('div', 'field half lang');
   langField.appendChild(el('span', 'field-label', 'Language'));
   const langs = el('div', 'tabs');
   const langButtons: { [lang: string]: HTMLButtonElement } = {};
-  ['hu', 'en'].forEach((code) => {
-    const node = el('button', 'tab', code === 'hu' ? 'Magyar' : 'English');
+  // American and British English differ only in how the Diafon script reads them.
+  const LANGS: { [code: string]: string } = { hu: 'Magyar', en: 'American', 'en-gb': 'British' };
+  Object.keys(LANGS).forEach((code) => {
+    const node = el('button', 'tab', LANGS[code]);
     node.type = 'button';
     node.addEventListener('click', () => {
       lang = code;
@@ -266,7 +268,8 @@ export function createEditor(root: HTMLElement, host: EditorHost): Editor {
       FIELDS.forEach((spec) => {
         inputs[spec.key].value = parts.meta[spec.key];
       });
-      lang = parts.meta.lang.toLowerCase() === 'en' ? 'en' : 'hu';
+      const stored = parts.meta.lang.toLowerCase();
+      lang = stored === 'en-gb' ? 'en-gb' : stored === 'en' || stored === 'en-us' ? 'en' : 'hu';
       otherLines = parts.meta.other;
       keptKey = parts.meta.key;
       keptCover = parts.meta.cover;

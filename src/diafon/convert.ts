@@ -18,9 +18,10 @@ const LETTER = '(?:[\\p{L}\\p{Nl}\\p{No}]|[\\u0300-\\u036f])';
 const WORD = LETTER + "+(?:'" + LETTER + '+)*\\p{Nd}*';
 
 /**
- * Hungarian is read by its letters, English by the dictionary. A word neither
- * can read (a foreign word in a Hungarian song is first tried as English) is
- * left as it is and marked. Pure apart from the core it is given.
+ * Hungarian is read by its letters, English by the dictionary of its accent
+ * (American or British). A word neither can read (a foreign word in a Hungarian
+ * song, and a word missing from the British dictionary, is first tried as
+ * American English) is left as it is and marked. Pure apart from the core it is given.
  */
 export function makeConverter(core: DiafonCore): Converter {
   const word = new RegExp(WORD, 'gu');
@@ -30,7 +31,8 @@ export function makeConverter(core: DiafonCore): Converter {
   function readWord(text: string, lang: Lang): string | null {
     const first = core.readWord(text, lang);
     if (first.how !== 'fallback') return '';
-    if (lang === 'hu' && english()) {
+    // A foreign word in a Hungarian song, or a word the smaller British dictionary lacks: the American reading.
+    if (lang !== 'en' && english()) {
       const second = core.readWord(text, 'en');
       if (second.how === 'lexicon') return core.write(second.tokens);
     }
@@ -74,6 +76,7 @@ export function makeConverter(core: DiafonCore): Converter {
     line(text, lang) {
       try {
         if (lang === 'en' && !english()) return [{ text, plain: true }];
+        if (lang === 'en-gb' && !core.hasLexicon('en-gb')) return [{ text, plain: true }];
         return convertLine(text, lang);
       } catch (error) {
         return [{ text, plain: true }];

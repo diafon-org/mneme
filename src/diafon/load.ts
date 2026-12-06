@@ -1,11 +1,13 @@
 import { Converter, makeConverter } from './convert';
 import loadCore from './vendor/core.js';
+import { DiafonCore } from './vendor/core';
 import spec from './vendor/spec.json';
 
 /** src/diafon/vendor/en.json, copied next to the page by the build. */
 const DICTIONARY = 'diafon-en.json';
 
 let pending: Promise<Converter> | null = null;
+let core: DiafonCore | null = null;
 
 /** Safari 12 has no String.prototype.matchAll, which the alphabet's core uses. */
 function polyfillMatchAll(): void {
@@ -42,7 +44,7 @@ export function loadDiafon(): Promise<Converter> {
         return response.json();
       })
       .then((dictionary) => {
-        const core = loadCore().create(spec);
+        core = loadCore().create(spec);
         core.addLexicon('en', dictionary);
         return makeConverter(core);
       });
@@ -51,4 +53,35 @@ export function loadDiafon(): Promise<Converter> {
     });
   }
   return pending;
+}
+
+/** src/diafon/vendor/en-gb.json, copied next to the page by the build. */
+const BRITISH = 'diafon-en-gb.json';
+let british: Promise<void> | null = null;
+
+/** True once British songs can be read. */
+export function hasBritish(): boolean {
+  return core !== null && core.hasLexicon('en-gb');
+}
+
+/**
+ * The British dictionary (about 300 KB), fetched when a British song is first shown
+ * in Diafon script. Needs the converter loaded. A failed load can be tried again.
+ */
+export function loadBritish(): Promise<void> {
+  if (!british) {
+    british = loadDiafon()
+      .then(() => fetch(BRITISH))
+      .then((response) => {
+        if (!response.ok) throw new Error('dictionary: ' + response.status);
+        return response.json();
+      })
+      .then((dictionary) => {
+        if (core) core.addLexicon('en-gb', dictionary);
+      });
+    british.catch(() => {
+      british = null;
+    });
+  }
+  return british;
 }

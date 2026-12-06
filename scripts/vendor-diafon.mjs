@@ -5,8 +5,10 @@
 // recorded in src/diafon/vendor/VERSION.json.
 //
 // Kept small for the old iPad:
-// - the spec without its test vectors and with the Hungarian and English stages only;
+// - the spec without its test vectors and with the Hungarian and the two English stages only;
 // - the English reading dictionary cut to its common words and contractions (about 43 000);
+// - the British dictionary (the second accent of English) whole, it is small: its words only,
+//   fetched when a British song is first shown; what it lacks is read from the American one;
 // - no Hungarian dictionary and no loan dictionary: Hungarian is read by its letters.
 import { execSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -22,6 +24,7 @@ const sha = (text) => createHash('sha256').update(text).digest('hex');
 const coreText = readFileSync(join(source, 'docs/assets/diafon-core.js'), 'utf8');
 const spec = JSON.parse(readFileSync(join(source, 'docs/alphabet-spec.json'), 'utf8'));
 const en = JSON.parse(readFileSync(join(source, 'data/lexicon/en.json'), 'utf8'));
+const gb = JSON.parse(readFileSync(join(source, 'data/lexicon/en-gb.json'), 'utf8'));
 
 // The core is a classic script; this wrapper makes it an ES module, unchanged inside.
 writeFileSync(
@@ -38,8 +41,8 @@ const smallSpec = {
   script: spec.script,
   points: spec.points,
   compositions: spec.compositions,
-  stages: { hu: spec.stages.hu, en: spec.stages.en },
-  lexicons: { en: spec.lexicons.en },
+  stages: { hu: spec.stages.hu, en: spec.stages.en, 'en-gb': spec.stages['en-gb'] },
+  lexicons: { en: spec.lexicons.en, 'en-gb': spec.lexicons['en-gb'] },
 };
 writeFileSync(join(out, 'spec.json'), JSON.stringify(smallSpec));
 
@@ -57,14 +60,19 @@ const smallEn = { code: en.code, name: en.name, kind: en.kind, match: en.match, 
 // The build copies it to dist/diafon-en.json; it is fetched on first use (see src/diafon/load.ts).
 writeFileSync(join(out, 'en.json'), JSON.stringify(smallEn));
 
+const smallGb = { code: gb.code, name: gb.name, kind: gb.kind, match: gb.match, read: gb.read, write: {}, before_vowel: gb.before_vowel };
+// The build copies it to dist/diafon-en-gb.json; fetched when a British song is first shown.
+writeFileSync(join(out, 'en-gb.json'), JSON.stringify(smallGb));
+
 // Check the cut against the alphabet's own vectors, and keep the ones it reproduces as test fixtures.
 const require = createRequire(import.meta.url);
 const core = require(join(source, 'docs/assets/diafon-core.js')).create(smallSpec);
 core.addLexicon('en', smallEn);
+core.addLexicon('en-gb', smallGb);
 const kept = [];
 let differ = 0;
 for (const [text, from, to, want] of spec.vectors.convert) {
-  if ((from !== 'stage:hu' && from !== 'stage:en') || to !== 'script') continue;
+  if ((from !== 'stage:hu' && from !== 'stage:en' && from !== 'stage:en-gb') || to !== 'script') continue;
   let got;
   try {
     got = core.convert(text, from, to);
@@ -93,8 +101,10 @@ writeFileSync(
         'docs/assets/diafon-core.js': sha(coreText),
         'docs/alphabet-spec.json': sha(readFileSync(join(source, 'docs/alphabet-spec.json'))),
         'data/lexicon/en.json': sha(readFileSync(join(source, 'data/lexicon/en.json'))),
+        'data/lexicon/en-gb.json': sha(readFileSync(join(source, 'data/lexicon/en-gb.json'))),
       },
       englishWords: Object.keys(read).length,
+      britishWords: Object.keys(gb.read).length,
     },
     null,
     2,

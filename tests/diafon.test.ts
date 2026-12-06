@@ -2,13 +2,14 @@ import { describe, expect, it } from 'vitest';
 import loadCore from '../src/diafon/vendor/core.js';
 import spec from '../src/diafon/vendor/spec.json';
 import en from '../src/diafon/vendor/en.json';
+import gb from '../src/diafon/vendor/en-gb.json';
 import vectors from './fixtures/diafon-vectors.json';
 import { makeConverter } from '../src/diafon/convert';
 
 const core = loadCore().create(spec);
 core.addLexicon('en', en);
 const converter = makeConverter(core);
-const text = (line: string, lang: 'hu' | 'en'): string => converter.line(line, lang).map((part) => part.text).join('');
+const text = (line: string, lang: 'hu' | 'en' | 'en-gb'): string => converter.line(line, lang).map((part) => part.text).join('');
 
 describe('vendored alphabet', () => {
   it('reproduces the alphabet vectors it was cut for', () => {
@@ -56,5 +57,25 @@ describe('converter', () => {
   it('never throws', () => {
     const broken = makeConverter({ ...core, convert: () => { throw new Error('x'); } });
     expect(broken.line('szép', 'hu')).toEqual([{ text: 'szép', plain: true }]);
+  });
+});
+
+describe('British English', () => {
+  it('stays plain until its dictionary is there', () => {
+    expect(converter.line('one keyboard', 'en-gb')).toEqual([{ text: 'one keyboard', plain: true }]);
+  });
+  it('reads by the British dictionary, and differs from American where the accents do', () => {
+    core.addLexicon('en-gb', gb);
+    expect(text('one keyboard', 'en-gb')).toBe('wan kíbód');
+    expect(text('one keyboard', 'en')).toBe('wan kíbórd');
+  });
+  it('reads a word the British dictionary lacks the American way instead of leaving it plain', () => {
+    const lexicon = gb as unknown as { read: { [word: string]: unknown } };
+    const american = en as unknown as { read: { [word: string]: unknown } };
+    const missing = Object.keys(american.read).filter((word) => /^[a-z]{6,}$/.test(word) && lexicon.read[word] === undefined)[0];
+    expect(missing).toBeDefined();
+    const parts = converter.line(missing, 'en-gb');
+    expect(parts.every((part) => !part.plain)).toBe(true);
+    expect(parts.map((part) => part.text).join('')).toBe(text(missing, 'en'));
   });
 });

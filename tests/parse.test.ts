@@ -201,3 +201,18 @@ describe('errors carry line numbers', () => {
     expect(errorsOf('[A]\n[B]')).toEqual([{ line: 3, message: expect.stringContaining('empty') }]);
   });
 });
+
+describe('language', () => {
+  const withLang = (lang: string) => parseSong('title: X\nlang: ' + lang + '\nduration: 1:00\n---\n[A]\nla\n');
+  it('knows Hungarian, American and British English', () => {
+    expect(withLang('hu').song!.lang).toBe('hu');
+    expect(withLang('en').song!.lang).toBe('en');
+    expect(withLang('en-GB').song!.lang).toBe('en-gb');
+    expect(withLang('en-us').song!.lang).toBe('en');
+  });
+  it('warns about anything else and reads it as Hungarian', () => {
+    const result = withLang('de');
+    expect(result.song!.lang).toBe('hu');
+    expect(result.warnings.length).toBe(1);
+  });
+});

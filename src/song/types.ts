@@ -1,4 +1,5 @@
-export type Lang = 'hu' | 'en';
+/** `en` is American English, `en-gb` British. They differ only in the Diafon reading. */
+export type Lang = 'hu' | 'en' | 'en-gb';
 
 /** A problem in the song source. `line` is 1-based, counted in the original text. */
 export interface Issue {
