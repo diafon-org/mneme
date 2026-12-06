@@ -22,25 +22,26 @@ self.addEventListener('install', function (event) {
 });
 
 self.addEventListener('activate', function (event) {
-  // Older caches are kept for now: a page that started loading from the old
-  // version may still ask for its files. The page asks for the cleanup once it runs.
-  event.waitUntil(self.clients.claim());
-});
-
-self.addEventListener('message', function (event) {
-  if (event.data !== 'cleanup') return;
+  // The previous version's cache is kept: a page that started loading from it may
+  // still ask for its files (their names change with every build, and the server no
+  // longer has them). Only versions older than that are removed. Keys come in the
+  // order the caches were made.
   event.waitUntil(
-    caches.keys().then(function (keys) {
-      return Promise.all(
-        keys
-          .filter(function (key) {
-            return key.indexOf('mneme-') === 0 && key !== CACHE;
-          })
-          .map(function (key) {
+    caches
+      .keys()
+      .then(function (keys) {
+        var ours = keys.filter(function (key) {
+          return key.indexOf('mneme-') === 0 && key !== CACHE;
+        });
+        return Promise.all(
+          ours.slice(0, Math.max(0, ours.length - 1)).map(function (key) {
             return caches.delete(key);
           }),
-      );
-    }),
+        );
+      })
+      .then(function () {
+        return self.clients.claim();
+      }),
   );
 });
 
@@ -66,19 +67,30 @@ self.addEventListener('fetch', function (event) {
   }
   // Otherwise only the app's own files. Sync requests go straight to the network.
   if (request.url.indexOf(self.location.origin + '/') !== 0) return;
+  // ignoreVary: the page asks for its script with an Origin header, the install did
+  // not; a server that answers "Vary: Origin" would otherwise never match.
+  var LOOSE = { ignoreSearch: true, ignoreVary: true };
   event.respondWith(
     caches.open(CACHE).then(function (cache) {
       return cache
-        .match(request, { ignoreSearch: true })
+        .match(request, LOOSE)
         .then(function (hit) {
           if (hit || request.mode !== 'navigate') return hit;
-          return cache.match('./');
+          return cache.match('./', LOOSE);
         })
         .then(function (hit) {
           if (hit) return hit;
           // Not in this version: a file of the previous one, still wanted by a page that began with it.
-          return caches.match(request, { ignoreSearch: true }).then(function (old) {
-            return old || fetch(request);
+          return caches.match(request, LOOSE).then(function (old) {
+            if (old) return old;
+            return fetch(request).then(function (response) {
+              // Something this version should have had (its cache was lost or cut short):
+              // keep it, so the app heals itself and starts offline again.
+              if (response.ok && response.type === 'basic' && FILES.indexOf(request.url.slice(self.registration.scope.length) || './') >= 0) {
+                cache.put(request, response.clone());
+              }
+              return response;
+            });
           });
         });
     }),

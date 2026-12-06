@@ -1,5 +1,10 @@
-/** Text sizes in px. PLAN.md: 6 steps, roughly 28 to 64. */
-export const SIZES = [28, 34, 42, 50, 56, 64];
+/**
+ * Text sizes in px at 1024x768: 50, 60, 70, 85, 100, 120, 140, 160, 180 and 200 %
+ * of the default (42).
+ */
+export const SIZES = [21, 25, 29, 36, 42, 50, 59, 67, 76, 84];
+/** The same steps as the rail names them. */
+export const SIZE_PERCENT = [50, 60, 70, 85, 100, 120, 140, 160, 180, 200];
 export const SPEED_MIN = 0;
 export const SPEED_MAX = 200;
 export const SPEED_STEP = 5;
@@ -27,9 +32,12 @@ export interface SavedPosition {
   time: number;
 }
 
-export const DEFAULT_PREFS: Prefs = { size: 2, speed: 100 };
+export const DEFAULT_PREFS: Prefs = { size: 4, speed: 100 };
 
-const STATE_KEY = 'mneme.state.v1';
+const STATE_KEY = 'mneme.state.v2';
+/** Sizes there index the old six steps (28 to 64 px). */
+const OLD_STATE_KEY = 'mneme.state.v1';
+const OLD_SIZE_SHIFT = 2;
 const POSITION_KEY = 'mneme.position.v1';
 
 function isObject(value: unknown): value is { [key: string]: unknown } {
@@ -105,8 +113,25 @@ function write(key: string, value: unknown): void {
   }
 }
 
+/**
+ * A state stored before the size steps were widened: every old step exists
+ * among the new ones two places up (28 px became 29, 56 became 59). Pure.
+ */
+export function migrateOldState(raw: unknown): unknown {
+  if (!isObject(raw)) return raw;
+  const shift = (prefs: unknown): unknown =>
+    isObject(prefs) && typeof prefs.size === 'number' ? Object.assign({}, prefs, { size: prefs.size + OLD_SIZE_SHIFT }) : prefs;
+  const songs: { [id: string]: unknown } = {};
+  if (isObject(raw.songs)) for (const id of Object.keys(raw.songs)) songs[id] = shift(raw.songs[id]);
+  return Object.assign({}, raw, { defaults: shift(raw.defaults), songs });
+}
+
 export function loadState(): AppState {
-  return sanitizeState(read(STATE_KEY));
+  const current = read(STATE_KEY);
+  if (current !== null) return sanitizeState(current);
+  const state = sanitizeState(migrateOldState(read(OLD_STATE_KEY)));
+  write(STATE_KEY, state);
+  return state;
 }
 
 export function saveState(state: AppState): void {

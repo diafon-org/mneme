@@ -74,9 +74,16 @@ export class Library {
     return this.list;
   }
 
+  /** A song of the library, or one of the guide songs: those stay reachable when the library has real songs. */
   find(id: string | null): LibrarySong | null {
     for (let i = 0; i < this.list.length; i++) if (this.list[i].id === id) return this.list[i];
+    for (let i = 0; i < DEMOS.length; i++) if (DEMOS[i].id === id) return DEMOS[i];
     return null;
+  }
+
+  /** The song that explains the app. Always there, also when it is not in the list. */
+  guide(): LibrarySong {
+    return DEMOS[0];
   }
 
   /** Everything in the database, deletions waiting for sync included. */

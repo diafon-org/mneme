@@ -18,5 +18,16 @@
   <body>
     <div id="app"></div>
     <script type="module" src="/src/main.ts"></script>
+    <script>
+      // Safety net: if the app did not start (a file of an old version could not be
+      // loaded during an update), load the page again, once.
+      setTimeout(function () {
+        var app = document.getElementById('app');
+        if (app && app.children.length === 0 && !sessionStorage.getItem('mneme.retry')) {
+          sessionStorage.setItem('mneme.retry', '1');
+          location.reload();
+        }
+      }, 5000);
+    </script>
   </body>
 </html>

@@ -1,13 +1,13 @@
 import { Library, LibrarySong } from '../library';
 import {
   AppState,
-  DEFAULT_PREFS,
   loadPosition,
   loadState,
   prefsFor,
   savePosition,
   saveState,
   SIZES,
+  SIZE_PERCENT,
   SPEED_MAX,
   SPEED_MIN,
   SPEED_STEP,
@@ -139,7 +139,7 @@ export function startApp(root: HTMLElement, library: Library): void {
   }
 
   function showControls(): void {
-    sizeReadout.textContent = sizeLabel(SIZES[size], SIZES[DEFAULT_PREFS.size]);
+    sizeReadout.textContent = sizeLabel(SIZE_PERCENT[size], 100);
     speedReadout.textContent = speed + '%';
     diafonButton.className = 'rb' + (state.diafon ? ' on' : '');
     diafonButton.setAttribute('aria-pressed', state.diafon ? 'true' : 'false');
@@ -315,6 +315,10 @@ export function startApp(root: HTMLElement, library: Library): void {
       if (target && target !== current) open(target, 0);
     },
     newSong: () => editor.open(null),
+    openGuide: () => {
+      const guide = library.guide();
+      if (guide !== current) open(guide, 0);
+    },
     openSettings: () => settings.open(),
   });
 

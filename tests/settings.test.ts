@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { clampSpeed, daysLeft, prefsFor, sanitizePosition, sanitizeState, sanitizeSync } from '../src/store/settings';
+import { migrateOldState, SIZES, SIZE_PERCENT, clampSpeed, daysLeft, prefsFor, sanitizePosition, sanitizeState, sanitizeSync } from '../src/store/settings';
 
 describe('stored state', () => {
   it('starts from defaults when nothing usable is stored', () => {
     for (const raw of [null, undefined, 'x', 3, [], { defaults: 'no', songs: [] }]) {
-      expect(sanitizeState(raw)).toEqual({ songId: null, defaults: { size: 2, speed: 100 }, songs: {}, tonight: null, diafon: false });
+      expect(sanitizeState(raw)).toEqual({ songId: null, defaults: { size: 4, speed: 100 }, songs: {}, tonight: null, diafon: false });
     }
   });
   it('keeps valid values and repairs the rest', () => {
@@ -15,11 +15,22 @@ describe('stored state', () => {
     });
     expect(state).toEqual({
       songId: 'a',
-      defaults: { size: 5, speed: 85 },
-      songs: { a: { size: 1 }, b: { speed: 200, size: 5 } },
+      defaults: { size: 9, speed: 85 },
+      songs: { a: { size: 1 }, b: { speed: 200, size: 9 } },
       tonight: null,
       diafon: false,
     });
+  });
+  it('moves sizes stored for the old six steps to the same sizes among the new ones', () => {
+    const state = sanitizeState(migrateOldState({ songId: 'a', defaults: { size: 2, speed: 90 }, songs: { a: { size: 0 }, b: { speed: 50 } }, tonight: ['a'] }));
+    expect(state.defaults).toEqual({ size: 4, speed: 90 });
+    expect(state.songs).toEqual({ a: { size: 2 }, b: { speed: 50 } });
+    expect(state.tonight).toEqual(['a']);
+    expect(sanitizeState(migrateOldState(null)).defaults.size).toBe(4);
+  });
+  it('names each size step by its share of the default', () => {
+    expect(SIZES.length).toBe(SIZE_PERCENT.length);
+    SIZES.forEach((px, i) => expect(Math.abs(px / 42 - SIZE_PERCENT[i] / 100)).toBeLessThan(0.01));
   });
   it('a song uses its own values where set, the defaults otherwise', () => {
     const state = sanitizeState({ defaults: { size: 3, speed: 90 }, songs: { a: { speed: 120 } } });

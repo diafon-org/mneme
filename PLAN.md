@@ -13,6 +13,7 @@ Design mockups (layout B, icon 1): https://claude.ai/artifact/WyTQEr2Wf3kcYBJpop
 
 - iPad Air 1st gen (A1474), **iOS 12.5 max**, landscape only, 1024×768 pt.
 - Installed as a home-screen web app (PWA). Service worker caches the app shell; all features work offline.
+- Version switch: the service worker keeps the previous version's files until the one after next, and looks up a missing file there before the network, so a page that began loading the old version still finds its files (their names change with every build). Lookups ignore `Vary`. If the app has not started 5 s after load, the page reloads once.
 - Updates: the app looks for a new version on start and whenever it comes back to the front (needs a network). When one is installed, the page reloads itself once, unless a song is playing or a sheet is open; it then waits. Settings shows the release time and commit of what is running.
 - Consequences of iOS 12 / Safari 12:
   - Build target ES2017. No optional chaining, nullish coalescing, private fields (transpile them).
@@ -93,11 +94,11 @@ second line
 - Rail top to bottom: Songs, Prev, Next, A+, size readout, A−, Faster, speed readout, Slower, then the **Diafon toggle** on its own, halfway down the free space, and Play/Pause (large, amber) at the bottom.
 - Header: position in tonight's list (3 / 8), title, elapsed / total. Progress bar with section ticks.
 - Everything scales with the screen: all lengths are in rem and the root size is set from the viewport (the design fits 1024×768 both ways; 16 px there). Line widths, targets, labels and lyrics grow and shrink together.
-- Text sizes: 6 steps, 28, 34, 42, 50, 56, 64 px at 1024×768. The default step (42) is the base position; the rail shows the size against it (0.67× to 1.52×).
+- Text sizes: 10 steps, 50, 60, 70, 85, 100, 120, 140, 160, 180 and 200 % of the default (42 px at 1024×768, so 21 to 84 px). The default is the base position; the rail shows the size against it (0.5× to 2.0×).
 - Only the lyrics and typed text are in mixed case. Every other label, song titles in lists included, is in capitals, one weight, grey where secondary, so the focus stays on the lyrics.
 - Double tap and pinch zoom are blocked (touch events; fast repeated taps on a button still count). Wrap at word boundaries only (`hyphens: none`, `overflow-wrap: normal`); wrapped continuation lines get a hanging indent.
 - Section labels small caps grey; repeat badge amber; instrumental blocks dashed with a countdown.
-- Song picker overlay: tonight's songs as numbered tiles (count, total time), all songs A-Z with search and a letter index, a pencil button to edit tonight's list (buttons in the picker are icons only). Also the way to New song and Settings; a song's source opens from the lyrics view.
+- Song picker overlay: tonight's songs as numbered tiles (count, total time), all songs A-Z with search and a letter index, a pencil button to edit tonight's list (buttons in the picker are icons only). Also the way to New song, Settings and the guide (a ? button that opens the demo song explaining the app; it stays reachable when real songs have replaced the demos in the list). A song's source opens from the lyrics view.
 - Edit tonight: left = tonight's list (drag handle, remove ×, total time), right = all songs with + / check, Clear all, Done. Stored on the device only. Clear all needs a second tap within 3 s.
 - Prev and Next walk tonight's list. If the song was playing, the next one starts playing from its beginning; only opening the song list pauses. A song picked from outside the list shows no position; Next then goes to the first song of the list. On first run tonight's list is the demo songs.
 - Opening the picker pauses the song. Sorting and search ignore case and accents; titles that do not start with a letter go under #.

@@ -8,6 +8,7 @@ const PATHS = {
   search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
   edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/>',
   grip: '<path d="M5 9h14M5 15h14"/>',
+  help: '<circle cx="12" cy="12" r="9"/><path d="M9.4 9.2a2.7 2.7 0 1 1 3.9 2.4c-.8.4-1.3 1-1.3 1.9v.3M12 17.2v.1"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   check: '<path d="M5 12l5 5 9-10"/>',
   // Cog outline from Feather Icons (MIT).

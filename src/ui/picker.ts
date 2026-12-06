@@ -14,6 +14,8 @@ export interface PickerHost {
   /** The singer picked a song. */
   choose(id: string): void;
   newSong(): void;
+  /** Opens the song that explains the app. */
+  openGuide(): void;
   openSettings(): void;
 }
 
@@ -148,6 +150,12 @@ export function createPicker(root: HTMLElement, host: PickerHost): Picker {
       button('sq', 'New song', icon('plus', 24), () => {
         close();
         host.newSong();
+      }),
+    );
+    head.appendChild(
+      button('sq', 'How it works', icon('help', 24), () => {
+        close();
+        host.openGuide();
       }),
     );
     head.appendChild(
