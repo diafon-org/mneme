@@ -405,11 +405,23 @@ body {
   color: #f2f2f0;
 }
 
+/* The gaps between the button groups share the room that is left, so they come out equal. */
 .sep {
-  flex: none;
+  position: relative;
+  flex: 1 1 1.5rem;
+  min-height: 1rem;
   width: 4.5rem;
+  /* The button above already keeps 0.5rem under itself. */
+  margin-top: -0.5rem;
+}
+
+.sep::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
   height: 0.0625rem;
-  margin: 0.5rem 0 1rem;
   background: #2b2f35;
 }
 
@@ -1195,4 +1207,18 @@ span.ib svg {
   -webkit-user-select: text;
   user-select: text;
   -webkit-touch-callout: default;
+}
+
+.diafon-flag {
+  flex: none;
+  margin-left: 0.75rem;
+  color: #f5a524;
+}
+
+.diafon-flag svg {
+  display: block;
+}
+
+.script-field {
+  margin-top: 1.5rem;
 }

@@ -94,7 +94,7 @@ second line
 ## UI (layout B, see mockups)
 
 - Full-screen lyrics on black, side rail on the right (104 pt), all targets ≥ 56 pt.
-- Rail top to bottom: Songs, Prev, Next, A+, size readout, A−, Faster, speed readout, Slower, then the **Diafon toggle** on its own, halfway down the free space, and Play/Pause (large, amber) at the bottom.
+- Rail top to bottom, in groups with equal gaps (a thin line in each): Songs; Prev, place in tonight's list, Next; A+, size readout, A−; Faster, speed readout, Slower; Play/Pause (large, amber) at the bottom. The Diafon switch is not in the rail (no room without crowding the rest): it is in Settings, and a small amber Diafon mark by the clock shows while it is on.
 - Header: title, elapsed / total. The position in tonight's list (3 / 8) stands in the rail between Prev and Next, dim with a dash when the song is not in the list. Progress bar with section ticks.
 - Everything scales with the screen: all lengths are in rem and the root size is set from the viewport (the design fits 1024×768 both ways; 16 px there). Line widths, targets, labels and lyrics grow and shrink together.
 - Text sizes: 10 steps, 50, 60, 70, 85, 100, 120, 140, 160, 180 and 200 % of the default (42 px at 1024×768, so 21 to 84 px). The default is the base position; the rail shows the size against it (0.5× to 2.0×).
@@ -114,7 +114,7 @@ second line
 
 Built 2026-12-06. Works in a desktop browser; not tried on the iPad yet.
 
-- The rail toggle (the Diafon mark, no text; solid amber while on, so an accidental switch is obvious) shows the lyrics in Diafon script instead of standard spelling. The choice is stored and survives a reload. Section names, badges and times are not converted.
+- The switch in Settings (Lyrics script: Latin or Diafon) shows the lyrics in Diafon script instead of standard spelling. The choice is stored and survives a reload. Section names, badges and times are not converted.
 - Conversion runs on the device with the alphabet's reference code, vendored from `diafon-org/diafon` by `scripts/vendor-diafon.mjs` into `src/diafon/vendor/` (commit and hashes in `VERSION.json`). The alphabet repo is only read.
 - `lang: hu`: read by the Hungarian letter rules. No Hungarian or loan dictionary (3 MB, and they need regular expression lookbehind, which Safari 12 lacks). A word the letters cannot read is tried as English, then left as written.
 - `lang: en`: dictionary lookup (American readings). The dictionary is cut to the common words and contractions, about 44 000 words, 0.96 MB (0.3 MB compressed), a separate file fetched on first use and kept by the service worker. Words not found stay in standard spelling, grey with a dotted underline.
