@@ -91,7 +91,10 @@ second line
 - Full-screen lyrics on black, side rail on the right (104 pt), all targets ≥ 56 pt.
 - Rail top to bottom: Songs, Prev, Next, A+, size readout, A−, Faster, speed readout, Slower, **Diafon toggle**, Play/Pause (large, amber).
 - Header: position in tonight's list (3 / 8), title, elapsed / total. Progress bar with section ticks.
-- Text sizes: 6 steps, 28, 34, 42, 50, 56, 64 px. Wrap at word boundaries only (`hyphens: none`, `overflow-wrap: normal`); wrapped continuation lines get a hanging indent.
+- Everything scales with the screen: all lengths are in rem and the root size is set from the viewport (the design fits 1024×768 both ways; 16 px there). Line widths, targets, labels and lyrics grow and shrink together.
+- Text sizes: 6 steps, 28, 34, 42, 50, 56, 64 px at 1024×768. The default step (42) is the base position; the rail shows the size against it (0.67× to 1.52×).
+- Only the lyrics and typed text are in mixed case. Every other label, song titles in lists included, is in capitals, one weight, grey where secondary, so the focus stays on the lyrics.
+- Double tap and pinch zoom are blocked (touch events; fast repeated taps on a button still count). Wrap at word boundaries only (`hyphens: none`, `overflow-wrap: normal`); wrapped continuation lines get a hanging indent.
 - Section labels small caps grey; repeat badge amber; instrumental blocks dashed with a countdown.
 - Song picker overlay: tonight's songs as numbered tiles (count, total time), all songs A-Z with search and a letter index, **Edit** button. Also the way to New song and Settings; a song's source opens from the lyrics view.
 - Edit tonight: left = tonight's list (drag handle, remove ×, total time), right = all songs with + / check, Clear all, Done. Stored on the device only. Clear all needs a second tap within 3 s.
@@ -118,7 +121,7 @@ second line
 
 ## Palette
 
-Background #000 (lyrics) / #0E0F11 (chrome) / #121417 (overlays); text #F2F2F0; secondary #A7ADB4; muted #6E757D; lines #24272C / #2B2F35; accent #F5A524 (selected tint #2A2310). Font: system UI (San Francisco on iOS); Inter only if bundled.
+Background #000 (lyrics) / #0E0F11 (chrome) / #121417 (overlays); text #F2F2F0; secondary #A7ADB4; muted #6E757D; lines #24272C / #2B2F35; accent #F5A524 (selected tint #2A2310). Font: Diafon Sans everywhere, Diafon Mono in the editor; web font subsets vendored in `src/fonts/` from the alphabet repo (regular weight only, OFL), cached by the service worker. System UI is the fallback.
 
 ## Repo layout (proposed)
 

@@ -16,10 +16,10 @@ const PATHS = {
 
 export type IconName = keyof typeof PATHS;
 
-/** Inline SVG markup. The paths are constants from this file, never user text. */
+/** Inline SVG markup; `size` is in px at 1024x768 and scales with the screen. The paths are constants from this file, never user text. */
 export function icon(name: IconName, size: number): string {
   return (
-    '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+    '<svg style="width:' + size / 16 + 'rem;height:' + size / 16 + 'rem" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
     'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + PATHS[name] + '</svg>'
   );
 }

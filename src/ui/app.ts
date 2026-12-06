@@ -1,6 +1,7 @@
 import { Library, LibrarySong } from '../library';
 import {
   AppState,
+  DEFAULT_PREFS,
   loadPosition,
   loadState,
   prefsFor,
@@ -18,6 +19,7 @@ import { LyricsView } from './lyrics';
 import { createPicker } from './picker';
 import { createEditor } from './editor';
 import { createSettings } from './settings';
+import { sizeLabel } from './scale';
 
 /** Finger travel in px before a touch counts as a drag instead of a tap. */
 const DRAG_SLOP = 8;
@@ -129,7 +131,7 @@ export function startApp(root: HTMLElement, library: Library): void {
   }
 
   function showControls(): void {
-    sizeReadout.textContent = SIZES[size] + ' px';
+    sizeReadout.textContent = sizeLabel(SIZES[size], SIZES[DEFAULT_PREFS.size]);
     speedReadout.textContent = speed + '%';
     largerButton.disabled = size >= SIZES.length - 1;
     smallerButton.disabled = size <= 0;

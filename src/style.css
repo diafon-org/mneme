@@ -1,7 +1,66 @@
 /*
  * Target: Safari 12 on iOS 12.5. No flexbox gap (margins instead), no inset,
  * no clamp/min/max, no aspect-ratio. See PLAN.md, "Target device".
+ *
+ * Every length is in rem. main.ts sets the root font size from the screen, so
+ * text, targets and line widths all scale together; 1rem is 16px at 1024x768.
+ *
+ * Only the lyrics and typed text are in mixed case. Everything else is in
+ * capitals, grey and in one weight, so it stays out of the way of the lyrics.
  */
+@font-face {
+  font-family: 'Diafon Sans';
+  src: url('./fonts/diafon-sans.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'Diafon Mono';
+  src: url('./fonts/diafon-mono.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+}
+
+html {
+  font-size: 16px;
+}
+
+/* touch-action is not inherited: every element needs it to lose the double tap zoom. */
+* {
+  touch-action: manipulation;
+}
+
+h1,
+b,
+strong,
+button {
+  font-weight: 400;
+}
+
+/* Buttons do not inherit these by default. */
+button {
+  text-transform: inherit;
+  letter-spacing: inherit;
+}
+
+.ln,
+input,
+textarea {
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+input::-webkit-input-placeholder {
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+input::placeholder {
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
 html,
 body {
   margin: 0;
@@ -16,7 +75,10 @@ body {
   left: 0;
   width: 100%;
   color: #f2f2f0;
-  font-family: -apple-system, system-ui, 'Helvetica Neue', Arial, sans-serif;
+  font-family: 'Diafon Sans', -apple-system, system-ui, 'Helvetica Neue', Arial, sans-serif;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
   -webkit-text-size-adjust: 100%;
   -webkit-user-select: none;
   user-select: none;
@@ -40,25 +102,25 @@ body {
 /* Header */
 .header {
   flex: none;
-  height: 52px;
+  height: 3.25rem;
   display: flex;
   align-items: center;
-  padding: 0 28px;
+  padding: 0 1.75rem;
 }
 
 .position {
   color: #f5a524;
-  font-size: 15px;
-  font-weight: 600;
-  margin-right: 14px;
+  font-size: 0.9375rem;
+  font-weight: 400;
+  margin-right: 0.875rem;
 }
 
 .title {
   flex: 1;
   min-width: 0;
-  margin: 0 14px 0 0;
-  font-size: 19px;
-  font-weight: 600;
+  margin: 0 0.875rem 0 0;
+  font-size: 1.1875rem;
+  font-weight: 400;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -66,22 +128,22 @@ body {
 
 .clock {
   color: #a7adb4;
-  font-size: 16px;
+  font-size: 1rem;
   font-variant-numeric: tabular-nums;
 }
 
 .progress {
   flex: none;
   position: relative;
-  height: 6px;
-  margin: 0 28px;
+  height: 0.375rem;
+  margin: 0 1.75rem;
   background: #24272c;
-  border-radius: 3px;
+  border-radius: 0.1875rem;
 }
 
 .progress-fill {
-  height: 6px;
-  border-radius: 3px;
+  height: 0.375rem;
+  border-radius: 0.1875rem;
   background: #f5a524;
   -webkit-transform-origin: 0 50%;
   transform-origin: 0 50%;
@@ -91,10 +153,10 @@ body {
 
 .tick {
   position: absolute;
-  top: -3px;
-  width: 2px;
-  height: 12px;
-  margin-left: -1px;
+  top: -0.1875rem;
+  width: 0.125rem;
+  height: 0.75rem;
+  margin-left: -0.0625rem;
   background: #6e757d;
 }
 
@@ -103,17 +165,17 @@ body {
   flex: 1;
   position: relative;
   overflow: hidden;
-  margin-top: 10px;
+  margin-top: 0.625rem;
 }
 
 .lyrics-content {
   position: absolute;
   top: 0;
-  left: 40px;
-  right: 40px;
-  font-size: 42px;
+  left: 2.5rem;
+  right: 2.5rem;
+  font-size: 2.625rem;
   line-height: 1.32;
-  font-weight: 500;
+  font-weight: 400;
   will-change: transform;
 }
 
@@ -125,7 +187,7 @@ body {
   top: 0;
   left: 0;
   right: 0;
-  height: 20px;
+  height: 1.25rem;
   background: linear-gradient(#000, rgba(0, 0, 0, 0));
   pointer-events: none;
 }
@@ -134,8 +196,8 @@ body {
   position: absolute;
   left: 0;
   right: 0;
-  height: 2px;
-  margin-top: -1px;
+  height: 0.125rem;
+  margin-top: -0.0625rem;
   background: rgba(245, 165, 36, 0.33);
   pointer-events: none;
 }
@@ -156,10 +218,10 @@ body {
 }
 
 .sec {
-  margin: 30px 0 8px;
-  font-size: 16px;
-  line-height: 24px;
-  font-weight: 600;
+  margin: 1.875rem 0 0.5rem;
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 400;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: #a7adb4;
@@ -171,10 +233,10 @@ body {
 
 .badge {
   display: inline-block;
-  margin-left: 10px;
-  padding: 0 8px;
-  border-radius: 6px;
-  font-size: 15px;
+  margin-left: 0.625rem;
+  padding: 0 0.5rem;
+  border-radius: 0.375rem;
+  font-size: 0.9375rem;
   letter-spacing: 0;
   color: #0e0f11;
   background: #f5a524;
@@ -184,13 +246,13 @@ body {
   position: relative;
   overflow: hidden;
   box-sizing: border-box;
-  height: 48px;
-  margin: 4px 0;
-  padding: 0 18px;
-  border: 2px dashed #3a3f46;
-  border-radius: 12px;
-  font-size: 17px;
-  line-height: 44px;
+  height: 3rem;
+  margin: 0.25rem 0;
+  padding: 0 1.125rem;
+  border: 0.125rem dashed #3a3f46;
+  border-radius: 0.75rem;
+  font-size: 1.0625rem;
+  line-height: 2.75rem;
   color: #a7adb4;
   font-variant-numeric: tabular-nums;
 }
@@ -229,27 +291,27 @@ body {
 .rail {
   flex: none;
   box-sizing: border-box;
-  width: 104px;
-  padding: 10px 0;
+  width: 6.5rem;
+  padding: 0.625rem 0;
   background: #0e0f11;
-  border-left: 1px solid #1f2226;
+  border-left: 0.0625rem solid #1f2226;
   display: flex;
   flex-direction: column;
   align-items: center;
 }
 
 .rb {
-  flex: 1 1 56px;
-  min-height: 44px;
-  max-height: 64px;
-  width: 72px;
-  margin: 0 0 8px;
+  flex: 1 1 3.5rem;
+  min-height: 2.75rem;
+  max-height: 4rem;
+  width: 4.5rem;
+  margin: 0 0 0.5rem;
   padding: 0;
-  border: 1px solid #2b2f35;
-  border-radius: 16px;
+  border: 0.0625rem solid #2b2f35;
+  border-radius: 1rem;
   background: #1a1d21;
   color: #f2f2f0;
-  font: 600 18px/1.1 -apple-system, system-ui, 'Helvetica Neue', Arial, sans-serif;
+  font: 1.125rem/1.1 'Diafon Sans', -apple-system, system-ui, 'Helvetica Neue', Arial, sans-serif;
   text-align: center;
   -webkit-appearance: none;
   appearance: none;
@@ -257,7 +319,7 @@ body {
 }
 
 .rb.big {
-  font-size: 24px;
+  font-size: 1.5rem;
 }
 
 .rb svg {
@@ -267,9 +329,9 @@ body {
 
 .rb small {
   display: block;
-  margin-top: 2px;
-  font-size: 12px;
-  font-weight: 500;
+  margin-top: 0.125rem;
+  font-size: 0.75rem;
+  font-weight: 400;
   color: #a7adb4;
 }
 
@@ -283,8 +345,8 @@ body {
 }
 
 .rb.play {
-  flex: 1.4 1 72px;
-  max-height: 84px;
+  flex: 1.4 1 4.5rem;
+  max-height: 5.25rem;
   margin: auto 0 0;
   border: 0;
   background: #f5a524;
@@ -297,25 +359,25 @@ body {
 
 .readout {
   flex: none;
-  height: 18px;
-  margin-bottom: 8px;
-  font-size: 14px;
-  line-height: 18px;
+  height: 1.125rem;
+  margin-bottom: 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.125rem;
   color: #a7adb4;
   font-variant-numeric: tabular-nums;
 }
 
 .readout.strong {
-  font-size: 16px;
-  font-weight: 600;
+  font-size: 1rem;
+  font-weight: 400;
   color: #f2f2f0;
 }
 
 .sep {
   flex: none;
-  width: 72px;
-  height: 1px;
-  margin: 2px 0 10px;
+  width: 4.5rem;
+  height: 0.0625rem;
+  margin: 0.125rem 0 0.625rem;
   background: #2b2f35;
 }
 
@@ -332,45 +394,45 @@ body {
 
 .sheet {
   position: absolute;
-  top: 24px;
-  right: 24px;
-  bottom: 24px;
-  left: 24px;
+  top: 1.5rem;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  left: 1.5rem;
   display: flex;
   flex-direction: column;
   overflow: hidden;
   background: #121417;
-  border: 1px solid #2b2f35;
-  border-radius: 22px;
+  border: 0.0625rem solid #2b2f35;
+  border-radius: 1.375rem;
 }
 
 .sheet-head {
   flex: none;
-  height: 72px;
+  height: 4.5rem;
   display: flex;
   align-items: center;
-  padding: 0 20px;
-  border-bottom: 1px solid #24272c;
+  padding: 0 1.25rem;
+  border-bottom: 0.0625rem solid #24272c;
 }
 
 .sheet-head > .search,
 .sheet-head > .sheet-count,
 .sheet-head > .sq,
 .sheet-head > .pill {
-  margin-left: 12px;
+  margin-left: 0.75rem;
 }
 
 .sheet-title {
   flex: none;
   margin: 0;
-  font-size: 22px;
-  font-weight: 700;
+  font-size: 1.375rem;
+  font-weight: 400;
 }
 
 .sheet-count {
   flex: 1;
   color: #a7adb4;
-  font-size: 16px;
+  font-size: 1rem;
   font-variant-numeric: tabular-nums;
 }
 
@@ -398,20 +460,20 @@ body {
 
 .pane-tonight,
 .pane-edit {
-  border-right: 1px solid #24272c;
+  border-right: 0.0625rem solid #24272c;
 }
 
 .pane-bar {
   flex: none;
   display: flex;
   align-items: center;
-  padding: 14px 20px 4px;
+  padding: 0.875rem 1.25rem 0.25rem;
 }
 
 .caption {
   flex: 1;
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 0.875rem;
+  font-weight: 400;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: #f5a524;
@@ -420,7 +482,7 @@ body {
 
 .pane-edit > .caption {
   flex: none;
-  padding: 16px 16px 8px;
+  padding: 1rem 1rem 0.5rem;
 }
 
 .scroll {
@@ -430,9 +492,9 @@ body {
 }
 
 .empty {
-  padding: 18px 12px;
+  padding: 1.125rem 0.75rem;
   color: #6e757d;
-  font-size: 17px;
+  font-size: 1.0625rem;
   line-height: 1.4;
 }
 
@@ -456,10 +518,10 @@ body {
 
 .sq {
   flex: none;
-  width: 56px;
-  height: 56px;
-  border-radius: 14px;
-  border: 1px solid #2b2f35;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 0.875rem;
+  border: 0.0625rem solid #2b2f35;
   background: #1a1d21;
   color: #f2f2f0;
   text-align: center;
@@ -472,36 +534,36 @@ body {
 
 .pill {
   flex: none;
-  height: 52px;
-  padding: 0 18px;
-  border-radius: 14px;
-  border: 1px solid #2b2f35;
+  height: 3.25rem;
+  padding: 0 1.125rem;
+  border-radius: 0.875rem;
+  border: 0.0625rem solid #2b2f35;
   background: #1a1d21;
   color: #d6d9dc;
-  font-size: 17px;
-  font-weight: 600;
+  font-size: 1.0625rem;
+  font-weight: 400;
   white-space: nowrap;
 }
 
 .pill svg {
   display: inline-block;
-  vertical-align: -3px;
-  margin-right: 8px;
+  vertical-align: -0.1875rem;
+  margin-right: 0.5rem;
 }
 
 .pane-bar .pill {
-  height: 44px;
-  padding: 0 16px;
-  font-size: 16px;
+  height: 2.75rem;
+  padding: 0 1rem;
+  font-size: 1rem;
   color: #f2f2f0;
 }
 
 .pill.primary {
-  padding: 0 26px;
+  padding: 0 1.625rem;
   border: 0;
   background: #f5a524;
   color: #0e0f11;
-  font-weight: 700;
+  font-weight: 400;
 }
 
 .pill.danger {
@@ -526,22 +588,22 @@ body {
   min-width: 0;
   display: flex;
   align-items: center;
-  height: 48px;
-  padding: 0 14px;
-  border-radius: 12px;
+  height: 3rem;
+  padding: 0 0.875rem;
+  border-radius: 0.75rem;
   background: #0e0f11;
   color: #a7adb4;
 }
 
 .search svg {
   flex: none;
-  margin-right: 10px;
+  margin-right: 0.625rem;
 }
 
 .search input {
   flex: 1;
   min-width: 0;
-  height: 44px;
+  height: 2.75rem;
   margin: 0;
   padding: 0;
   border: 0;
@@ -550,7 +612,7 @@ body {
   background: none;
   color: #f2f2f0;
   /* 16 px or more, or iOS zooms the page when the field gets focus. */
-  font: 17px -apple-system, system-ui, 'Helvetica Neue', Arial, sans-serif;
+  font: 1.0625rem 'Diafon Sans', -apple-system, system-ui, 'Helvetica Neue', Arial, sans-serif;
   -webkit-appearance: none;
   appearance: none;
   /* The body turns selection off; a text field cannot be typed into without it on iOS. */
@@ -565,18 +627,18 @@ body {
 
 .pane-add > .search {
   flex: none;
-  margin: 12px 16px 4px;
+  margin: 0.75rem 1rem 0.25rem;
 }
 
 /* Tonight's tiles */
 .tiles {
   flex: 1;
   min-height: 0;
-  padding: 6px 20px 18px;
+  padding: 0.375rem 1.25rem 1.125rem;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-auto-rows: 64px;
-  grid-gap: 10px;
+  grid-auto-rows: 4rem;
+  grid-gap: 0.625rem;
   align-content: start;
 }
 
@@ -588,23 +650,23 @@ body {
 .tile {
   display: flex;
   align-items: center;
-  height: 64px;
+  height: 4rem;
   box-sizing: border-box;
-  padding: 0 16px;
-  border-radius: 14px;
+  padding: 0 1rem;
+  border-radius: 0.875rem;
   background: #1a1d21;
-  border: 1px solid #2b2f35;
-  font-size: 18px;
+  border: 0.0625rem solid #2b2f35;
+  font-size: 1.125rem;
   color: #f2f2f0;
 }
 
 .tile b,
 .t b {
   flex: none;
-  width: 22px;
-  margin-right: 12px;
+  width: 1.375rem;
+  margin-right: 0.75rem;
   color: #6e757d;
-  font-weight: 600;
+  font-weight: 400;
   font-variant-numeric: tabular-nums;
 }
 
@@ -619,17 +681,17 @@ body {
 }
 
 .by {
-  margin-left: 10px;
+  margin-left: 0.625rem;
   color: #6e757d;
   font-size: 0.82em;
 }
 
 .thumb {
   flex: none;
-  width: 40px;
-  height: 40px;
-  margin-right: 12px;
-  border-radius: 6px;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin-right: 0.75rem;
+  border-radius: 0.375rem;
   object-fit: cover;
 }
 
@@ -637,10 +699,10 @@ body {
 .t i,
 .li-time {
   flex: none;
-  margin-left: 10px;
+  margin-left: 0.625rem;
   font-style: normal;
   color: #6e757d;
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-variant-numeric: tabular-nums;
 }
 
@@ -655,7 +717,7 @@ body {
 }
 
 .tile.current .tile-name {
-  font-weight: 600;
+  font-weight: 400;
 }
 
 /* All songs */
@@ -664,17 +726,17 @@ body {
   min-width: 0;
   min-height: 0;
   position: relative;
-  padding: 6px 8px 12px;
+  padding: 0.375rem 0.5rem 0.75rem;
 }
 
 .pane-add > .all {
-  padding: 0 12px 12px;
+  padding: 0 0.75rem 0.75rem;
 }
 
 .ltr {
-  padding: 10px 12px 4px;
-  font-size: 13px;
-  font-weight: 600;
+  padding: 0.625rem 0.75rem 0.25rem;
+  font-size: 0.8125rem;
+  font-weight: 400;
   color: #a7adb4;
 }
 
@@ -682,16 +744,16 @@ body {
   display: flex;
   align-items: center;
   width: 100%;
-  height: 56px;
+  height: 3.5rem;
   box-sizing: border-box;
-  padding: 0 12px;
-  border-bottom: 1px solid #22252a;
-  font-size: 17px;
+  padding: 0 0.75rem;
+  border-bottom: 0.0625rem solid #22252a;
+  font-size: 1.0625rem;
   color: #d6d9dc;
 }
 
 .pane-add .li {
-  padding-right: 4px;
+  padding-right: 0.25rem;
 }
 
 .li.picked {
@@ -699,7 +761,7 @@ body {
 }
 
 .li.current .li-name {
-  font-weight: 600;
+  font-weight: 400;
   color: #f2f2f0;
 }
 
@@ -709,7 +771,7 @@ body {
 }
 
 .li-name.on {
-  font-weight: 600;
+  font-weight: 400;
 }
 
 .letters-slot {
@@ -718,14 +780,14 @@ body {
 }
 
 .letters {
-  width: 40px;
+  width: 2.5rem;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 0;
-  font-size: 13px;
-  font-weight: 600;
+  padding: 0.625rem 0;
+  font-size: 0.8125rem;
+  font-weight: 400;
   color: #a7adb4;
 }
 
@@ -733,33 +795,33 @@ body {
 .rows {
   flex: 1;
   min-height: 0;
-  padding: 0 16px 16px;
+  padding: 0 1rem 1rem;
 }
 
 .t {
   display: flex;
   align-items: center;
-  height: 56px;
+  height: 3.5rem;
   box-sizing: border-box;
-  margin-bottom: 8px;
-  padding: 0 6px 0 4px;
-  border-radius: 12px;
+  margin-bottom: 0.5rem;
+  padding: 0 0.375rem 0 0.25rem;
+  border-radius: 0.75rem;
   background: #1a1d21;
-  border: 1px solid #2b2f35;
-  font-size: 17px;
+  border: 0.0625rem solid #2b2f35;
+  font-size: 1.0625rem;
   color: #f2f2f0;
 }
 
 .t b {
-  width: 24px;
-  margin-right: 10px;
+  width: 1.5rem;
+  margin-right: 0.625rem;
   text-align: right;
 }
 
 .ib {
   flex: none;
-  width: 48px;
-  height: 48px;
+  width: 3rem;
+  height: 3rem;
   color: #a7adb4;
   text-align: center;
 }
@@ -770,11 +832,11 @@ body {
 }
 
 span.ib svg {
-  margin-top: 12px;
+  margin-top: 0.75rem;
 }
 
 .grip svg {
-  margin-top: 13px;
+  margin-top: 0.8125rem;
 }
 
 .sorting .t {
@@ -789,7 +851,7 @@ span.ib svg {
   z-index: 2;
   border-color: #f5a524;
   background: #2a2310;
-  box-shadow: 0 10px 24px #000;
+  box-shadow: 0 0.625rem 1.5rem #000;
 }
 
 .dragging .grip,
@@ -801,9 +863,9 @@ span.ib svg {
 /* Header: edit the current song */
 .edit-song {
   flex: none;
-  width: 44px;
-  height: 44px;
-  margin: 0 10px 0 -8px;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: 0 0.625rem 0 -0.5rem;
   padding: 0;
   border: 0;
   background: none;
@@ -851,14 +913,14 @@ span.ib svg {
   box-sizing: border-box;
   width: 100%;
   margin: 0;
-  padding: 16px 20px;
+  padding: 1rem 1.25rem;
   border: 0;
   border-radius: 0;
   outline: none;
   resize: none;
   background: #0e0f11;
   color: #f2f2f0;
-  font: 18px/1.45 Menlo, 'Courier New', monospace;
+  font: 1.125rem/1.45 'Diafon Mono', Menlo, 'Courier New', monospace;
   -webkit-appearance: none;
   appearance: none;
   -webkit-user-select: text;
@@ -875,18 +937,18 @@ span.ib svg {
 .meta-form {
   flex: 1;
   min-height: 0;
-  padding: 18px 24px 24px;
+  padding: 1.125rem 1.5rem 1.5rem;
 }
 
 .meta-form .field {
-  max-width: 720px;
+  max-width: 45rem;
 }
 
 .meta-form .field.half {
   display: inline-block;
   vertical-align: top;
-  width: 160px;
-  margin-right: 20px;
+  width: 10rem;
+  margin-right: 1.25rem;
 }
 
 .other {
@@ -894,14 +956,14 @@ span.ib svg {
   box-sizing: border-box;
   width: 100%;
   margin: 0;
-  padding: 10px 14px;
-  border: 1px solid #2b2f35;
-  border-radius: 12px;
+  padding: 0.625rem 0.875rem;
+  border: 0.0625rem solid #2b2f35;
+  border-radius: 0.75rem;
   outline: none;
   resize: none;
   background: #0e0f11;
   color: #f2f2f0;
-  font: 17px/1.4 Menlo, 'Courier New', monospace;
+  font: 1.0625rem/1.4 'Diafon Mono', Menlo, 'Courier New', monospace;
   -webkit-appearance: none;
   appearance: none;
   -webkit-user-select: text;
@@ -910,9 +972,9 @@ span.ib svg {
 
 .cover-preview {
   float: right;
-  width: 160px;
-  height: 160px;
-  border-radius: 12px;
+  width: 10rem;
+  height: 10rem;
+  border-radius: 0.75rem;
   object-fit: cover;
   background: #0e0f11;
 }
@@ -920,9 +982,9 @@ span.ib svg {
 .tabs {
   display: inline-flex;
   flex: none;
-  margin-left: 16px;
-  border: 1px solid #2b2f35;
-  border-radius: 12px;
+  margin-left: 1rem;
+  border: 0.0625rem solid #2b2f35;
+  border-radius: 0.75rem;
   overflow: hidden;
 }
 
@@ -932,21 +994,21 @@ span.ib svg {
 
 .field .tab {
   min-width: 0;
-  width: 79px;
+  width: 4.9375rem;
   padding: 0;
 }
 
 .tab {
-  min-width: 96px;
-  height: 46px;
+  min-width: 6rem;
+  height: 2.875rem;
   margin: 0;
-  padding: 0 18px;
+  padding: 0 1.125rem;
   border: 0;
   background: transparent;
   color: #a7adb4;
   font: inherit;
-  font-size: 16px;
-  font-weight: 600;
+  font-size: 1rem;
+  font-weight: 400;
 }
 
 .tab.on {
@@ -956,15 +1018,15 @@ span.ib svg {
 
 .issues {
   flex: none;
-  max-height: 96px;
-  padding: 0 20px;
-  border-top: 1px solid #24272c;
+  max-height: 6rem;
+  padding: 0 1.25rem;
+  border-top: 0.0625rem solid #24272c;
 }
 
 .issue {
-  padding: 6px 0;
+  padding: 0.375rem 0;
   color: #a7adb4;
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 
 .issue.error,
@@ -976,20 +1038,20 @@ span.ib svg {
 .settings {
   flex: 1;
   min-height: 0;
-  padding: 18px 24px 24px;
+  padding: 1.125rem 1.5rem 1.5rem;
 }
 
 .field {
   display: block;
-  max-width: 640px;
-  margin-bottom: 18px;
+  max-width: 40rem;
+  margin-bottom: 1.125rem;
 }
 
 .field-label {
   display: block;
-  margin-bottom: 6px;
-  font-size: 14px;
-  font-weight: 600;
+  margin-bottom: 0.375rem;
+  font-size: 0.875rem;
+  font-weight: 400;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: #a7adb4;
@@ -999,15 +1061,15 @@ span.ib svg {
   display: block;
   box-sizing: border-box;
   width: 100%;
-  height: 48px;
+  height: 3rem;
   margin: 0;
-  padding: 0 14px;
-  border: 1px solid #2b2f35;
-  border-radius: 12px;
+  padding: 0 0.875rem;
+  border: 0.0625rem solid #2b2f35;
+  border-radius: 0.75rem;
   outline: none;
   background: #0e0f11;
   color: #f2f2f0;
-  font: 17px Menlo, 'Courier New', monospace;
+  font: 1.0625rem 'Diafon Mono', Menlo, 'Courier New', monospace;
   -webkit-appearance: none;
   appearance: none;
   -webkit-user-select: text;
@@ -1016,21 +1078,21 @@ span.ib svg {
 
 .field-hint {
   display: block;
-  margin-top: 6px;
+  margin-top: 0.375rem;
   color: #6e757d;
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.35;
 }
 
 .sync-button {
-  margin: 6px 0 12px;
+  margin: 0.375rem 0 0.75rem;
 }
 
 .sync-state,
 .about {
-  max-width: 640px;
+  max-width: 40rem;
   color: #a7adb4;
-  font-size: 15px;
+  font-size: 0.9375rem;
   line-height: 1.4;
 }
 
@@ -1039,18 +1101,18 @@ span.ib svg {
 }
 
 .report {
-  max-width: 640px;
-  margin: 12px 0;
+  max-width: 40rem;
+  margin: 0.75rem 0;
 }
 
 .report-line {
-  padding: 4px 0;
+  padding: 0.25rem 0;
   color: #f2f2f0;
-  font-size: 16px;
+  font-size: 1rem;
   line-height: 1.4;
 }
 
 .about {
-  margin-top: 24px;
+  margin-top: 1.5rem;
   color: #6e757d;
 }

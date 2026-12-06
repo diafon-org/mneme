@@ -108,7 +108,8 @@ export class LyricsView {
   }
 
   setFontSize(px: number): void {
-    this.content.style.fontSize = px + 'px';
+    // In rem, so the text keeps its proportion to the screen.
+    this.content.style.fontSize = px / 16 + 'rem';
   }
 
   /** Measures the rendered song. The only place that reads layout. */
