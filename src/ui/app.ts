@@ -58,16 +58,17 @@ export function startApp(root: HTMLElement, library: Library): void {
   editButton.setAttribute('aria-label', 'Edit this song');
   editButton.innerHTML = icon('edit', 26);
   const clock = el('span', 'clock');
-  // Name and song on the left, the time in the middle of the screen, Edit at the far end.
+  // Name and song on the left, as wide as they are; Edit at the far end; the time in the
+  // middle of the room left between them. The title is cut only when there is no room at all.
   const headLeft = el('div', 'header-side');
   headLeft.appendChild(el('span', 'app-name', 'Mnẹ́mẹ́'));
   headLeft.appendChild(el('span', 'title-sep', '-'));
   headLeft.appendChild(title);
-  const headRight = el('div', 'header-side end');
-  headRight.appendChild(editButton);
   header.appendChild(headLeft);
+  header.appendChild(el('span', 'header-gap'));
   header.appendChild(clock);
-  header.appendChild(headRight);
+  header.appendChild(el('span', 'header-gap'));
+  header.appendChild(editButton);
   const progress = el('div', 'progress');
   const progressFill = el('div', 'progress-fill');
   const ticks = el('div', 'ticks');

@@ -901,25 +901,28 @@ span.ib svg {
   color: #f5a524;
 }
 
-/* Two sides of equal width keep the clock in the middle of the screen whatever the title's length. */
+/* Name and title take the width they need and give way only when the row is full. */
 .header-side {
-  flex: 1 1 0;
+  flex: 0 1 auto;
   min-width: 0;
   display: flex;
   align-items: center;
 }
 
-.header-side.end {
-  justify-content: flex-end;
+/* Two equal springs put the clock in the middle of the room between the title and Edit. */
+.header-gap {
+  flex: 1 1 0;
 }
 
 .title {
   flex: 0 1 auto;
+  margin-right: 0;
 }
 
 .clock {
   flex: none;
-  margin: 0 1rem;
+  /* Always a letter or two of air around the time. */
+  margin: 0 1.25rem;
 }
 
 /* The app's name is a wordmark in Diafon spelling: never set in capitals. */
