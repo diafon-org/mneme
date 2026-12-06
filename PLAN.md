@@ -5,7 +5,7 @@ Design mockups (layout B, icon 1): https://claude.ai/artifact/WyTQEr2Wf3kcYBJpop
 
 ## Name
 
-- Display name: **Mnẹ́mẹ́** (Diafon spelling of Attic μνήμη /mnɛ̌ːmɛː/, "memory"; Mneme is the Muse of memory).
+- Display name: **Mnẹ́mẹ́** (Diafon spelling of Attic μνήμη /mnɛ̌ːmɛː/, "memory"; Mneme is the Muse of memory). The browser tab title is plain `Mneme`: the tab's system font breaks the stacked marks. The home screen name keeps the Diafon spelling, which iOS renders well.
 - Repo, URLs, ids: `mneme`. Never put the diacritics in paths.
 - Public site: https://mneme.diafon.io (GitHub Pages, deployed by the workflow on every push to `main`). DNS: `CNAME` `mneme` to `diafon-org.github.io`; HTTPS is enforced. The build uses relative paths. The home screen app must be added from this address: storage (songs, token) belongs to the address.
 
