@@ -5,8 +5,9 @@
  * Every length is in rem. main.ts sets the root font size from the screen, so
  * text, targets and line widths all scale together; 1rem is 16px at 1024x768.
  *
- * Only the lyrics and typed text are in mixed case. Everything else is in
- * capitals, grey and in one weight, so it stays out of the way of the lyrics.
+ * On the main screen only the lyrics are in mixed case; everything around
+ * them is in capitals, grey and in one weight, so it stays out of their way.
+ * The overlays (picker, editor, Settings) are in ordinary mixed case.
  */
 @font-face {
   font-family: 'Diafon Sans';
@@ -56,16 +57,6 @@ input,
 textarea {
   text-transform: none;
   letter-spacing: 0;
-}
-
-input::-webkit-input-placeholder {
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-input::placeholder {
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
 }
 
 html,
@@ -511,8 +502,6 @@ body {
   flex: 1;
   font-size: 0.875rem;
   font-weight: 400;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: #f5a524;
   font-variant-numeric: tabular-nums;
 }
@@ -1061,8 +1050,6 @@ span.ib svg {
   margin-bottom: 0.375rem;
   font-size: 0.875rem;
   font-weight: 400;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: #a7adb4;
 }
 
@@ -1266,4 +1253,10 @@ span.ib svg {
 
 .script-field {
   margin-top: 1.5rem;
+}
+
+/* Capitals belong to the main screen. Overlays read as ordinary text. */
+.overlay {
+  text-transform: none;
+  letter-spacing: 0;
 }
