@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { memoryDb, StoredSong } from '../src/store/db';
 import { SongRemote, SyncError } from '../src/sync/github';
-import { runSync } from '../src/sync/run';
+import { pool, runSync } from '../src/sync/run';
 
 const text = (title: string, line = 'la') => 'title: ' + title + '\nduration: 10\n---\n[A]\n' + line + '\n';
 
@@ -159,5 +159,42 @@ describe('runSync', () => {
       remove: () => Promise.reject(new Error('unused')),
     };
     await expect(runSync(memoryDb(), remote, options())).rejects.toMatchObject({ kind: 'auth' });
+  });
+});
+
+describe('pool', () => {
+  it('starts nothing new after a failure and settles only when the running jobs have ended', async () => {
+    const started: number[] = [];
+    const ended: number[] = [];
+    const release: { [n: number]: () => void } = {};
+    const job = (n: number): Promise<void> => {
+      started.push(n);
+      if (n === 1) return Promise.reject(new Error('boom'));
+      return new Promise<void>((resolve) => {
+        release[n] = () => {
+          ended.push(n);
+          resolve();
+        };
+      });
+    };
+    let settled = '';
+    const run = pool([0, 1, 2, 3, 4, 5, 6, 7], job).then(
+      () => (settled = 'ok'),
+      (error: Error) => (settled = error.message),
+    );
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    // Four at a time; the failure of item 1 must not hand out item 4.
+    expect(started).toEqual([0, 1, 2, 3]);
+    expect(settled).toBe('');
+    [0, 2, 3].forEach((n) => release[n]());
+    await run;
+    expect(settled).toBe('boom');
+    expect(started).toEqual([0, 1, 2, 3]);
+    expect(ended).toEqual([0, 2, 3]);
+  });
+  it('runs every item when nothing fails', async () => {
+    const seen: number[] = [];
+    await pool([1, 2, 3, 4, 5, 6], (n) => Promise.resolve().then(() => void seen.push(n)));
+    expect(seen.sort()).toEqual([1, 2, 3, 4, 5, 6]);
   });
 });

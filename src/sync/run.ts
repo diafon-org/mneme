@@ -34,16 +34,29 @@ function titleOf(song: { id: string; text: string | null }): string {
   return loaded ? loaded.title : song.id;
 }
 
-/** Runs `job` over `items`, a few at a time, in order of arrival. */
-function pool<T>(items: T[], job: (item: T) => Promise<void>): Promise<void> {
+/**
+ * Runs `job` over `items`, a few at a time, in order of arrival. After a failure no new
+ * item is started, and the promise settles only when every job already under way has
+ * ended: nothing of a failed sync keeps running behind its error message.
+ */
+export function pool<T>(items: T[], job: (item: T) => Promise<void>): Promise<void> {
   let next = 0;
+  let failed = false;
+  let failure: unknown = null;
   const worker = (): Promise<void> => {
-    if (next >= items.length) return Promise.resolve();
-    return job(items[next++]).then(worker);
+    if (failed || next >= items.length) return Promise.resolve();
+    return job(items[next++]).then(worker, (error) => {
+      if (!failed) {
+        failed = true;
+        failure = error;
+      }
+    });
   };
   const workers: Promise<void>[] = [];
   for (let i = 0; i < PARALLEL; i++) workers.push(worker());
-  return Promise.all(workers).then(() => undefined);
+  return Promise.all(workers).then(() => {
+    if (failed) throw failure;
+  });
 }
 
 /**
