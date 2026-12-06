@@ -1,4 +1,4 @@
-import { LibrarySong } from '../songs';
+import { LibrarySong } from '../library';
 import { groupByLetter, matches, moveItem, toggleItem } from '../store/tonight';
 import { el, formatTime } from './dom';
 import { icon } from './icons';
@@ -12,6 +12,8 @@ export interface PickerHost {
   currentId(): string;
   /** The singer picked a song. */
   choose(id: string): void;
+  newSong(): void;
+  openSettings(): void;
 }
 
 export interface Picker {
@@ -131,6 +133,18 @@ export function createPicker(root: HTMLElement, host: PickerHost): Picker {
       searchBox('Search ' + host.library().length + ' songs', (value) => {
         query = value;
         drawAll();
+      }),
+    );
+    head.appendChild(
+      button('sq', 'New song', icon('plus', 24), () => {
+        close();
+        host.newSong();
+      }),
+    );
+    head.appendChild(
+      button('sq', 'Settings', icon('gear', 24), () => {
+        close();
+        host.openSettings();
       }),
     );
     head.appendChild(button('sq', 'Close', icon('close', 24), close));

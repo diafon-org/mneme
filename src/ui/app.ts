@@ -1,4 +1,4 @@
-import { LibrarySong } from '../songs';
+import { Library, LibrarySong } from '../library';
 import {
   AppState,
   loadPosition,
@@ -11,11 +11,13 @@ import {
   SPEED_MIN,
   SPEED_STEP,
 } from '../store/settings';
-import { pruneList, sortByTitle } from '../store/tonight';
+import { pruneList } from '../store/tonight';
 import { el, formatTime } from './dom';
 import { icon } from './icons';
 import { LyricsView } from './lyrics';
 import { createPicker } from './picker';
+import { createEditor } from './editor';
+import { createSettings } from './settings';
 
 /** Finger travel in px before a touch counts as a drag instead of a tap. */
 const DRAG_SLOP = 8;
@@ -23,16 +25,13 @@ const DRAG_SLOP = 8;
 const MAX_FRAME_SECONDS = 0.25;
 const SAVE_EVERY_MS = 1000;
 
-export function startApp(root: HTMLElement, library: LibrarySong[]): void {
+export function startApp(root: HTMLElement, library: Library): void {
   const state: AppState = loadState();
-  const all: LibrarySong[] = sortByTitle(
-    library.map((entry) => ({ id: entry.id, title: entry.song.title, entry })),
-  ).map((item) => item.entry);
-  const ids = all.map((entry) => entry.id);
+  const ids = (): string[] => library.all().map((entry) => entry.id);
   // First run: the demo songs are tonight's list, so Prev and Next have something to do.
   const tonight = (): string[] => state.tonight || [];
-  state.tonight = pruneList(state.tonight || library.filter((entry) => entry.id.indexOf('demo/') === 0).map((entry) => entry.id), ids);
-  let current: LibrarySong = all[0];
+  state.tonight = pruneList(state.tonight || ids(), ids());
+  let current: LibrarySong = library.all()[0];
   let time = 0;
   let playing = false;
   let size = 0;
@@ -47,9 +46,14 @@ export function startApp(root: HTMLElement, library: LibrarySong[]): void {
   const header = el('div', 'header');
   const position = el('span', 'position');
   const title = el('h1', 'title');
+  const editButton = el('button', 'edit-song');
+  editButton.type = 'button';
+  editButton.setAttribute('aria-label', 'Edit this song');
+  editButton.innerHTML = icon('edit', 20);
   const clock = el('span', 'clock');
   header.appendChild(position);
   header.appendChild(title);
+  header.appendChild(editButton);
   header.appendChild(clock);
   const progress = el('div', 'progress');
   const progressFill = el('div', 'progress-fill');
@@ -200,6 +204,8 @@ export function startApp(root: HTMLElement, library: LibrarySong[]): void {
     size = prefs.size;
     speed = prefs.speed;
     title.textContent = entry.song.title;
+    // The demo songs are part of the app and cannot be edited.
+    editButton.style.display = entry.demo ? 'none' : '';
     ticks.textContent = '';
     entry.timeline.sectionStarts.forEach((start) => {
       if (start <= 0 || start >= entry.timeline.total) return;
@@ -219,9 +225,20 @@ export function startApp(root: HTMLElement, library: LibrarySong[]): void {
     rememberPosition();
   }
 
-  function find(id: string | null): LibrarySong | null {
-    for (let i = 0; i < all.length; i++) if (all[i].id === id) return all[i];
-    return null;
+  const find = (id: string | null): LibrarySong | null => library.find(id);
+
+  /** The songs on the device changed (edit, delete, sync): catch up without losing the place. */
+  function libraryChanged(show: string | null): void {
+    state.tonight = pruneList(tonight(), ids());
+    saveState(state);
+    const wanted = find(show) || find(current.id);
+    if (wanted && wanted.id === current.id) {
+      // Same song, possibly with a new text: stay where the singer was.
+      if (wanted !== current) open(wanted, time);
+      else showControls();
+    } else {
+      open(wanted || find(tonight()[0] || null) || library.all()[0], 0);
+    }
   }
 
   function step(delta: number): void {
@@ -231,10 +248,10 @@ export function startApp(root: HTMLElement, library: LibrarySong[]): void {
   }
 
   const picker = createPicker(root, {
-    library: () => all,
+    library: () => library.all(),
     tonight,
     setTonight: (next) => {
-      state.tonight = pruneList(next, ids);
+      state.tonight = pruneList(next, ids());
       saveState(state);
       showControls();
     },
@@ -243,6 +260,24 @@ export function startApp(root: HTMLElement, library: LibrarySong[]): void {
       const target = find(id);
       if (target && target !== current) open(target, 0);
     },
+    newSong: () => editor.open(null),
+    openSettings: () => settings.open(),
+  });
+
+  const editor = createEditor(root, {
+    save: (id, text) => library.save(id, text),
+    remove: (id) => library.remove(id),
+    closed: (id) => libraryChanged(id),
+  });
+  const settings = createSettings(root, {
+    library,
+    changed: () => libraryChanged(null),
+    closed: () => undefined,
+  });
+  editButton.addEventListener('click', () => {
+    if (current.demo) return;
+    setPlaying(false);
+    editor.open(current);
   });
 
   // Drag and tap on the lyrics. Touch events, because iOS 12 has no Pointer Events.
@@ -310,6 +345,7 @@ export function startApp(root: HTMLElement, library: LibrarySong[]): void {
     rememberPosition();
   });
   window.addEventListener('keydown', (event) => {
+    if (editor.isOpen() || settings.isOpen()) return;
     if (picker.isOpen()) {
       if (event.key === 'Escape') picker.close();
       return;
@@ -352,6 +388,6 @@ export function startApp(root: HTMLElement, library: LibrarySong[]): void {
 
   // Restore where the singer left off, paused.
   const saved = loadPosition();
-  const start = find(state.songId) || find(tonight()[0] || null) || all[0];
+  const start = find(state.songId) || find(tonight()[0] || null) || library.all()[0];
   open(start, saved && saved.songId === start.id ? saved.time : 0);
 }

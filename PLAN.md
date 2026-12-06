@@ -35,7 +35,7 @@ Decided 2026-12-06, replacing Google Docs and Drive.
   - Deletions are pushed only after confirmation; a song deleted in the repository is removed from the device only after confirmation.
   - A song with errors coming from the repository keeps its previous stored version and is listed in the sync report.
 - Access: a fine-grained personal access token limited to that one repository (Contents: read and write), pasted once per device into Settings and stored only there. No token, key or secret in this repository or in the build: everything shipped by a web app is readable by every visitor.
-- Tokens expire (one year at most). Sync then fails with a clear message; songs already on the device keep working. Settings shows the expiry date when GitHub reports it and warns 30 days ahead.
+- Tokens expire (one year at most). Sync then fails with a clear message; songs already on the device keep working. GitHub does not tell a browser the expiry date, so Settings has a field for it and warns 30 days ahead.
 - Bulk work (first import, mass edits) is done on a computer with git, in any editor.
 - iOS 12 gives the home screen app its own storage, separate from Safari: the token is pasted inside the home screen app.
 

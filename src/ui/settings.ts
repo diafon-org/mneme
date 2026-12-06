@@ -1,0 +1,178 @@
+import { Library } from '../library';
+import { daysLeft, loadSync, saveSync } from '../store/settings';
+import { githubRemote } from '../sync/github';
+import { runSync } from '../sync/run';
+import { el } from './dom';
+import { icon } from './icons';
+
+export interface SettingsHost {
+  library: Library;
+  /** Songs on the device changed (after a sync). */
+  changed(): void;
+  closed(): void;
+}
+
+export interface Settings {
+  open(): void;
+  isOpen(): boolean;
+}
+
+/** Warn this many days before the token runs out. */
+const WARN_DAYS = 30;
+
+function field(label: string, placeholder: string, hint: string): { row: HTMLElement; input: HTMLInputElement } {
+  const row = el('label', 'field');
+  row.appendChild(el('span', 'field-label', label));
+  const input = el('input');
+  input.type = 'text';
+  input.placeholder = placeholder;
+  input.setAttribute('autocomplete', 'off');
+  input.setAttribute('autocorrect', 'off');
+  input.setAttribute('autocapitalize', 'off');
+  input.spellcheck = false;
+  row.appendChild(input);
+  if (hint) row.appendChild(el('span', 'field-hint', hint));
+  return { row, input };
+}
+
+export function createSettings(root: HTMLElement, host: SettingsHost): Settings {
+  const overlay = el('div', 'overlay');
+  overlay.style.display = 'none';
+  const sheet = el('div', 'sheet');
+  overlay.appendChild(sheet);
+  root.appendChild(overlay);
+
+  const head = el('div', 'sheet-head');
+  head.appendChild(el('h1', 'sheet-title', 'Settings'));
+  head.appendChild(el('span', 'sheet-count'));
+  const done = el('button', 'pill primary', 'Done');
+  done.type = 'button';
+  head.appendChild(done);
+
+  const body = el('div', 'settings scroll');
+  const repo = field('Song repository', 'owner/name', 'A private GitHub repository with the songs in songs/*.txt.');
+  const token = field('Access token', 'github_pat_…', 'Fine-grained token for that repository only, Contents: read and write. Stored on this device only.');
+  const expires = field('Token expires', 'YYYY-MM-DD', 'Optional. Type the date GitHub showed, and the app warns before it runs out.');
+  const syncButton = el('button', 'pill primary sync-button');
+  syncButton.type = 'button';
+  syncButton.innerHTML = icon('sync', 20) + '<span>Sync songs</span>';
+  const state = el('div', 'sync-state');
+  const reportBox = el('div', 'report');
+  const about = el('div', 'about');
+  body.appendChild(repo.row);
+  body.appendChild(token.row);
+  body.appendChild(expires.row);
+  body.appendChild(syncButton);
+  body.appendChild(state);
+  body.appendChild(reportBox);
+  body.appendChild(about);
+  sheet.appendChild(head);
+  sheet.appendChild(body);
+
+  let open = false;
+  let busy = false;
+
+  function store(): void {
+    const sync = loadSync();
+    sync.repo = repo.input.value.trim() || sync.repo;
+    sync.token = token.input.value.trim();
+    sync.expires = expires.input.value.trim();
+    saveSync(sync);
+  }
+
+  function show(): void {
+    const sync = loadSync();
+    const pending = host.library.pending();
+    const real = host.library.all().filter((entry) => !entry.demo).length;
+    const parts: string[] = [];
+    if (sync.token === '') parts.push('Paste a token to sync.');
+    else if (sync.lastSync === 0) parts.push('Not synced yet.');
+    else parts.push('Last sync: ' + new Date(sync.lastSync).toLocaleString() + '.');
+    if (pending > 0) parts.push(pending + (pending === 1 ? ' change' : ' changes') + ' on this device waiting to be synced.');
+    const left = daysLeft(sync.expires, Date.now());
+    if (left !== null && left < 0) parts.push('The token has expired. Create a new one on GitHub.');
+    else if (left !== null && left <= WARN_DAYS) parts.push('The token expires in ' + left + (left === 1 ? ' day.' : ' days.'));
+    state.textContent = parts.join(' ');
+    state.className = 'sync-state' + (left !== null && left <= WARN_DAYS ? ' warn' : '');
+    syncButton.disabled = busy || sync.token === '';
+    about.textContent =
+      'Mnẹ́mẹ́ ' + __APP_VERSION__ + ' · ' + (real > 0 ? real + (real === 1 ? ' song' : ' songs') + ' on this device' : 'demo songs only');
+  }
+
+  function report(lines: string[], bad: boolean): void {
+    reportBox.textContent = '';
+    lines.forEach((line) => reportBox.appendChild(el('div', 'report-line' + (bad ? ' error' : ''), line)));
+  }
+
+  [repo.input, token.input, expires.input].forEach((input) =>
+    input.addEventListener('input', () => {
+      store();
+      show();
+    }),
+  );
+
+  syncButton.addEventListener('click', () => {
+    if (busy) return;
+    store();
+    const sync = loadSync();
+    busy = true;
+    report(['Syncing…'], false);
+    show();
+    runSync(host.library.db, githubRemote(sync.repo, sync.token), {
+      confirmRemoval: (titles) =>
+        Promise.resolve(
+          window.confirm(
+            titles.length + ' song(s) are no longer in the repository:\n\n' + titles.slice(0, 12).join('\n') +
+              (titles.length > 12 ? '\n…' : '') + '\n\nRemove them from this device too?',
+          ),
+        ),
+      progress: (count, total) => report(['Syncing… ' + count + ' / ' + total], false),
+    })
+      .then(
+        (result) => {
+          const latest = loadSync();
+          latest.lastSync = Date.now();
+          saveSync(latest);
+          const summary =
+            result.pulled + result.pushed + result.deleted === 0 && result.notes.length === 0
+              ? 'Everything is up to date.'
+              : 'Done: ' + result.pulled + ' received, ' + result.pushed + ' sent, ' + result.deleted + ' removed.';
+          return { lines: [summary].concat(result.notes), bad: false };
+        },
+        (error: Error) => ({ lines: ['Sync failed: ' + (error.message || 'unknown error')], bad: true }),
+      )
+      // A failed sync may still have stored some songs: always look at the database again.
+      .then((outcome) =>
+        host.library.reload().then(() => {
+          busy = false;
+          report(outcome.lines, outcome.bad);
+          show();
+          host.changed();
+        }),
+      );
+  });
+
+  done.addEventListener('click', () => {
+    if (!open) return;
+    open = false;
+    store();
+    const focused = document.activeElement as HTMLElement | null;
+    if (focused && focused.blur) focused.blur();
+    overlay.style.display = 'none';
+    host.closed();
+  });
+
+  return {
+    open(): void {
+      open = true;
+      const sync = loadSync();
+      repo.input.value = sync.repo;
+      token.input.value = sync.token;
+      expires.input.value = sync.expires;
+      reportBox.textContent = '';
+      overlay.style.display = '';
+      show();
+    },
+    isOpen: () => open,
+  };
+}

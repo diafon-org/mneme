@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clampSpeed, prefsFor, sanitizePosition, sanitizeState } from '../src/store/settings';
+import { clampSpeed, daysLeft, prefsFor, sanitizePosition, sanitizeState, sanitizeSync } from '../src/store/settings';
 
 describe('stored state', () => {
   it('starts from defaults when nothing usable is stored', () => {
@@ -41,5 +41,26 @@ describe('stored state', () => {
     for (const raw of [null, {}, { songId: 'a' }, { songId: 'a', time: -1 }, { songId: 1, time: 2 }]) {
       expect(sanitizePosition(raw)).toBeNull();
     }
+  });
+});
+
+describe('sync settings', () => {
+  it('defaults to the band repository with no token', () => {
+    expect(sanitizeSync(null)).toEqual({ repo: 'diafon-org/mneme-songs', token: '', expires: '', lastSync: 0 });
+  });
+  it('keeps valid values, trims the token, drops junk', () => {
+    expect(sanitizeSync({ repo: 'me/songs', token: ' abc \n', expires: '2027-12-01', lastSync: 5 })).toEqual({
+      repo: 'me/songs', token: 'abc', expires: '2027-12-01', lastSync: 5,
+    });
+    expect(sanitizeSync({ repo: 'not a repo', expires: 'soon', lastSync: -1 })).toEqual({
+      repo: 'diafon-org/mneme-songs', token: '', expires: '', lastSync: 0,
+    });
+  });
+  it('counts the days to token expiry', () => {
+    const now = Date.UTC(2026, 11, 6, 12);
+    expect(daysLeft('2026-12-07', now)).toBe(0);
+    expect(daysLeft('2027-01-05', now)).toBe(29);
+    expect(daysLeft('2026-12-01', now)).toBe(-6);
+    expect(daysLeft('', now)).toBeNull();
   });
 });

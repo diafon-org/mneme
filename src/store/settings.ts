@@ -118,3 +118,43 @@ export function loadPosition(): SavedPosition | null {
 export function savePosition(position: SavedPosition): void {
   write(POSITION_KEY, position);
 }
+
+/** How to reach the song repository. Lives on the device only, never in the build. */
+export interface SyncSettings {
+  /** `owner/name` on GitHub. */
+  repo: string;
+  token: string;
+  /** Token expiry as YYYY-MM-DD, typed in by hand: GitHub does not tell a browser. Empty if unknown. */
+  expires: string;
+  /** Time of the last successful sync, ms since 1970. 0 if never. */
+  lastSync: number;
+}
+
+export const DEFAULT_REPO = 'diafon-org/mneme-songs';
+const SYNC_KEY = 'mneme.sync.v1';
+
+export function sanitizeSync(raw: unknown): SyncSettings {
+  const sync: SyncSettings = { repo: DEFAULT_REPO, token: '', expires: '', lastSync: 0 };
+  if (!isObject(raw)) return sync;
+  if (typeof raw.repo === 'string' && /^[\w.-]+\/[\w.-]+$/.test(raw.repo)) sync.repo = raw.repo;
+  if (typeof raw.token === 'string') sync.token = raw.token.trim();
+  if (typeof raw.expires === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.expires)) sync.expires = raw.expires;
+  if (typeof raw.lastSync === 'number' && isFinite(raw.lastSync) && raw.lastSync > 0) sync.lastSync = raw.lastSync;
+  return sync;
+}
+
+/** Whole days until the token expires; negative once it has. Null if no date is set. Pure. */
+export function daysLeft(expires: string, now: number): number | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(expires);
+  if (!match) return null;
+  const end = Date.UTC(parseInt(match[1], 10), parseInt(match[2], 10) - 1, parseInt(match[3], 10));
+  return Math.floor((end - now) / 86400000);
+}
+
+export function loadSync(): SyncSettings {
+  return sanitizeSync(read(SYNC_KEY));
+}
+
+export function saveSync(sync: SyncSettings): void {
+  write(SYNC_KEY, sync);
+}
