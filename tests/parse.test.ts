@@ -100,9 +100,11 @@ describe('sections', () => {
     expect(s.sections[0].time).toBeNull();
     expect(s.sections[1].items).toEqual([{ kind: 'pause', seconds: 20, line: 9 }]);
   });
-  it('keeps one blank line as a gap and drops the rest', () => {
+  it('keeps every blank line between lines as a gap, up to six, and drops those at the ends', () => {
     const s = ok('[A]\n\n\none\n\n\n\ntwo\nthree\n\n[B]\nfour\n\n');
-    expect(lineTexts(s.sections[0].items)).toEqual(['one', 'gap', 'two', 'three']);
+    expect(lineTexts(s.sections[0].items)).toEqual(['one', 'gap', 'gap', 'gap', 'two', 'three']);
+    const many = ok('[A]\none' + '\n'.repeat(12) + 'two');
+    expect(lineTexts(many.sections[0].items).filter((text) => text === 'gap').length).toBe(6);
     expect(lineTexts(s.sections[1].items)).toEqual(['four']);
   });
   it('reuses by name without case, keeping its own repeat', () => {

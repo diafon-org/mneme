@@ -11,7 +11,7 @@ export type Item =
   | { kind: 'line'; text: string; line: number }
   /** A `{m:ss}` on its own line: an instrumental pause inside the section. */
   | { kind: 'pause'; seconds: number; line: number }
-  /** A blank line kept as a visual gap. Takes no time. */
+  /** A blank line kept as a visual gap, one per blank line. Takes no time. */
   | { kind: 'gap' };
 
 export interface Section {

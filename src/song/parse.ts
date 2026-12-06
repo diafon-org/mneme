@@ -4,6 +4,9 @@ import { Issue, Item, Lang, ParseResult, Section, Song } from './types';
  * Parses `m:ss` or plain seconds. Returns null when the text is neither,
  * or when the time is zero.
  */
+/** Blank lines in a row that still add space. */
+const MAX_GAPS = 6;
+
 export function parseTime(text: string): number | null {
   const value = text.trim();
   let seconds: number;
@@ -103,7 +106,7 @@ export function parseSong(text: string, fallbackTitle?: string): ParseResult {
 
   // Lyrics
   let current: Section | null = null;
-  let pendingGap = false;
+  let pendingGaps = 0;
   let warnedLoose = false;
 
   const open = (line: number): Section => {
@@ -119,9 +122,10 @@ export function parseSong(text: string, fallbackTitle?: string): ParseResult {
 
   const add = (line: number, item: Item): void => {
     const section = open(line);
-    // Leading blank lines are dropped; a run of them counts as one.
-    if (pendingGap && section.items.length > 0) section.items.push({ kind: 'gap' });
-    pendingGap = false;
+    // Leading blank lines are dropped. Each further one is a gap of its own, so the
+    // writer can space verses out; a slip of the Enter key stays within bounds.
+    if (section.items.length > 0) for (let n = 0; n < Math.min(pendingGaps, MAX_GAPS); n++) section.items.push({ kind: 'gap' });
+    pendingGaps = 0;
     section.items.push(item);
   };
 
@@ -130,7 +134,7 @@ export function parseSong(text: string, fallbackTitle?: string): ParseResult {
     const line = i + 1;
 
     if (raw === '') {
-      pendingGap = true;
+      pendingGaps++;
       continue;
     }
 
@@ -176,7 +180,7 @@ export function parseSong(text: string, fallbackTitle?: string): ParseResult {
         }
       }
       current = section;
-      pendingGap = false;
+      pendingGaps = 0;
       song.sections.push(section);
       continue;
     }

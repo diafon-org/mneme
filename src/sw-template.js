@@ -12,7 +12,13 @@ self.addEventListener('install', function (event) {
     caches
       .open(CACHE)
       .then(function (cache) {
-        return cache.addAll(FILES);
+        // Straight from the server: a copy in the browser's own cache may be the previous
+        // release (GitHub Pages lets it live for 10 minutes), and this cache is kept for good.
+        return cache.addAll(
+          FILES.map(function (file) {
+            return new Request(file, { cache: 'reload' });
+          }),
+        );
       })
       .then(function () {
         // Take over on the next start instead of waiting for every old page to close.

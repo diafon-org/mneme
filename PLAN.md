@@ -14,6 +14,7 @@ Design mockups (layout B, icon 1): https://claude.ai/artifact/WyTQEr2Wf3kcYBJpop
 - iPad Air 1st gen (A1474), **iOS 12.5 max**, landscape only, 1024×768 pt.
 - Installed as a home-screen web app (PWA). Service worker caches the app shell; all features work offline.
 - Version switch: the service worker keeps the previous version's files until the one after next, and looks up a missing file there before the network, so a page that began loading the old version still finds its files (their names change with every build). Lookups ignore `Vary`. If the app has not started 5 s after load, the page reloads once.
+- Forced update: the build writes `version.json` (release time, commit), never cached. The app reads it on start and when it comes back to the front. If a newer release is out and the app is still the old one 15 s later (and not playing, no sheet open), it drops the service worker and the stored app files and loads from the network, once per release; after that a note stays on screen to do it by a tap. Settings has a button for the same, which also reloads when nothing is newer. The service worker fetches its files past the browser cache.
 - Updates: the app looks for a new version on start and whenever it comes back to the front (needs a network). When one is installed, the page reloads itself once, unless a song is playing or a sheet is open; it then waits. Settings shows the release time and commit of what is running.
 - Consequences of iOS 12 / Safari 12:
   - Build target ES2017. No optional chaining, nullish coalescing, private fields (transpile them).
@@ -71,7 +72,7 @@ second line
 - `{m:ss}` on a section header that has lyric lines overrides that section's time budget. On its own line among the lyrics it is a pause inside the section (dashed block), not an override; its time is added on top of the header time.
 - `x2`, `×2`, `X2` after the section name: repeat. Shown as a badge, never duplicated text; the section gets double time. A time on the header is per pass: `[Chorus] x2 {0:40}` takes 80 s.
 - A section with no lines reuses the most recent section with the same name (case-insensitive). The content and a header time are reused; the repeat count comes from its own header. A bare header with a time is an instrumental block and reuses nothing.
-- Blank lines inside a section are kept as a visual gap, at most one in a row; leading and trailing ones are dropped. Gaps get no time.
+- Blank lines inside a section are kept as visual gaps, one per blank line (at most six in a row); leading and trailing ones are dropped. Gaps get no time. On screen two lines stand about half a line apart, and every blank line adds half a line more.
 - Tolerate Google Docs autocorrect: curly quotes, `×`, non-breaking spaces, trailing whitespace, blank lines, `---` turned into a dash.
 - Errors carry line numbers: bad time, unclosed bracket or brace, header without `---`, header line without a colon, text after a section name that is neither a repeat nor a time, empty song. A song with errors is not stored.
 - Warnings carry line numbers and do not block the song: missing `duration`, instrumental time reaching the duration, unknown `lang`, empty section with nothing to reuse, text before the first section.

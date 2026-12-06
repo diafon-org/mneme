@@ -283,7 +283,7 @@ export function createPicker(root: HTMLElement, host: PickerHost): Picker {
 
     const right = el('div', 'pane pane-add');
     right.appendChild(
-      searchBox('Tap a song to add or remove', (value) => {
+      searchBox('Search, then tap a song to add or remove', (value) => {
         query = value;
         drawAll();
       }),
@@ -304,7 +304,7 @@ export function createPicker(root: HTMLElement, host: PickerHost): Picker {
         const row = el('button', 'li' + (at >= 0 ? ' picked' : ''));
         row.type = 'button';
         row.setAttribute('aria-label', (at >= 0 ? 'Remove ' : 'Add ') + entry.song.title);
-        row.appendChild(el('span', 'li-name' + (at >= 0 ? ' on' : ''), entry.song.title));
+        row.appendChild(named('li-name' + (at >= 0 ? ' on' : ''), entry));
         row.appendChild(el('i', 'li-time' + (at >= 0 ? ' on' : ''), at >= 0 ? '#' + (at + 1) : formatTime(entry.timeline.total)));
         const mark = el('span', 'ib' + (at >= 0 ? ' on' : ''));
         mark.innerHTML = icon(at >= 0 ? 'check' : 'plus', 24);

@@ -18,7 +18,8 @@ const hash = createHash('sha256');
 const list = ['./'];
 for (const file of files) {
   const name = relative(root, file).split(sep).join('/');
-  if (name === 'sw.js' || name === 'CNAME' || name === 'index.html') {
+  // version.json is always asked from the network: it is how a running app sees a new release.
+  if (name === 'sw.js' || name === 'CNAME' || name === 'version.json' || name === 'index.html') {
     if (name === 'index.html') hash.update(readFileSync(file));
     continue;
   }

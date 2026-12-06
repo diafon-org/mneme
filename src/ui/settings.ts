@@ -4,6 +4,7 @@ import { githubRemote } from '../sync/github';
 import { runSync } from '../sync/run';
 import { el, formatStamp } from './dom';
 import { icon } from './icons';
+import { forceReload, isNewer, latestRelease } from '../update';
 
 export interface SettingsHost {
   library: Library;
@@ -65,7 +66,31 @@ export function createSettings(root: HTMLElement, host: SettingsHost): Settings 
   body.appendChild(syncButton);
   body.appendChild(state);
   body.appendChild(reportBox);
+  const update = el('button', 'pill update-button', 'Check for a new version');
+  update.type = 'button';
+  const updateState = el('div', 'sync-state');
+  // The second tap reloads even when the server has nothing newer: the way out of a stuck app.
+  let sure = false;
+  update.addEventListener('click', () => {
+    update.disabled = true;
+    updateState.textContent = 'Asking the server…';
+    latestRelease().then((latest) => {
+      update.disabled = false;
+      if (latest === null) {
+        updateState.textContent = 'No answer. The app can only be reloaded with a network connection.';
+      } else if (isNewer(latest, __BUILD_TIME__) || sure) {
+        updateState.textContent = 'Loading the app again…';
+        forceReload();
+      } else {
+        sure = true;
+        update.textContent = 'Reload the app anyway';
+        updateState.textContent = 'This is the latest version. Songs and settings stay if you reload.';
+      }
+    });
+  });
   body.appendChild(about);
+  body.appendChild(update);
+  body.appendChild(updateState);
   sheet.appendChild(head);
   sheet.appendChild(body);
 

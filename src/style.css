@@ -203,7 +203,8 @@ body {
 }
 
 .ln {
-  margin: 0;
+  /* About half a line between lines: a wrapped line stays visibly one line. */
+  margin: 0.5em 0 0;
   padding-left: 1.1em;
   text-indent: -1.1em;
   -webkit-hyphens: none;
@@ -213,6 +214,7 @@ body {
   word-break: normal;
 }
 
+/* Every blank line of the song adds as much again as the space between two lines. */
 .gap {
   height: 0.5em;
 }
@@ -1122,4 +1124,27 @@ span.ib svg {
 .about {
   margin-top: 1.5rem;
   color: #6e757d;
+}
+
+/* A newer release is out and the app could not switch to it on its own. */
+.update-note {
+  position: fixed;
+  z-index: 50;
+  top: 0.75rem;
+  left: 50%;
+  -webkit-transform: translateX(-50%);
+  transform: translateX(-50%);
+  height: 2.75rem;
+  margin: 0;
+  padding: 0 1.25rem;
+  border: 0;
+  border-radius: 1.375rem;
+  background: #f5a524;
+  color: #0e0f11;
+  font: inherit;
+  font-size: 1rem;
+}
+
+.update-button {
+  margin-top: 1rem;
 }
