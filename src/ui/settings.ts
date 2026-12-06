@@ -14,9 +14,6 @@ export interface SettingsHost {
   /** Songs on the device changed (after a sync). */
   changed(): void;
   closed(): void;
-  /** Lyrics shown in Diafon script. */
-  diafon(): boolean;
-  setDiafon(on: boolean): void;
 }
 
 export interface Settings {
@@ -67,21 +64,6 @@ export function createSettings(root: HTMLElement, host: SettingsHost): Settings 
   const state = el('div', 'sync-state');
   const reportBox = el('div', 'report');
   const about = el('div', 'about');
-  const script = el('div', 'field');
-  script.appendChild(el('span', 'field-label', 'Lyrics script'));
-  const scripts = el('div', 'tabs');
-  const scriptButtons = [false, true].map((on) => {
-    const node = el('button', 'tab', on ? 'Diafon' : 'Latin');
-    node.type = 'button';
-    node.addEventListener('click', () => {
-      host.setDiafon(on);
-      show();
-    });
-    scripts.appendChild(node);
-    return node;
-  });
-  script.appendChild(scripts);
-  script.appendChild(el('span', 'field-hint', 'Diafon shows every song in the Diafon alphabet. A mark by the clock says when it is on.'));
   body.appendChild(repo.row);
   body.appendChild(token.row);
   body.appendChild(expires.row);
@@ -229,8 +211,6 @@ export function createSettings(root: HTMLElement, host: SettingsHost): Settings 
       }
     });
   });
-  script.className = 'field script-field';
-  body.appendChild(script);
   body.appendChild(about);
   body.appendChild(update);
   body.appendChild(updateState);
@@ -260,7 +240,6 @@ export function createSettings(root: HTMLElement, host: SettingsHost): Settings 
     const left = daysLeft(sync.expires, Date.now());
     if (left !== null && left < 0) parts.push('The token has expired. Create a new one on GitHub.');
     else if (left !== null && left <= WARN_DAYS) parts.push('The token expires in ' + left + (left === 1 ? ' day.' : ' days.'));
-    scriptButtons.forEach((node, i) => (node.className = 'tab' + ((i === 1) === host.diafon() ? ' on' : '')));
     state.textContent = parts.join(' ');
     state.className = 'sync-state' + (left !== null && left <= WARN_DAYS ? ' warn' : '');
     syncButton.disabled = busy || sync.token === '';

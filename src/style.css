@@ -119,7 +119,7 @@ body {
   flex: 1;
   min-width: 0;
   margin: 0 0.875rem 0 0;
-  font-size: 1.1875rem;
+  font-size: 1.25rem;
   font-weight: 400;
   white-space: nowrap;
   overflow: hidden;
@@ -373,8 +373,6 @@ body {
 }
 
 .rb.play {
-  flex: 1.4 1 4.5rem;
-  max-height: 5.25rem;
   margin: 0;
   border: 0;
   background: #f5a524;
@@ -405,24 +403,10 @@ body {
   color: #f2f2f0;
 }
 
-/* The gaps between the button groups share the room that is left, so they come out equal. */
+/* Empty room between the button groups. They share what is left, so the gaps come out equal. */
 .sep {
-  position: relative;
-  flex: 1 1 1.5rem;
-  min-height: 1rem;
-  width: 4.5rem;
-  /* The button above already keeps 0.5rem under itself. */
-  margin-top: -0.5rem;
-}
-
-.sep::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 50%;
-  height: 0.0625rem;
-  background: #2b2f35;
+  flex: 1 1 0.75rem;
+  min-height: 0.25rem;
 }
 
 /* Song picker and Edit tonight */
@@ -469,7 +453,8 @@ body {
 .sheet-title {
   flex: none;
   margin: 0;
-  font-size: 1.375rem;
+  /* The same size as the song title on the main screen. */
+  font-size: 1.25rem;
   font-weight: 400;
 }
 
@@ -1209,19 +1194,6 @@ span.ib svg {
   -webkit-touch-callout: default;
 }
 
-.diafon-flag {
-  flex: none;
-  margin-left: 0.75rem;
-  color: #f5a524;
-}
-
-.diafon-flag svg {
-  display: block;
-}
-
-.script-field {
-  margin-top: 1.5rem;
-}
 
 /* Setup code: moving repository and token to another device by a photo of a QR picture. */
 .setup-row {
@@ -1267,4 +1239,14 @@ span.ib svg {
   width: 27.5rem;
   max-width: 100%;
   border-radius: 0.5rem;
+}
+
+/* The app's mark before the song title and before the picker's title. */
+.mark {
+  flex: none;
+  margin-right: 0.75rem;
+}
+
+.mark svg {
+  display: block;
 }

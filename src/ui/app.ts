@@ -14,7 +14,7 @@ import {
 } from '../store/settings';
 import { pruneList } from '../store/tonight';
 import { el, formatTime, formatStamp, toast } from './dom';
-import { diafonMark, icon } from './icons';
+import { appMark, diafonMark, icon } from './icons';
 import { LyricsView } from './lyrics';
 import { createPicker } from './picker';
 import { createEditor } from './editor';
@@ -58,14 +58,12 @@ export function startApp(root: HTMLElement, library: Library): void {
   editButton.setAttribute('aria-label', 'Edit this song');
   editButton.innerHTML = icon('edit', 20);
   const clock = el('span', 'clock');
-  // Diafon script is switched in Settings; while it is on, this mark says so.
-  const diafonFlag = el('span', 'diafon-flag');
-  diafonFlag.innerHTML = diafonMark(20);
-  diafonFlag.style.display = 'none';
+  const mark = el('span', 'mark');
+  mark.innerHTML = appMark(24);
+  header.appendChild(mark);
   header.appendChild(title);
   header.appendChild(editButton);
   header.appendChild(clock);
-  header.appendChild(diafonFlag);
   const progress = el('div', 'progress');
   const progressFill = el('div', 'progress-fill');
   const ticks = el('div', 'ticks');
@@ -90,6 +88,9 @@ export function startApp(root: HTMLElement, library: Library): void {
     setPlaying(false);
     picker.open();
   });
+  // How many songs the device holds.
+  const songsReadout = el('span', 'readout');
+  rail.appendChild(songsReadout);
   rail.appendChild(el('div', 'sep'));
   const prevButton = button('', 'Previous song', icon('prev', 24) + '<small>Prev</small>', () => step(-1));
   // Where the song stands in tonight's list, between the two buttons that move in it.
@@ -106,6 +107,9 @@ export function startApp(root: HTMLElement, library: Library): void {
   const speedReadout = el('span', 'readout strong');
   rail.appendChild(speedReadout);
   const slowerButton = button('big', 'Slower', '−', () => setSpeed(speed - SPEED_STEP));
+  rail.appendChild(el('div', 'sep'));
+  // The Diafon mark: this is a Diafon product, and the switch to its script belongs in sight.
+  const diafonButton = button('', 'Diafon script', diafonMark(34), () => setDiafon(!state.diafon));
   rail.appendChild(el('div', 'sep'));
   const playButton = button('play', 'Play', icon('play', 30), () => toggle());
 
@@ -147,7 +151,9 @@ export function startApp(root: HTMLElement, library: Library): void {
   function showControls(): void {
     sizeReadout.textContent = sizeLabel(SIZE_PERCENT[size], 100);
     speedReadout.textContent = speed + '%';
-    diafonFlag.style.display = state.diafon ? '' : 'none';
+    diafonButton.className = 'rb' + (state.diafon ? ' on' : '');
+    diafonButton.setAttribute('aria-pressed', state.diafon ? 'true' : 'false');
+    songsReadout.textContent = String(library.all().length);
     largerButton.disabled = size >= SIZES.length - 1;
     smallerButton.disabled = size <= 0;
     fasterButton.disabled = speed >= SPEED_MAX;
@@ -217,6 +223,7 @@ export function startApp(root: HTMLElement, library: Library): void {
       redraw();
       return;
     }
+    diafonButton.className = 'rb busy';
     loadDiafon().then(
       (loaded) => {
         converter = loaded;
@@ -354,8 +361,6 @@ export function startApp(root: HTMLElement, library: Library): void {
     library,
     changed: () => libraryChanged(null),
     closed: () => undefined,
-    diafon: () => state.diafon,
-    setDiafon: (on) => setDiafon(on),
   });
   editButton.addEventListener('click', () => {
     if (current.demo) return;

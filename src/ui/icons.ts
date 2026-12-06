@@ -35,3 +35,12 @@ export function diafonMark(size: number): string {
     '<path d="M600.8 476.2A51.2 51.2 0 0 1 689.5 527.4C624.1 647.3 498.4 757 371.3 806.9A61.44 61.44 0 0 1 329.3 691.4C458.7 647.9 529.6 592.7 600.8 476.2Z"/></g></svg>'
   );
 }
+
+/** The app's own mark: the three bars of its icon (`assets/icon.svg`), amber in the middle. */
+export function appMark(size: number): string {
+  return (
+    '<svg class="app-mark" style="width:' + size / 16 + 'rem;height:' + size / 16 + 'rem" viewBox="0 0 32 32" aria-hidden="true">' +
+    '<rect x="0" y="6" width="22" height="4" rx="2" fill="#737A83"/><rect x="0" y="14" width="32" height="4" rx="2" fill="#F5A524"/>' +
+    '<rect x="0" y="22" width="26" height="4" rx="2" fill="#737A83"/></svg>'
+  );
+}

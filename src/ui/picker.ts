@@ -1,7 +1,7 @@
 import { LibrarySong } from '../library';
 import { groupByLetter, matches, moveItem, toggleItem } from '../store/tonight';
 import { el, formatTime } from './dom';
-import { icon } from './icons';
+import { appMark, icon } from './icons';
 
 /** What the picker needs from the app. The picker owns no state of its own beyond what is on screen. */
 export interface PickerHost {
@@ -142,6 +142,9 @@ export function createPicker(root: HTMLElement, host: PickerHost): Picker {
     sheet.textContent = '';
 
     const head = el('div', 'sheet-head');
+    const mark = el('span', 'mark');
+    mark.innerHTML = appMark(24);
+    head.appendChild(mark);
     head.appendChild(el('h1', 'sheet-title', 'Choose a song'));
     head.appendChild(
       searchBox('Search ' + host.library().length + ' songs', (value) => {
