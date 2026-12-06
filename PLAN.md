@@ -1,13 +1,13 @@
 # Mnẹ́mẹ́: plan
 
-Offline lyrics prompter for a band's singer. Status: plan agreed 2026-12-06. Build steps 1 to 3 done (parser, timing model, lyrics view with autoscroll and persistence, song picker, Edit tonight). Step 2 runs on the real iPad; step 3 is not tried there yet. The home screen icon and the iOS full-screen meta tags from step 4 are in; manifest and service worker are not.
+Offline lyrics prompter for a band's singer. Status: plan agreed 2026-12-06. Build steps 1 to 3 done (parser, timing model, lyrics view with autoscroll and persistence, song picker, Edit tonight). Step 2 runs on the real iPad; step 3 is not tried there yet. Steps 4 and 6 are in (icons, manifest, service worker, Pages deploy); installing on the iPad from the https address and the offline start are not tried on the device yet. The custom domain waits for DNS. Launch images are not made.
 Design mockups (layout B, icon 1): https://claude.ai/artifact/WyTQEr2Wf3kcYBJpopDx7F
 
 ## Name
 
 - Display name: **Mnẹ́mẹ́** (Diafon spelling of Attic μνήμη /mnɛ̌ːmɛː/, "memory"; Mneme is the Muse of memory).
 - Repo, URLs, ids: `mneme`. Never put the diacritics in paths.
-- Public site: https://mneme.diafon.io (GitHub Pages, custom domain, `CNAME` in the build output).
+- Public site: https://mneme.diafon.io (GitHub Pages, deployed by the workflow on every push to `main`). Until the DNS record exists (`CNAME` `mneme` to `diafon-org.github.io`) the site is at https://diafon-org.github.io/mneme/; the build uses relative paths and runs at both.
 
 ## Target device
 
@@ -23,15 +23,14 @@ Design mockups (layout B, icon 1): https://claude.ai/artifact/WyTQEr2Wf3kcYBJpop
 
 ## Content: songs in Google Docs
 
-- One Google Doc per song in one Drive folder, shared "anyone with the link can view".
-- App setting: folder link (pasted once on the iPad, stored locally, never in the repo).
-- **Update songs** button (needs Wi-Fi): Drive API v3 with an API key (no OAuth; OAuth popups are unreliable in iOS 12 standalone mode).
-  - `files.list` with `q='<folderId>' in parents and trashed=false`, fields `id,name,mimeType,modifiedTime`.
-  - Docs: `files/{id}/export?mimeType=text/plain`. Plain `.txt` files in the folder: `files/{id}?alt=media`.
-  - Only refetch files whose `modifiedTime` changed. Strip the BOM.
+- One Google Doc per song in one Drive folder. The folder stays private; no "anyone with the link" sharing.
+- No API key and no secret in the repo or the build: everything shipped by a web app is readable by every visitor, whether the repo is public or not.
+- Sync goes through a small Google Apps Script web app in the folder owner's account (source in `tools/`, set up once: paste, deploy as web app, access "Anyone"). It lists the folder and returns each song as plain text. Its URL is the only secret; it is pasted once into Settings on the iPad and stored there only. Whoever has the URL can read the lyrics, so it is not shared.
+- **Update songs** button (needs Wi-Fi) calls that URL:
+  - First the list with `id`, `name`, `modifiedTime`; then only the songs whose `modifiedTime` changed. Strip the BOM.
   - Validate each song; a song with errors keeps its previous stored version and is listed in an update report.
   - Songs deleted from the folder are removed only after confirmation.
-- API key: Google Cloud project, key restricted to the Drive API and HTTP referrer `https://mneme.diafon.io/*` (plus localhost for dev). The key may live in the build config.
+- To verify at the start of build step 5: a cross-origin `fetch` to the Apps Script URL works in iOS 12 Safari, in the home screen app too. If it does not, the fallback is the Drive API with a key typed into Settings on the device.
 - Fallback: manual import of `.txt` files or a `.zip` via `<input type="file">` (iOS 12 picker may not allow multi-select: test early; zip covers it).
 - Storage: IndexedDB (localStorage for small settings). Demo songs ship with the app.
 
@@ -93,7 +92,7 @@ second line
 - Edit tonight: left = tonight's list (drag handle, remove ×, total time), right = all songs with + / check, Clear all, Done. Stored on the device only. Clear all needs a second tap within 3 s.
 - Prev and Next walk tonight's list. A song picked from outside the list shows no position; Next then goes to the first song of the list. On first run tonight's list is the demo songs.
 - Opening the picker pauses the song. Sorting and search ignore case and accents; titles that do not start with a letter go under #.
-- Settings screen: Drive folder link, Update songs, Import file, About (version, song count, last update).
+- Settings screen: sync URL, Update songs, Import file, About (version, song count, last update).
 - Disable pinch zoom, text selection and the iOS callout on lyrics. Landscape lock via manifest `orientation`.
 - Language of UI chrome: English.
 
@@ -123,7 +122,7 @@ mneme/
   src/            app (TypeScript)
     song/         parser, timing model, validation
     store/        IndexedDB, settings, tonight list
-    drive/        Drive API sync
+    drive/        song sync (Apps Script endpoint)
     diafon/       conversion (phase 2)
     ui/           views: lyrics, rail, picker, edit tonight, settings
   public/         manifest, icons, CNAME, demo songs
