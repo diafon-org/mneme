@@ -14,7 +14,7 @@ import {
 } from '../store/settings';
 import { pruneList } from '../store/tonight';
 import { el, formatTime, formatStamp, toast } from './dom';
-import { appMark, diafonMark, icon } from './icons';
+import { diafonMark, icon } from './icons';
 import { LyricsView } from './lyrics';
 import { createPicker } from './picker';
 import { createEditor } from './editor';
@@ -58,11 +58,8 @@ export function startApp(root: HTMLElement, library: Library): void {
   editButton.setAttribute('aria-label', 'Edit this song');
   editButton.innerHTML = icon('edit', 26);
   const clock = el('span', 'clock');
-  const mark = el('span', 'mark');
-  mark.innerHTML = appMark();
   // Name and song on the left, the time in the middle of the screen, Edit at the far end.
   const headLeft = el('div', 'header-side');
-  headLeft.appendChild(mark);
   headLeft.appendChild(el('span', 'app-name', 'Mnẹ́mẹ́'));
   headLeft.appendChild(el('span', 'title-sep', '-'));
   headLeft.appendChild(title);
