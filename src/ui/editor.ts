@@ -1,6 +1,6 @@
 import { LibrarySong, NEW_SONG_TEMPLATE } from '../library';
 import { loadSong } from '../song';
-import { Meta, coverUrl, emptyMeta, headerLines, joinSource, splitSource } from '../song/source';
+import { Meta, emptyMeta, headerLines, joinSource, splitSource } from '../song/source';
 import { el, formatTime } from './dom';
 import { icon } from './icons';
 
@@ -40,7 +40,6 @@ const FIELDS: FieldSpec[] = [
   { key: 'title', label: 'Title' },
   { key: 'artist', label: 'Artist' },
   { key: 'duration', label: 'Duration', hint: DURATION_HINT, half: true },
-  { key: 'cover', label: 'Cover picture', hint: 'An https address. Shown when online, kept for offline once seen.' },
 ];
 
 /**
@@ -144,15 +143,6 @@ export function createEditor(root: HTMLElement, host: EditorHost): Editor {
   });
   langField.appendChild(langs);
   form.insertBefore(langField, inputs.duration.parentNode);
-  const cover = el('img', 'cover-preview');
-  cover.alt = '';
-  cover.addEventListener('error', () => {
-    cover.style.display = 'none';
-  });
-  cover.addEventListener('load', () => {
-    cover.style.display = '';
-  });
-  form.insertBefore(cover, form.firstChild);
   form.appendChild(remove);
 
   const panes = el('div', 'editor-panes');
@@ -170,11 +160,11 @@ export function createEditor(root: HTMLElement, host: EditorHost): Editor {
   /** The text as the editor opened with it: closing asks only when it differs. */
   let pristine = '';
   let lang = 'hu';
-  let shownCover = '';
   // Header lines the form has no field for (mbid, meta): kept as they are, not shown.
   let otherLines = '';
-  // The musical key has no field (nothing shows it); a song that has one keeps it.
+  // The musical key and the cover picture have no field (nothing shows them); a song that has them keeps them.
   let keptKey = '';
+  let keptCover = '';
 
   // A length typed by hand is no longer an estimate: the mark goes with the first change.
   const estimated = (): boolean => otherLines.split('\n').indexOf(ESTIMATED) >= 0;
@@ -200,6 +190,7 @@ export function createEditor(root: HTMLElement, host: EditorHost): Editor {
     });
     value.lang = lang;
     value.key = keptKey;
+    value.cover = keptCover;
     value.other = otherLines;
     return value;
   }
@@ -231,17 +222,9 @@ export function createEditor(root: HTMLElement, host: EditorHost): Editor {
     Object.keys(langButtons).forEach((code) => {
       langButtons[code].className = 'tab' + (code === lang ? ' on' : '');
     });
-    const address = coverUrl(fields.cover) || '';
-    if (address !== shownCover) {
-      shownCover = address;
-      cover.style.display = 'none';
-      if (address) cover.src = address;
-      else cover.removeAttribute('src');
-    }
     issues.textContent = '';
     loaded.errors.forEach((issue) => issues.appendChild(issueRow(issue.line, issue.message, true, offset)));
     loaded.warnings.forEach((issue) => issues.appendChild(issueRow(issue.line, issue.message, false, offset)));
-    if (fields.cover.trim() !== '' && !address) issues.appendChild(issueRow(0, 'The cover picture must be an https address.', false, offset));
     // The file name of a new song is made from its title, so it needs one.
     const untitled = current === null && loaded.song !== null && fields.title.trim() === '';
     if (untitled) issues.insertBefore(issueRow(0, 'Give the song a title.', true, offset), issues.firstChild);
@@ -280,6 +263,7 @@ export function createEditor(root: HTMLElement, host: EditorHost): Editor {
       lang = parts.meta.lang.toLowerCase() === 'en' ? 'en' : 'hu';
       otherLines = parts.meta.other;
       keptKey = parts.meta.key;
+      keptCover = parts.meta.cover;
       showEstimate();
       area.value = parts.flow;
       // Compared in joined form, so reordering the header alone is not a change.
