@@ -66,7 +66,7 @@ export function createEditor(root: HTMLElement, host: EditorHost): Editor {
   });
   // Closing never loses work without a word: it asks, but only when something changed.
   const leave = (): void => {
-    if (text() !== original && !window.confirm('Close without saving the changes?')) return;
+    if (text() !== pristine && !window.confirm('Close without saving the changes?')) return;
     close(null, false);
   };
   const cancel = el('button', 'sq');
@@ -167,6 +167,8 @@ export function createEditor(root: HTMLElement, host: EditorHost): Editor {
   let open = false;
   let current: string | null = null;
   let original = '';
+  /** The text as the editor opened with it: closing asks only when it differs. */
+  let pristine = '';
   let lang = 'hu';
   let shownCover = '';
   // Header lines the form has no field for (mbid, meta): kept as they are, not shown.
@@ -282,6 +284,7 @@ export function createEditor(root: HTMLElement, host: EditorHost): Editor {
       area.value = parts.flow;
       // Compared in joined form, so reordering the header alone is not a change.
       original = text();
+      pristine = original;
       overlay.style.display = '';
       // A new song starts with its title; an existing one with its lyrics.
       show(entry ? 'lyrics' : 'info');
