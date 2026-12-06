@@ -1069,7 +1069,6 @@ span.ib svg {
 
 .field {
   display: block;
-  max-width: 40rem;
   margin-bottom: 1.125rem;
 }
 
@@ -1114,7 +1113,6 @@ span.ib svg {
 
 .sync-state,
 .about {
-  max-width: 40rem;
   color: #a7adb4;
   font-size: 0.9375rem;
   line-height: 1.4;
@@ -1125,7 +1123,6 @@ span.ib svg {
 }
 
 .report {
-  max-width: 40rem;
   margin: 0.75rem 0;
 }
 
@@ -1248,7 +1245,6 @@ span.ib svg {
 
 /* Setup code: moving repository and token to another device by a photo of a QR picture. */
 .setup-row {
-  max-width: 40rem;
   margin: 0 0 0.75rem;
 }
 
@@ -1281,7 +1277,6 @@ span.ib svg {
 }
 
 .setup-code {
-  max-width: 40rem;
   margin: 0.75rem 0 1.125rem;
 }
 
