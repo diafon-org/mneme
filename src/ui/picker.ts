@@ -94,6 +94,54 @@ export function createPicker(root: HTMLElement, host: PickerHost): Picker {
     return node;
   }
 
+  /**
+   * A small cover for a list row. The picture is asked for only when its row comes
+   * near the screen (see `lazyCovers`): the list is long and the iPad is old.
+   * A song without a picture, or one that does not load, keeps the empty frame.
+   */
+  function cover(entry: LibrarySong): HTMLElement {
+    const slot = el('span', 'cov');
+    const address = coverUrl(entry.song.extra.cover);
+    if (address) slot.setAttribute('data-src', address);
+    return slot;
+  }
+
+  /** Loads the covers of the rows on and near the screen, now and as the list scrolls. */
+  function lazyCovers(list: HTMLElement): void {
+    let waiting = Array.prototype.slice.call(list.querySelectorAll('.cov[data-src]')) as HTMLElement[];
+    // Row positions are read once; the list does not change until it is drawn again.
+    const tops = waiting.map((slot) => (slot.parentNode as HTMLElement).offsetTop);
+    let frame = 0;
+    const load = (): void => {
+      frame = 0;
+      const from = list.scrollTop - 300;
+      const to = list.scrollTop + list.clientHeight + 600;
+      const rest: HTMLElement[] = [];
+      const restTops: number[] = [];
+      waiting.forEach((slot, i) => {
+        if (tops[i] < from || tops[i] > to) {
+          rest.push(slot);
+          restTops.push(tops[i]);
+          return;
+        }
+        const picture = el('img');
+        picture.alt = '';
+        picture.addEventListener('error', () => {
+          if (picture.parentNode) picture.parentNode.removeChild(picture);
+        });
+        picture.src = slot.getAttribute('data-src') || '';
+        slot.appendChild(picture);
+      });
+      waiting = rest;
+      tops.length = 0;
+      restTops.forEach((top) => tops.push(top));
+    };
+    list.onscroll = () => {
+      if (!frame && waiting.length > 0) frame = window.requestAnimationFrame(load);
+    };
+    load();
+  }
+
   /** The A to Z list with letter headers; `row` builds one line. Returns the letter headers for the index. */
   function fillAll(list: HTMLElement, row: (entry: LibrarySong) => HTMLElement): { [letter: string]: HTMLElement } {
     list.textContent = '';
@@ -111,6 +159,7 @@ export function createPicker(root: HTMLElement, host: PickerHost): Picker {
       list.appendChild(head);
       group.items.forEach((item) => list.appendChild(row(item.entry)));
     });
+    lazyCovers(list);
     return heads;
   }
 
@@ -201,6 +250,7 @@ export function createPicker(root: HTMLElement, host: PickerHost): Picker {
         const name = named('li-name', entry);
         if (tonight.indexOf(entry.id) >= 0) name.className += ' on';
         if (entry.id === host.currentId()) row.className += ' current';
+        row.appendChild(cover(entry));
         row.appendChild(name);
         row.appendChild(el('i', 'li-time', formatTime(entry.timeline.total)));
         row.addEventListener('click', () => pick(entry.id));
@@ -306,6 +356,7 @@ export function createPicker(root: HTMLElement, host: PickerHost): Picker {
         const row = el('button', 'li' + (at >= 0 ? ' picked' : ''));
         row.type = 'button';
         row.setAttribute('aria-label', (at >= 0 ? 'Remove ' : 'Add ') + entry.song.title);
+        row.appendChild(cover(entry));
         row.appendChild(named('li-name' + (at >= 0 ? ' on' : ''), entry));
         row.appendChild(el('i', 'li-time' + (at >= 0 ? ' on' : ''), at >= 0 ? '#' + (at + 1) : formatTime(entry.timeline.total)));
         const mark = el('span', 'ib' + (at >= 0 ? ' on' : ''));

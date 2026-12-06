@@ -1150,3 +1150,21 @@ span.ib svg {
   background: #2a1212;
   color: #ff6b6b;
 }
+
+/* Cover in a list row; an empty frame where a song has none. */
+.cov {
+  flex: none;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin-right: 0.75rem;
+  border-radius: 0.3125rem;
+  background: #1e2126;
+  overflow: hidden;
+}
+
+.cov img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
