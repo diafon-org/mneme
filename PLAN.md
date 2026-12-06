@@ -1,6 +1,6 @@
 # Mnẹ́mẹ́: plan
 
-Offline lyrics prompter for a band's singer. Status: plan agreed 2026-12-06, no code yet.
+Offline lyrics prompter for a band's singer. Status: plan agreed 2026-12-06. Build step 1 (parser, timing model, tests) done.
 Design mockups (layout B, icon 1): https://claude.ai/artifact/WyTQEr2Wf3kcYBJpopDx7F
 
 ## Name
@@ -62,18 +62,18 @@ second line
 - Header: `title` (defaults to the Doc name), `lang` (`hu` default, `en`; drives Diafon), `key`, `duration` (`m:ss` or seconds). Unknown keys are kept and ignored.
 - `[Name]` starts a section. Any name, any language.
 - `{m:ss}` after a section name (or on its own line) marks an instrumental placeholder with a fixed time; a section with only a time renders as a dashed block with a countdown.
-- `{m:ss}` on a section header that has lyric lines overrides that section's time budget. On its own line among the lyrics it is a pause inside the section (dashed block), not an override.
+- `{m:ss}` on a section header that has lyric lines overrides that section's time budget. On its own line among the lyrics it is a pause inside the section (dashed block), not an override; its time is added on top of the header time.
 - `x2`, `×2`, `X2` after the section name: repeat. Shown as a badge, never duplicated text; the section gets double time. A time on the header is per pass: `[Chorus] x2 {0:40}` takes 80 s.
-- A section with no lines reuses the most recent section with the same name (case-insensitive). The repeat count comes from its own header and is not inherited.
+- A section with no lines reuses the most recent section with the same name (case-insensitive). The content and a header time are reused; the repeat count comes from its own header. A bare header with a time is an instrumental block and reuses nothing.
 - Blank lines inside a section are kept as a visual gap, at most one in a row; leading and trailing ones are dropped. Gaps get no time.
-- Tolerate Google Docs autocorrect: curly quotes, `×`, non-breaking spaces, trailing whitespace, blank lines.
-- Errors carry line numbers: bad time, unclosed bracket, header without `---`, empty song. A song with errors is not stored.
+- Tolerate Google Docs autocorrect: curly quotes, `×`, non-breaking spaces, trailing whitespace, blank lines, `---` turned into a dash.
+- Errors carry line numbers: bad time, unclosed bracket or brace, header without `---`, header line without a colon, text after a section name that is neither a repeat nor a time, empty song. A song with errors is not stored.
 - Warnings carry line numbers and do not block the song: missing `duration`, instrumental time reaching the duration, unknown `lang`, empty section with nothing to reuse, text before the first section.
 
 ## Timing and autoscroll
 
 - Song time = `duration`. Instrumental time = sum of `{}` blocks (× repeats). Remaining time is spread over lyric lines (× repeats) in proportion to line count; a section header may override with its own `{m:ss}`.
-- Without a `duration`, or when the instrumental time leaves nothing for the lyrics, lines get 4 s each and the song runs longer than declared (warning).
+- Without a `duration`, or when the instrumental time leaves nothing for the lyrics, (under 1 s per line) lines get 4 s each and the song runs longer than declared (warning).
 - Scroll position is piecewise linear over the section time budgets, so each section scrolls at its own pace.
 - Speed: 0 to 200 % of nominal, 5 % steps. 0 = paused.
 - Reading line: a faint amber guide at about 20 % from the top; the line under it is the current line.
