@@ -1,4 +1,5 @@
 import { LibrarySong } from '../library';
+import { coverUrl } from '../song/source';
 import { groupByLetter, matches, moveItem, toggleItem } from '../store/tonight';
 import { el, formatTime } from './dom';
 import { icon } from './icons';
@@ -83,11 +84,19 @@ export function createPicker(root: HTMLElement, host: PickerHost): Picker {
     return list.length + (list.length === 1 ? ' song' : ' songs') + ' · ' + formatTime(seconds);
   };
 
+  /** Title, with the artist after it in a quieter colour. */
+  function named(className: string, entry: LibrarySong): HTMLElement {
+    const node = el('span', className, entry.song.title);
+    const artist = entry.song.extra.artist;
+    if (artist) node.appendChild(el('small', 'by', artist));
+    return node;
+  }
+
   /** The A to Z list with letter headers; `row` builds one line. Returns the letter headers for the index. */
   function fillAll(list: HTMLElement, row: (entry: LibrarySong) => HTMLElement): { [letter: string]: HTMLElement } {
     list.textContent = '';
     list.scrollTop = 0;
-    const found = host.library().filter((entry) => query === '' || matches(entry.song.title, query));
+    const found = host.library().filter((entry) => query === '' || matches(entry.song.title + ' ' + (entry.song.extra.artist || ''), query));
     const heads: { [letter: string]: HTMLElement } = {};
     if (found.length === 0) {
       list.appendChild(el('div', 'empty', query === '' ? 'No songs yet.' : 'No song matches “' + query + '”.'));
@@ -181,7 +190,7 @@ export function createPicker(root: HTMLElement, host: PickerHost): Picker {
       const heads = fillAll(all, (entry) => {
         const row = el('button', 'li');
         row.type = 'button';
-        const name = el('span', 'li-name', entry.song.title);
+        const name = named('li-name', entry);
         if (tonight.indexOf(entry.id) >= 0) name.className += ' on';
         if (entry.id === host.currentId()) row.className += ' current';
         row.appendChild(name);
@@ -204,7 +213,18 @@ export function createPicker(root: HTMLElement, host: PickerHost): Picker {
         const tile = el('button', 'tile' + (entry.id === host.currentId() ? ' current' : ''));
         tile.type = 'button';
         tile.appendChild(el('b', '', String(i + 1)));
-        tile.appendChild(el('span', 'tile-name', entry.song.title));
+        const picture = coverUrl(entry.song.extra.cover);
+        if (picture) {
+          // Decoration only: a picture that does not load (offline, never seen) leaves no trace.
+          const thumb = el('img', 'thumb');
+          thumb.alt = '';
+          thumb.addEventListener('error', () => {
+            if (thumb.parentNode) thumb.parentNode.removeChild(thumb);
+          });
+          thumb.src = picture;
+          tile.appendChild(thumb);
+        }
+        tile.appendChild(named('tile-name', entry));
         tile.appendChild(el('i', '', formatTime(entry.timeline.total)));
         tile.addEventListener('click', () => pick(entry.id));
         tiles.appendChild(tile);

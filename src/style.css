@@ -618,6 +618,21 @@ body {
   text-overflow: ellipsis;
 }
 
+.by {
+  margin-left: 10px;
+  color: #6e757d;
+  font-size: 0.82em;
+}
+
+.thumb {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  margin-right: 12px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+
 .tile i,
 .t i,
 .li-time {
@@ -848,6 +863,95 @@ span.ib svg {
   appearance: none;
   -webkit-user-select: text;
   user-select: text;
+}
+
+.editor-panes {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.meta-form {
+  flex: 1;
+  min-height: 0;
+  padding: 18px 24px 24px;
+}
+
+.meta-form .field {
+  max-width: 720px;
+}
+
+.meta-form .field.half {
+  display: inline-block;
+  vertical-align: top;
+  width: 160px;
+  margin-right: 20px;
+}
+
+.other {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid #2b2f35;
+  border-radius: 12px;
+  outline: none;
+  resize: none;
+  background: #0e0f11;
+  color: #f2f2f0;
+  font: 17px/1.4 Menlo, 'Courier New', monospace;
+  -webkit-appearance: none;
+  appearance: none;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.cover-preview {
+  float: right;
+  width: 160px;
+  height: 160px;
+  border-radius: 12px;
+  object-fit: cover;
+  background: #0e0f11;
+}
+
+.tabs {
+  display: inline-flex;
+  flex: none;
+  margin-left: 16px;
+  border: 1px solid #2b2f35;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.field .tabs {
+  margin-left: 0;
+}
+
+.field .tab {
+  min-width: 0;
+  width: 79px;
+  padding: 0;
+}
+
+.tab {
+  min-width: 96px;
+  height: 46px;
+  margin: 0;
+  padding: 0 18px;
+  border: 0;
+  background: transparent;
+  color: #a7adb4;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.tab.on {
+  background: #2a2310;
+  color: #f5a524;
 }
 
 .issues {

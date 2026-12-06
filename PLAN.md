@@ -1,13 +1,13 @@
 # Mnẹ́mẹ́: plan
 
-Offline lyrics prompter for a band's singer. Status: plan agreed 2026-12-06. Build steps 1 to 3 done (parser, timing model, lyrics view with autoscroll and persistence, song picker, Edit tonight). Step 2 runs on the real iPad; step 3 is not tried there yet. Steps 4 and 6 are in (icons, manifest, service worker, Pages deploy); installing on the iPad from the https address and the offline start are not tried on the device yet. The custom domain waits for DNS. Launch images are not made.
+Offline lyrics prompter for a band's singer. Status: plan agreed 2026-12-06. Build steps 1 to 6 done (parser, timing model, lyrics view with autoscroll and persistence, song picker, Edit tonight, icons, manifest, service worker, song store, editor, Settings, GitHub sync, Pages deploy on the custom domain with HTTPS). Step 2 runs on the real iPad; the picker, the editor, sync, installing from the https address and the offline start are not tried on the device yet. Launch images are not made.
 Design mockups (layout B, icon 1): https://claude.ai/artifact/WyTQEr2Wf3kcYBJpopDx7F
 
 ## Name
 
 - Display name: **Mnẹ́mẹ́** (Diafon spelling of Attic μνήμη /mnɛ̌ːmɛː/, "memory"; Mneme is the Muse of memory).
 - Repo, URLs, ids: `mneme`. Never put the diacritics in paths.
-- Public site: https://mneme.diafon.io (GitHub Pages, deployed by the workflow on every push to `main`). Until the DNS record exists (`CNAME` `mneme` to `diafon-org.github.io`) the site is at https://diafon-org.github.io/mneme/; the build uses relative paths and runs at both.
+- Public site: https://mneme.diafon.io (GitHub Pages, deployed by the workflow on every push to `main`). DNS: `CNAME` `mneme` to `diafon-org.github.io`; HTTPS is enforced. The build uses relative paths. The home screen app must be added from this address: storage (songs, token) belongs to the address.
 
 ## Target device
 
@@ -26,7 +26,7 @@ Design mockups (layout B, icon 1): https://claude.ai/artifact/WyTQEr2Wf3kcYBJpop
 Decided 2026-12-06, replacing Google Docs and Drive.
 
 - Songs are plain `.txt` files in `songs/` of the private repository `diafon-org/mneme-songs`, one file per song. The file name is the song's id. Nothing from that repository is ever copied into this one.
-- The app is also the editor: a text field with the song source, parsed while typing, errors shown with line numbers. A song with errors cannot be saved over a good one. New song (from a template), Delete (with confirmation).
+- The app is also the editor, in two parts: **Info** (the header as a form: title, artist, language, key, duration, cover picture, other header lines) and **Lyrics** (the flow as text). Both are joined and parsed while typing; errors say Info or the lyrics line number. Editing Info never changes the lyrics text. A song with errors cannot be saved over a good one. New song (from a template), Delete (with confirmation).
 - On the device songs live in IndexedDB (localStorage for small settings), so everything works offline, editing included. Demo songs ship with the app and are shown only while the library is empty.
 - **Sync** button (needs Wi-Fi) talks to the GitHub REST API, which allows cross-origin requests:
   - Pull: one tree listing with a hash per file; only files whose hash changed are fetched.
@@ -63,7 +63,7 @@ second line
 [Chorus] x2
 ```
 
-- Header: `title` (defaults to the Doc name), `lang` (`hu` default, `en`; drives Diafon), `key`, `duration` (`m:ss` or seconds). Unknown keys are kept and ignored.
+- Header: `title` (defaults to the Doc name), `lang` (`hu` default, `en`; drives Diafon), `key`, `duration` (`m:ss` or seconds). Optional, informational: `artist` (shown and searched in the picker), `cover` (an https address of a picture), `mbid` (MusicBrainz recording the metadata came from), `meta` (note on guessed metadata), `source`. Other unknown keys are kept and ignored.
 - `[Name]` starts a section. Any name, any language.
 - `{m:ss}` after a section name (or on its own line) marks an instrumental placeholder with a fixed time; a section with only a time renders as a dashed block with a countdown.
 - `{m:ss}` on a section header that has lyric lines overrides that section's time budget. On its own line among the lyrics it is a pause inside the section (dashed block), not an override; its time is added on top of the header time.
@@ -97,6 +97,7 @@ second line
 - Edit tonight: left = tonight's list (drag handle, remove ×, total time), right = all songs with + / check, Clear all, Done. Stored on the device only. Clear all needs a second tap within 3 s.
 - Prev and Next walk tonight's list. A song picked from outside the list shows no position; Next then goes to the first song of the list. On first run tonight's list is the demo songs.
 - Opening the picker pauses the song. Sorting and search ignore case and accents; titles that do not start with a letter go under #.
+- Cover pictures are decoration only: a small thumbnail on tonight's tiles and a preview in the editor. Only the address is stored with the song; the picture is fetched when online and kept by the service worker once seen. A picture that does not load leaves no gap. Never shown in the lyrics view.
 - Settings screen: repository and token, Sync with its report, About (version, song count, last sync).
 - Disable pinch zoom, text selection and the iOS callout on lyrics. Landscape lock via manifest `orientation`.
 - Language of UI chrome: English.
@@ -133,7 +134,7 @@ mneme/
   public/         manifest, icons, CNAME, demo songs
   songs/          demo songs (source of the shipped demos)
   assets/         icon master
-  tools/          one-off converter for the old lyric sheets
+  tools/          one-off converter for the old lyric sheets; metadata lookup (MusicBrainz, Cover Art Archive)
   tests/          parser and timing unit tests (fixtures from songs/)
   .github/workflows/pages.yml
 ```

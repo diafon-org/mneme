@@ -5,6 +5,7 @@
  */
 var CACHE = 'mneme-__VERSION__';
 var FILES = __FILES__;
+var COVERS = 'covers-v1';
 
 self.addEventListener('install', function (event) {
   event.waitUntil(
@@ -44,7 +45,24 @@ self.addEventListener('activate', function (event) {
 self.addEventListener('fetch', function (event) {
   var request = event.request;
   if (request.method !== 'GET') return;
-  // Only the app's own files. Google Drive requests go straight to the network.
+  // Cover pictures: kept once seen, so they also show with no network.
+  // Their cache has no version; it survives app updates.
+  if (request.destination === 'image' && request.url.indexOf(self.location.origin + '/') !== 0) {
+    event.respondWith(
+      caches.open(COVERS).then(function (cache) {
+        return cache.match(request).then(function (hit) {
+          if (hit) return hit;
+          return fetch(request).then(function (response) {
+            // Cross-origin pictures come back opaque (status 0); errors are not kept.
+            if (response.ok || response.type === 'opaque') cache.put(request, response.clone());
+            return response;
+          });
+        });
+      }),
+    );
+    return;
+  }
+  // Otherwise only the app's own files. Sync requests go straight to the network.
   if (request.url.indexOf(self.location.origin + '/') !== 0) return;
   event.respondWith(
     caches.open(CACHE).then(function (cache) {

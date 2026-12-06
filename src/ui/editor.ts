@@ -1,5 +1,6 @@
 import { LibrarySong, NEW_SONG_TEMPLATE } from '../library';
 import { loadSong } from '../song';
+import { Meta, coverUrl, emptyMeta, headerLines, joinSource, splitSource } from '../song/source';
 import { el, formatTime } from './dom';
 
 export interface EditorHost {
@@ -23,7 +24,25 @@ function pill(className: string, text: string, onPress: () => void): HTMLButtonE
   return node;
 }
 
-/** The song source in a text field, checked by the parser on every change. */
+interface FieldSpec {
+  key: keyof Meta;
+  label: string;
+  hint?: string;
+  half?: boolean;
+}
+
+const FIELDS: FieldSpec[] = [
+  { key: 'title', label: 'Title' },
+  { key: 'artist', label: 'Artist' },
+  { key: 'key', label: 'Key', half: true },
+  { key: 'duration', label: 'Duration', hint: 'm:ss. Drives the scroll speed.', half: true },
+  { key: 'cover', label: 'Cover picture', hint: 'An https address. Shown when online, kept for offline once seen.' },
+];
+
+/**
+ * A song in two parts: Info (the header as a form) and Lyrics (the flow as
+ * text). Both are joined and checked by the parser on every change.
+ */
 export function createEditor(root: HTMLElement, host: EditorHost): Editor {
   const overlay = el('div', 'overlay');
   overlay.style.display = 'none';
@@ -56,12 +75,22 @@ export function createEditor(root: HTMLElement, host: EditorHost): Editor {
   const save = pill('primary', 'Save', () => {
     if (save.disabled) return;
     save.disabled = true;
-    host.save(current, area.value).then(
+    host.save(current, text()).then(
       (id) => close(id, true),
       () => check(),
     );
   });
+  const tabs = el('div', 'tabs');
+  const tabLyrics = el('button', 'tab', 'Lyrics');
+  const tabInfo = el('button', 'tab', 'Info');
+  tabLyrics.type = 'button';
+  tabInfo.type = 'button';
+  tabLyrics.addEventListener('click', () => show('lyrics'));
+  tabInfo.addEventListener('click', () => show('info'));
+  tabs.appendChild(tabLyrics);
+  tabs.appendChild(tabInfo);
   head.appendChild(title);
+  head.appendChild(tabs);
   head.appendChild(status);
   head.appendChild(remove);
   head.appendChild(cancel);
@@ -73,8 +102,66 @@ export function createEditor(root: HTMLElement, host: EditorHost): Editor {
   area.setAttribute('autocapitalize', 'sentences');
   area.spellcheck = false;
   const issues = el('div', 'issues scroll');
+  const form = el('div', 'meta-form scroll');
+  const inputs: { [key: string]: HTMLInputElement } = {};
+  FIELDS.forEach((spec) => {
+    const field = el('label', 'field' + (spec.half ? ' half' : ''));
+    field.appendChild(el('span', 'field-label', spec.label));
+    const input = el('input');
+    input.type = 'text';
+    input.setAttribute('autocomplete', 'off');
+    input.setAttribute('autocorrect', 'off');
+    input.setAttribute('autocapitalize', spec.key === 'title' || spec.key === 'artist' ? 'words' : 'off');
+    input.spellcheck = false;
+    input.addEventListener('input', check);
+    inputs[spec.key] = input;
+    field.appendChild(input);
+    if (spec.hint) field.appendChild(el('span', 'field-hint', spec.hint));
+    form.appendChild(field);
+  });
+  const langField = el('div', 'field half');
+  langField.appendChild(el('span', 'field-label', 'Language'));
+  const langs = el('div', 'tabs');
+  const langButtons: { [lang: string]: HTMLButtonElement } = {};
+  ['hu', 'en'].forEach((code) => {
+    const node = el('button', 'tab', code === 'hu' ? 'Magyar' : 'English');
+    node.type = 'button';
+    node.addEventListener('click', () => {
+      lang = code;
+      check();
+    });
+    langButtons[code] = node;
+    langs.appendChild(node);
+  });
+  langField.appendChild(langs);
+  form.insertBefore(langField, inputs.key.parentNode);
+  const otherField = el('label', 'field');
+  otherField.appendChild(el('span', 'field-label', 'Other header lines'));
+  const other = el('textarea', 'other');
+  other.rows = 3;
+  other.setAttribute('autocomplete', 'off');
+  other.setAttribute('autocorrect', 'off');
+  other.setAttribute('autocapitalize', 'off');
+  other.spellcheck = false;
+  other.addEventListener('input', check);
+  otherField.appendChild(other);
+  otherField.appendChild(el('span', 'field-hint', 'key: value, one per line. Kept with the song, not used by the app.'));
+  form.appendChild(otherField);
+  const cover = el('img', 'cover-preview');
+  cover.alt = '';
+  cover.addEventListener('error', () => {
+    cover.style.display = 'none';
+  });
+  cover.addEventListener('load', () => {
+    cover.style.display = '';
+  });
+  form.insertBefore(cover, form.firstChild);
+
+  const panes = el('div', 'editor-panes');
+  panes.appendChild(area);
+  panes.appendChild(form);
   const body = el('div', 'sheet-body editor-body');
-  body.appendChild(area);
+  body.appendChild(panes);
   body.appendChild(issues);
   sheet.appendChild(head);
   sheet.appendChild(body);
@@ -82,15 +169,60 @@ export function createEditor(root: HTMLElement, host: EditorHost): Editor {
   let open = false;
   let current: string | null = null;
   let original = '';
+  let lang = 'hu';
+  let shownCover = '';
+
+  function meta(): Meta {
+    const value = emptyMeta();
+    FIELDS.forEach((spec) => {
+      value[spec.key] = inputs[spec.key].value;
+    });
+    value.lang = lang;
+    value.other = other.value;
+    return value;
+  }
+
+  function text(): string {
+    return joinSource(meta(), area.value);
+  }
+
+  function show(tab: 'lyrics' | 'info'): void {
+    const info = tab === 'info';
+    area.style.display = info ? 'none' : '';
+    form.style.display = info ? '' : 'none';
+    tabLyrics.className = 'tab' + (info ? '' : ' on');
+    tabInfo.className = 'tab' + (info ? ' on' : '');
+    if (info) area.blur();
+  }
+
+  function issueRow(line: number, message: string, error: boolean, offset: number): HTMLElement {
+    const inLyrics = line > offset;
+    const row = el('div', 'issue' + (error ? ' error' : ''), (inLyrics ? 'Lyrics line ' + (line - offset) : 'Info') + ': ' + message);
+    row.addEventListener('click', () => show(inLyrics ? 'lyrics' : 'info'));
+    return row;
+  }
 
   function check(): void {
-    const loaded = loadSong(area.value);
+    const fields = meta();
+    const offset = headerLines(fields);
+    const loaded = loadSong(joinSource(fields, area.value));
+    Object.keys(langButtons).forEach((code) => {
+      langButtons[code].className = 'tab' + (code === lang ? ' on' : '');
+    });
+    const address = coverUrl(fields.cover) || '';
+    if (address !== shownCover) {
+      shownCover = address;
+      cover.style.display = 'none';
+      if (address) cover.src = address;
+      else cover.removeAttribute('src');
+    }
     issues.textContent = '';
-    loaded.errors.forEach((issue) => issues.appendChild(el('div', 'issue error', 'Line ' + issue.line + ': ' + issue.message)));
-    loaded.warnings.forEach((issue) => issues.appendChild(el('div', 'issue', 'Line ' + issue.line + ': ' + issue.message)));
+    loaded.errors.forEach((issue) => issues.appendChild(issueRow(issue.line, issue.message, true, offset)));
+    loaded.warnings.forEach((issue) => issues.appendChild(issueRow(issue.line, issue.message, false, offset)));
+    if (fields.cover.trim() !== '' && !address) issues.appendChild(issueRow(0, 'The cover picture must be an https address.', false, offset));
     // The file name of a new song is made from its title, so it needs one.
-    const untitled = current === null && loaded.song !== null && !/^title[ \t]*:[ \t]*\S/im.test(area.value.split(/^-{3,}\s*$/m)[0]);
-    if (untitled) issues.insertBefore(el('div', 'issue error', 'Line 1: Give the song a title.'), issues.firstChild);
+    const untitled = current === null && loaded.song !== null && fields.title.trim() === '';
+    if (untitled) issues.insertBefore(issueRow(0, 'Give the song a title.', true, offset), issues.firstChild);
     const ok = loaded.song !== null && loaded.timeline !== null && !untitled;
     if (ok && loaded.song && loaded.timeline) {
       const lines = loaded.song.sections.reduce((sum, section) => sum + section.items.filter((item) => item.kind === 'line').length, 0);
@@ -101,7 +233,7 @@ export function createEditor(root: HTMLElement, host: EditorHost): Editor {
       status.textContent = count + (count === 1 ? ' error' : ' errors') + ', cannot be saved yet';
       status.className = 'sheet-count bad';
     }
-    save.disabled = !ok || area.value === original;
+    save.disabled = !ok || text() === original;
   }
   area.addEventListener('input', check);
 
@@ -110,6 +242,8 @@ export function createEditor(root: HTMLElement, host: EditorHost): Editor {
     open = false;
     disarm();
     area.blur();
+    FIELDS.forEach((spec) => inputs[spec.key].blur());
+    other.blur();
     overlay.style.display = 'none';
     host.closed(changed ? id : null);
   }
@@ -118,12 +252,22 @@ export function createEditor(root: HTMLElement, host: EditorHost): Editor {
     open(entry): void {
       open = true;
       current = entry ? entry.id : null;
-      original = entry ? entry.text : NEW_SONG_TEMPLATE;
+      const parts = splitSource(entry ? entry.text : NEW_SONG_TEMPLATE);
       title.textContent = entry ? 'Edit song' : 'New song';
       remove.style.display = entry ? '' : 'none';
-      area.value = original;
+      FIELDS.forEach((spec) => {
+        inputs[spec.key].value = parts.meta[spec.key];
+      });
+      lang = parts.meta.lang.toLowerCase() === 'en' ? 'en' : 'hu';
+      other.value = parts.meta.other;
+      area.value = parts.flow;
+      // Compared in joined form, so reordering the header alone is not a change.
+      original = text();
       overlay.style.display = '';
+      // A new song starts with its title; an existing one with its lyrics.
+      show(entry ? 'lyrics' : 'info');
       area.scrollTop = 0;
+      form.scrollTop = 0;
       check();
       // A new song must be saveable as soon as it is valid, even though it equals the template at first.
       if (!entry) original = '';
