@@ -267,7 +267,9 @@ export function createSettings(root: HTMLElement, host: SettingsHost): Settings 
     state.className = 'sync-state' + (left !== null && left <= WARN_DAYS ? ' warn' : '');
     syncButton.disabled = busy || isSyncing() || sync.token === '';
     about.textContent =
-      'Mnẹ́mẹ́ ' + __APP_VERSION__ + ' · released ' + formatStamp(__BUILD_TIME__) + ' · ' + __BUILD_COMMIT__ + ' · ' + (real > 0 ? real + (real === 1 ? ' song' : ' songs') + ' on this device' : 'demo songs only');
+      'Mnẹ́mẹ́ ' + __APP_VERSION__ + ' · released ' + formatStamp(__BUILD_TIME__) + ' · ' + __BUILD_COMMIT__ + ' · ' + (real > 0 ? real + (real === 1 ? ' song' : ' songs') + ' on this device' : 'demo songs only') +
+      // For finding out why things look too small or too large on a device.
+      ' · screen ' + window.innerWidth + '×' + window.innerHeight + ', scale ' + (parseFloat(document.documentElement.style.fontSize) / 16).toFixed(2);
   }
 
   function report(lines: string[], bad: boolean): void {

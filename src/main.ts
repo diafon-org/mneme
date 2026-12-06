@@ -12,12 +12,30 @@ preventZoom();
 
 // Everything is sized in rem: fit the design to this screen. Registered before the
 // app, so its own resize handler measures the new sizes.
+let fitted = 0;
 function fit(): void {
-  document.documentElement.style.fontSize = rootSize(window.innerWidth, window.innerHeight) + 'px';
+  const size = rootSize(window.innerWidth, window.innerHeight);
+  if (size === fitted) return;
+  const first = fitted === 0;
+  fitted = size;
+  document.documentElement.style.fontSize = size + 'px';
+  // A size found late (see below) arrives without a resize event: tell the views to measure again.
+  if (!first) window.dispatchEvent(new Event('resize'));
 }
-fit();
+// A home screen app on iOS 12 can report the screen of a moment ago: the old orientation
+// right after a turn, or a wrong size as it starts or comes back to the front. Look again
+// a few times, or one wrong reading leaves everything too small until the next turn.
+function fitSoon(): void {
+  fit();
+  [100, 300, 700, 1500].forEach((delay) => window.setTimeout(fit, delay));
+}
+fitSoon();
 window.addEventListener('resize', fit);
-window.addEventListener('orientationchange', fit);
+window.addEventListener('orientationchange', fitSoon);
+window.addEventListener('pageshow', fitSoon);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) fitSoon();
+});
 
 const root = document.getElementById('app');
 if (root) {
