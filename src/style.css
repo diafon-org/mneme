@@ -1148,3 +1148,7 @@ span.ib svg {
 .update-button {
   margin-top: 1rem;
 }
+
+.field-hint.warn {
+  color: #f5a524;
+}

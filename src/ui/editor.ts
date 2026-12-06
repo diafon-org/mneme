@@ -31,11 +31,14 @@ interface FieldSpec {
   half?: boolean;
 }
 
+const DURATION_HINT = 'm:ss. Drives the scroll speed.';
+/** The header line the import leaves on a song whose length was worked out from its line count. */
+const ESTIMATED = 'meta: duration estimated, check';
+
 const FIELDS: FieldSpec[] = [
   { key: 'title', label: 'Title' },
   { key: 'artist', label: 'Artist' },
-  { key: 'key', label: 'Key', half: true },
-  { key: 'duration', label: 'Duration', hint: 'm:ss. Drives the scroll speed.', half: true },
+  { key: 'duration', label: 'Duration', hint: DURATION_HINT, half: true },
   { key: 'cover', label: 'Cover picture', hint: 'An https address. Shown when online, kept for offline once seen.' },
 ];
 
@@ -104,6 +107,7 @@ export function createEditor(root: HTMLElement, host: EditorHost): Editor {
   const issues = el('div', 'issues scroll');
   const form = el('div', 'meta-form scroll');
   const inputs: { [key: string]: HTMLInputElement } = {};
+  let durationHint: HTMLElement | null = null;
   FIELDS.forEach((spec) => {
     const field = el('label', 'field' + (spec.half ? ' half' : ''));
     field.appendChild(el('span', 'field-label', spec.label));
@@ -116,7 +120,11 @@ export function createEditor(root: HTMLElement, host: EditorHost): Editor {
     input.addEventListener('input', check);
     inputs[spec.key] = input;
     field.appendChild(input);
-    if (spec.hint) field.appendChild(el('span', 'field-hint', spec.hint));
+    if (spec.hint) {
+      const hint = el('span', 'field-hint', spec.hint);
+      if (spec.key === 'duration') durationHint = hint;
+      field.appendChild(hint);
+    }
     form.appendChild(field);
   });
   const langField = el('div', 'field half');
@@ -134,7 +142,7 @@ export function createEditor(root: HTMLElement, host: EditorHost): Editor {
     langs.appendChild(node);
   });
   langField.appendChild(langs);
-  form.insertBefore(langField, inputs.key.parentNode);
+  form.insertBefore(langField, inputs.duration.parentNode);
   const cover = el('img', 'cover-preview');
   cover.alt = '';
   cover.addEventListener('error', () => {
@@ -161,6 +169,25 @@ export function createEditor(root: HTMLElement, host: EditorHost): Editor {
   let shownCover = '';
   // Header lines the form has no field for (mbid, meta): kept as they are, not shown.
   let otherLines = '';
+  // The musical key has no field (nothing shows it); a song that has one keeps it.
+  let keptKey = '';
+
+  // A length typed by hand is no longer an estimate: the mark goes with the first change.
+  const estimated = (): boolean => otherLines.split('\n').indexOf(ESTIMATED) >= 0;
+  function showEstimate(): void {
+    if (!durationHint) return;
+    durationHint.textContent = estimated() ? 'Estimated from the number of lines, not measured. Type the real length (m:ss).' : DURATION_HINT;
+    durationHint.className = 'field-hint' + (estimated() ? ' warn' : '');
+  }
+  inputs.duration.addEventListener('input', () => {
+    if (!estimated()) return;
+    otherLines = otherLines
+      .split('\n')
+      .filter((line) => line !== ESTIMATED)
+      .join('\n');
+    showEstimate();
+    check();
+  });
 
   function meta(): Meta {
     const value = emptyMeta();
@@ -168,6 +195,7 @@ export function createEditor(root: HTMLElement, host: EditorHost): Editor {
       value[spec.key] = inputs[spec.key].value;
     });
     value.lang = lang;
+    value.key = keptKey;
     value.other = otherLines;
     return value;
   }
@@ -249,6 +277,8 @@ export function createEditor(root: HTMLElement, host: EditorHost): Editor {
       });
       lang = parts.meta.lang.toLowerCase() === 'en' ? 'en' : 'hu';
       otherLines = parts.meta.other;
+      keptKey = parts.meta.key;
+      showEstimate();
       area.value = parts.flow;
       // Compared in joined form, so reordering the header alone is not a change.
       original = text();
