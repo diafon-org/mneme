@@ -45,7 +45,7 @@ describe('runSync', () => {
     const db = memoryDb();
     const { remote } = fakeRemote({ a: text('A'), b: '﻿' + text('B') });
     const report = await runSync(db, remote, options());
-    expect(report).toEqual({ pulled: 2, pushed: 0, deleted: 0, notes: [] });
+    expect(report).toEqual({ pulled: 2, pushed: 0, deleted: 0, checked: expect.any(Number), notes: [] });
     const songs = byId(await db.all());
     expect(songs.a).toEqual({ id: 'a', text: text('A'), base: 'r1', dirty: false });
     expect(songs.b.text).toBe(text('B'));
@@ -63,7 +63,7 @@ describe('runSync', () => {
     expect(store.new.text).toBe(text('New'));
     expect(log).toEqual(['Update A', 'Add New']);
     expect((await db.all()).every((song) => !song.dirty && song.base !== null)).toBe(true);
-    expect(await runSync(db, remote, options())).toEqual({ pulled: 0, pushed: 0, deleted: 0, notes: [] });
+    expect(await runSync(db, remote, options())).toEqual({ pulled: 0, pushed: 0, deleted: 0, checked: expect.any(Number), notes: [] });
   });
 
   it('on a conflict asks, and the device wins if told so', async () => {
@@ -99,7 +99,7 @@ describe('runSync', () => {
     const { remote, store } = fakeRemote({ a: text('A'), other: text('Other') });
     const db = memoryDb([{ id: 'a', text: text('A', 'edited'), base: 'r1', dirty: true }]);
     const report = await runSync(db, remote, { confirmRemoval: () => Promise.resolve(true), resolveConflict: () => Promise.resolve('later' as const), pushOnly: true });
-    expect(report).toEqual({ pulled: 0, pushed: 1, deleted: 0, notes: [] });
+    expect(report).toEqual({ pulled: 0, pushed: 1, deleted: 0, checked: expect.any(Number), notes: [] });
     expect(store.a.text).toBe(text('A', 'edited'));
     expect(Object.keys(byId(await db.all()))).toEqual(['a']);
   });

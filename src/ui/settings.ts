@@ -163,8 +163,8 @@ export function createSettings(root: HTMLElement, host: SettingsHost): Settings 
           saveSync(latest);
           const summary =
             result.pulled + result.pushed + result.deleted === 0 && result.notes.length === 0
-              ? 'Everything is up to date.'
-              : 'Done: ' + result.pulled + ' received, ' + result.pushed + ' sent, ' + result.deleted + ' removed.';
+              ? 'Everything is up to date: ' + result.checked + ' songs checked in the repository.'
+              : 'Done: ' + result.checked + ' songs checked in the repository, ' + result.pulled + ' received, ' + result.pushed + ' sent, ' + result.deleted + ' removed.';
           return { lines: [summary].concat(result.notes), bad: false };
         },
         (error: Error) => ({ lines: ['Sync failed: ' + (error.message || 'unknown error')], bad: true }),

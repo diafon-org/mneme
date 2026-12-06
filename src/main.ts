@@ -37,77 +37,33 @@ if (root) {
 
 // Offline start. Needs HTTPS (or localhost), so it is skipped on the LAN preview.
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-  const worker = navigator.serviceWorker;
-  // A new version: the new service worker takes over while this page still runs the
-  // old files. Reload once to get them, but never in the middle of a song. Song,
-  // position and settings are stored, so the reload comes back to the same place.
-  const hadController = !!worker.controller;
-  let updated = false;
-  worker.addEventListener('controllerchange', () => {
-    updated = hadController;
+  window.addEventListener('load', () => {
+    // Do not let the browser's cache hold back sw.js (GitHub Pages allows 10 minutes).
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => undefined);
   });
-  // Nor while a sheet is open: an editor may hold unsaved text.
+
+  // A running app never reloads by itself. It asks the server which release is out
+  // (which also proves there is a network) and, if that is newer, offers it: a note
+  // the singer can tap, shown only while nothing plays and no sheet is open.
+  let note: HTMLElement | null = null;
   const idle = (): boolean =>
     !activity.playing && ![].some.call(document.querySelectorAll('.overlay'), (node: HTMLElement) => node.style.display !== 'none');
-  window.setInterval(() => {
-    if (updated && idle()) {
-      updated = false;
-      window.location.reload();
-    }
-  }, 2000);
-
-  // The safety net for a service worker that does not switch (seen on iOS 12): ask the
-  // server which release is out. If this page is still an older one a while later, load
-  // the new one by force, once per release; after that a note stays up to do it by hand.
-  const GRACE_MS = 15000;
-  const TRIED_KEY = 'mneme.forced';
-  let note: HTMLElement | null = null;
   const lookForRelease = (): void => {
     latestRelease().then((latest) => {
-      if (latest === null || !isNewer(latest, __BUILD_TIME__)) return;
-      window.setTimeout(function wait() {
-        if (!idle()) {
-          window.setTimeout(wait, 2000);
-          return;
-        }
-        let tried: string | null = null;
-        try {
-          tried = window.localStorage.getItem(TRIED_KEY);
-          window.localStorage.setItem(TRIED_KEY, latest);
-        } catch (error) {
-          tried = latest;
-        }
-        if (tried !== latest) {
-          forceReload();
-          return;
-        }
-        if (note) return;
-        note = document.createElement('button');
-        note.className = 'update-note';
-        note.textContent = 'New version · tap to update';
-        note.addEventListener('click', () => forceReload());
-        document.body.appendChild(note);
-      }, GRACE_MS);
+      if (note || latest === null || !isNewer(latest, __BUILD_TIME__)) return;
+      note = document.createElement('button');
+      note.className = 'update-note';
+      note.textContent = 'New version · tap to update';
+      note.style.display = idle() ? '' : 'none';
+      note.addEventListener('click', () => forceReload());
+      document.body.appendChild(note);
     });
   };
+  window.setInterval(() => {
+    if (note) note.style.display = idle() ? '' : 'none';
+  }, 1000);
   lookForRelease();
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) lookForRelease();
-  });
-  window.addEventListener('load', () => {
-    worker
-      // Do not let the browser's cache hold back sw.js (GitHub Pages allows 10 minutes).
-      .register('sw.js', { updateViaCache: 'none' })
-      .then((registration) => {
-        const check = (): void => {
-          registration.update().catch(() => undefined);
-        };
-        check();
-        // The home screen app is often resumed, not started: look for a new version then too.
-        document.addEventListener('visibilitychange', () => {
-          if (!document.hidden) check();
-        });
-      })
-      .catch(() => undefined);
   });
 }

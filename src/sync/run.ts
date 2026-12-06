@@ -7,6 +7,8 @@ export interface SyncReport {
   pulled: number;
   pushed: number;
   deleted: number;
+  /** Songs found in the repository and compared with this device. */
+  checked: number;
   /** Things the singer should know about, in plain words. Empty when all went smoothly. */
   notes: string[];
 }
@@ -49,10 +51,11 @@ function pool<T>(items: T[], job: (item: T) => Promise<void>): Promise<void> {
  * overwritten without asking: see PLAN.md, "Content". Safe to interrupt and run again.
  */
 export function runSync(db: SongDb, remote: SongRemote, options: SyncOptions): Promise<SyncReport> {
-  const report: SyncReport = { pulled: 0, pushed: 0, deleted: 0, notes: [] };
+  const report: SyncReport = { pulled: 0, pushed: 0, deleted: 0, checked: 0, notes: [] };
 
   return Promise.all([db.all(), remote.list()]).then(([local, files]) => {
     const plan = planSync(local, files);
+    report.checked = files.length;
     if (options.pushOnly) {
       plan.pull = [];
       plan.restore = [];

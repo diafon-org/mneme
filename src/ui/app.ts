@@ -52,14 +52,12 @@ export function startApp(root: HTMLElement, library: Library): void {
   // Structure
   const main = el('div', 'main');
   const header = el('div', 'header');
-  const position = el('span', 'position');
   const title = el('h1', 'title');
   const editButton = el('button', 'edit-song');
   editButton.type = 'button';
   editButton.setAttribute('aria-label', 'Edit this song');
   editButton.innerHTML = icon('edit', 20);
   const clock = el('span', 'clock');
-  header.appendChild(position);
   header.appendChild(title);
   header.appendChild(editButton);
   header.appendChild(clock);
@@ -88,6 +86,9 @@ export function startApp(root: HTMLElement, library: Library): void {
     picker.open();
   });
   const prevButton = button('', 'Previous song', icon('prev', 24) + '<small>Prev</small>', () => step(-1));
+  // Where the song stands in tonight's list, between the two buttons that move in it.
+  const placeReadout = el('span', 'readout');
+  rail.appendChild(placeReadout);
   const nextButton = button('', 'Next song', icon('next', 24) + '<small>Next</small>', () => step(1));
   rail.appendChild(el('div', 'sep'));
   const largerButton = button('big', 'Larger text', 'A+', () => setSize(size + 1));
@@ -152,8 +153,8 @@ export function startApp(root: HTMLElement, library: Library): void {
     const at = place();
     const count = tonight().length;
     // A song picked from outside tonight's list has no number; Next then leads into the list.
-    position.textContent = at >= 0 ? at + 1 + ' / ' + count : '';
-    position.style.display = at >= 0 ? '' : 'none';
+    placeReadout.textContent = (at >= 0 ? at + 1 : '–') + ' / ' + count;
+    placeReadout.className = 'readout' + (at >= 0 ? ' strong' : ' dim');
     prevButton.disabled = at <= 0;
     nextButton.disabled = at < 0 ? count === 0 : at >= count - 1;
     playButton.innerHTML = icon(playing ? 'pause' : 'play', 30);
