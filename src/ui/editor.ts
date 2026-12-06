@@ -56,22 +56,11 @@ export function createEditor(root: HTMLElement, host: EditorHost): Editor {
   const head = el('div', 'sheet-head');
   const title = el('h1', 'sheet-title');
   const status = el('span', 'sheet-count');
-  let armed = 0;
-  const disarm = (): void => {
-    window.clearTimeout(armed);
-    armed = 0;
-    remove.className = 'pill';
-    remove.textContent = 'Delete';
-  };
-  const remove = pill('', 'Delete', () => {
+  // At the foot of the Info form, away from Save and Cancel, and it asks first.
+  const remove = pill('delete', 'Delete this song', () => {
     if (current === null) return;
-    if (!armed) {
-      remove.className = 'pill danger';
-      remove.textContent = 'Tap again to delete';
-      armed = window.setTimeout(disarm, 3000);
-      return;
-    }
-    disarm();
+    const name = inputs.title.value.trim() || 'this song';
+    if (!window.confirm('Delete “' + name + '”?\n\nIt is removed from this device, and from the song repository at the next sync.')) return;
     host.remove(current).then(() => close(null, true));
   });
   const cancel = pill('', 'Cancel', () => close(null, false));
@@ -95,7 +84,6 @@ export function createEditor(root: HTMLElement, host: EditorHost): Editor {
   head.appendChild(title);
   head.appendChild(tabs);
   head.appendChild(status);
-  head.appendChild(remove);
   head.appendChild(cancel);
   head.appendChild(save);
 
@@ -152,6 +140,7 @@ export function createEditor(root: HTMLElement, host: EditorHost): Editor {
     cover.style.display = '';
   });
   form.insertBefore(cover, form.firstChild);
+  form.appendChild(remove);
 
   const panes = el('div', 'editor-panes');
   panes.appendChild(area);
@@ -258,7 +247,6 @@ export function createEditor(root: HTMLElement, host: EditorHost): Editor {
   function close(id: string | null, changed: boolean): void {
     if (!open) return;
     open = false;
-    disarm();
     area.blur();
     FIELDS.forEach((spec) => inputs[spec.key].blur());
     overlay.style.display = 'none';

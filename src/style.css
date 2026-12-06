@@ -1152,3 +1152,11 @@ span.ib svg {
 .field-hint.warn {
   color: #f5a524;
 }
+
+.pill.delete {
+  display: block;
+  margin-top: 2.5rem;
+  border-color: #7a2a2a;
+  background: #2a1212;
+  color: #ff6b6b;
+}
