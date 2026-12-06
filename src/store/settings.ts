@@ -25,7 +25,11 @@ export interface AppState {
   tonight: string[] | null;
   /** Lyrics shown in Diafon script. */
   diafon: boolean;
+  /** Typeface of the lyric lines. */
+  font: LyricsFont;
 }
+
+export type LyricsFont = 'serif' | 'sans';
 
 export interface SavedPosition {
   songId: string;
@@ -57,9 +61,11 @@ export function clampSpeed(value: unknown, fallback: number): number {
 
 /** Turns whatever was stored (older version, hand-edited, damaged) into a valid state. Pure. */
 export function sanitizeState(raw: unknown): AppState {
-  const state: AppState = { songId: null, defaults: { size: DEFAULT_PREFS.size, speed: DEFAULT_PREFS.speed }, songs: {}, tonight: null, diafon: false };
+  const state: AppState = { songId: null, defaults: { size: DEFAULT_PREFS.size, speed: DEFAULT_PREFS.speed }, songs: {}, tonight: null, diafon: false, font: 'serif' };
   if (!isObject(raw)) return state;
   state.diafon = raw.diafon === true;
+  // Serif unless Sans was chosen.
+  state.font = raw.font === 'sans' ? 'sans' : 'serif';
   if (typeof raw.songId === 'string') state.songId = raw.songId;
   if (isObject(raw.defaults)) {
     state.defaults.size = clampSize(raw.defaults.size, DEFAULT_PREFS.size);

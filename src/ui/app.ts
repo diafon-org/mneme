@@ -201,6 +201,15 @@ export function startApp(root: HTMLElement, library: Library): void {
     frame = window.requestAnimationFrame(tick);
   }
 
+  /** Sets the lyrics in the chosen typeface. Lines wrap differently in it, so they are measured again, also once its file has arrived. */
+  function showFont(): void {
+    view.root.className = 'lyrics' + (state.font === 'sans' ? ' sans' : '');
+    view.layout();
+    const fonts = (document as Document & { fonts?: { ready: Promise<unknown> } }).fonts;
+    if (fonts) fonts.ready.then(() => view.layout());
+    window.setTimeout(() => view.layout(), 1500);
+  }
+
   /** Draws the current song again (script changed) without losing the place. */
   function redraw(): void {
     view.render(current.song, current.timeline, state.diafon ? converter : null);
@@ -361,6 +370,12 @@ export function startApp(root: HTMLElement, library: Library): void {
     library,
     changed: () => libraryChanged(null),
     closed: () => undefined,
+    font: () => state.font,
+    setFont: (font) => {
+      state.font = font;
+      saveState(state);
+      showFont();
+    },
   });
   editButton.addEventListener('click', () => {
     if (current.demo) return;
@@ -478,6 +493,7 @@ export function startApp(root: HTMLElement, library: Library): void {
   const saved = loadPosition();
   const start = find(state.songId) || find(tonight()[0] || null) || library.all()[0];
   open(start, saved && saved.songId === start.id ? saved.time : 0);
+  showFont();
   if (state.diafon) setDiafon(true);
 
   // Back from a reload asked for in Settings: return there and say what it did.

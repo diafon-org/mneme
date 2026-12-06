@@ -4,7 +4,7 @@ import { migrateOldState, SIZES, SIZE_PERCENT, clampSpeed, daysLeft, prefsFor, s
 describe('stored state', () => {
   it('starts from defaults when nothing usable is stored', () => {
     for (const raw of [null, undefined, 'x', 3, [], { defaults: 'no', songs: [] }]) {
-      expect(sanitizeState(raw)).toEqual({ songId: null, defaults: { size: 4, speed: 100 }, songs: {}, tonight: null, diafon: false });
+      expect(sanitizeState(raw)).toEqual({ songId: null, defaults: { size: 4, speed: 100 }, songs: {}, tonight: null, diafon: false, font: 'serif' });
     }
   });
   it('keeps valid values and repairs the rest', () => {
@@ -19,6 +19,7 @@ describe('stored state', () => {
       songs: { a: { size: 1 }, b: { speed: 200, size: 9 } },
       tonight: null,
       diafon: false,
+      font: 'serif',
     });
   });
   it('moves sizes stored for the old six steps to the same sizes among the new ones', () => {
@@ -74,5 +75,13 @@ describe('sync settings', () => {
     expect(daysLeft('2027-01-05', now)).toBe(29);
     expect(daysLeft('2026-12-01', now)).toBe(-6);
     expect(daysLeft('', now)).toBeNull();
+  });
+});
+
+describe('lyrics font', () => {
+  it('is serif unless sans was chosen', () => {
+    expect(sanitizeState({ font: 'sans' }).font).toBe('sans');
+    expect(sanitizeState({ font: 'mono' }).font).toBe('serif');
+    expect(sanitizeState({}).font).toBe('serif');
   });
 });

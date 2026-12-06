@@ -125,12 +125,12 @@ Built 2026-12-06. Works in a desktop browser; not tried on the iPad yet.
 
 ## Icon
 
-- Concept 1 "Olvasósor": three rounded bars on near-black #0E0F11, each 48 of 512 high with 44 between, the drawing 72 % of the icon's width; middle bar amber #F5A524 full width, grey #737A83 bars above (shorter) and below. The first drawing was smaller (59 %) with darker grey (#3A3F46) and did not read from a distance; the bars keep their proportions. Master: `assets/icon.svg`. The browser tab uses its own drawing, `assets/favicon.svg`: a rounded dark tile with the three bars on a 16 px grid (bars 2, gaps 2), exported as PNG at 16, 32 and 48 so every size is on whole pixels. Bars alone on a transparent ground were tried and read badly in the tab.
+- Concept 1 "Olvasósor": three rounded bars on near-black #0E0F11, each 48 of 512 high with 44 between, the drawing 72 % of the icon's width; middle bar amber #F5A524 full width, grey #737A83 bars above (shorter) and below. The first drawing was smaller (59 %) with darker grey (#3A3F46) and did not read from a distance; the bars keep their proportions. Master: `assets/icon.svg`. The browser tab uses its own drawing, `assets/favicon.svg`: the three bars alone on a transparent ground, on a 16 px grid (bars 2, gaps 2), exported as `public/tab-16.png`, `tab-32.png` and `tab-48.png` so every size is on whole pixels. No dark tile: the owner tried it and did not want it. Browsers cache tab icons hard; a changed drawing gets a new file name.
 - Square, opaque (iOS rounds the corners). Export apple-touch-icon 152, 167, 180; manifest 192, 512, maskable 512; favicon 32; launch images 2048×1536 and 1536×2048.
 
 ## Palette
 
-Background #000 (lyrics) / #0E0F11 (chrome) / #121417 (overlays); text #F2F2F0; secondary #A7ADB4; muted #6E757D; lines #24272C / #2B2F35; accent #F5A524 (selected tint #2A2310). Font: Diafon Sans everywhere, Diafon Mono in the editor; web font subsets vendored in `src/fonts/` from the alphabet repo (regular weight only, OFL), cached by the service worker. System UI is the fallback.
+Background #000 (lyrics) / #0E0F11 (chrome) / #121417 (overlays); text #F2F2F0; secondary #A7ADB4; muted #6E757D; lines #24272C / #2B2F35; accent #F5A524 (selected tint #2A2310). Font: the lyric lines in Diafon Serif by default, Diafon Sans by choice (Settings, Lyrics font; stored); Diafon Sans for everything else, Diafon Mono in the editor; web font subsets vendored in `src/fonts/` from the alphabet repo (regular weight only, OFL), cached by the service worker. System UI is the fallback.
 
 ## Repo layout (proposed)
 

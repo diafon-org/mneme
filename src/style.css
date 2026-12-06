@@ -16,6 +16,13 @@
 }
 
 @font-face {
+  font-family: 'Diafon Serif';
+  src: url('./fonts/diafon-serif.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+}
+
+@font-face {
   font-family: 'Diafon Mono';
   src: url('./fonts/diafon-mono.woff2') format('woff2');
   font-weight: 400;
@@ -205,6 +212,8 @@ body {
 .ln {
   /* About half a line between lines: a wrapped line stays visibly one line. */
   margin: 0.5em 0 0;
+  /* The lyric lines are in Diafon Serif unless Sans is chosen in Settings; labels and times stay Sans. */
+  font-family: 'Diafon Serif', Georgia, 'Times New Roman', serif;
   padding-left: 1.1em;
   text-indent: -1.1em;
   -webkit-hyphens: none;
@@ -1249,4 +1258,12 @@ span.ib svg {
 
 .mark svg {
   display: block;
+}
+
+.lyrics.sans .ln {
+  font-family: 'Diafon Sans', -apple-system, system-ui, 'Helvetica Neue', Arial, sans-serif;
+}
+
+.script-field {
+  margin-top: 1.5rem;
 }

@@ -1,5 +1,5 @@
 import { Library } from '../library';
-import { daysLeft, loadSync, saveSync } from '../store/settings';
+import { LyricsFont, daysLeft, loadSync, saveSync } from '../store/settings';
 import { githubRemote } from '../sync/github';
 import { runSync } from '../sync/run';
 import { askConflict } from '../sync/upload';
@@ -14,6 +14,9 @@ export interface SettingsHost {
   /** Songs on the device changed (after a sync). */
   changed(): void;
   closed(): void;
+  /** Typeface of the lyric lines. */
+  font(): LyricsFont;
+  setFont(font: LyricsFont): void;
 }
 
 export interface Settings {
@@ -211,6 +214,22 @@ export function createSettings(root: HTMLElement, host: SettingsHost): Settings 
       }
     });
   });
+  const fontField = el('div', 'field script-field');
+  fontField.appendChild(el('span', 'field-label', 'Lyrics font'));
+  const fontTabs = el('div', 'tabs');
+  const fontChoices: LyricsFont[] = ['serif', 'sans'];
+  const fontButtons = fontChoices.map((choice) => {
+    const node = el('button', 'tab', choice === 'serif' ? 'Serif' : 'Sans');
+    node.type = 'button';
+    node.addEventListener('click', () => {
+      host.setFont(choice);
+      show();
+    });
+    fontTabs.appendChild(node);
+    return node;
+  });
+  fontField.appendChild(fontTabs);
+  body.appendChild(fontField);
   body.appendChild(about);
   body.appendChild(update);
   body.appendChild(updateState);
@@ -240,6 +259,7 @@ export function createSettings(root: HTMLElement, host: SettingsHost): Settings 
     const left = daysLeft(sync.expires, Date.now());
     if (left !== null && left < 0) parts.push('The token has expired. Create a new one on GitHub.');
     else if (left !== null && left <= WARN_DAYS) parts.push('The token expires in ' + left + (left === 1 ? ' day.' : ' days.'));
+    fontButtons.forEach((node, i) => (node.className = 'tab' + (fontChoices[i] === host.font() ? ' on' : '')));
     state.textContent = parts.join(' ');
     state.className = 'sync-state' + (left !== null && left <= WARN_DAYS ? ' warn' : '');
     syncButton.disabled = busy || sync.token === '';
