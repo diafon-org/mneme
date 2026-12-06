@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build && npm run check:syntax",
+    "build": "tsc --noEmit && vite build && node scripts/make-sw.mjs && npm run check:syntax",
     "check:syntax": "node scripts/check-syntax.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
