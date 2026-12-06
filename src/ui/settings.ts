@@ -6,6 +6,8 @@ import { askConflict } from '../sync/upload';
 import { el, formatStamp } from './dom';
 import { icon } from './icons';
 import { forceReload, isNewer, latestRelease } from '../update';
+import { loadQr } from '../qr/load';
+import { fit, readSetup, setupCode } from '../qr/setup';
 
 export interface SettingsHost {
   library: Library;
@@ -83,6 +85,125 @@ export function createSettings(root: HTMLElement, host: SettingsHost): Settings 
   body.appendChild(repo.row);
   body.appendChild(token.row);
   body.appendChild(expires.row);
+
+  // Moving the setup to another device: one shows it as a QR picture, the other photographs it.
+  // A home screen app on iOS 12 gets no live camera, only a photo from the camera.
+  const setupRow = el('div', 'setup-row');
+  const scan = el('label', 'pill setup-scan');
+  scan.appendChild(el('span', '', 'Photograph setup code'));
+  const photo = el('input');
+  photo.type = 'file';
+  photo.accept = 'image/*';
+  photo.setAttribute('capture', 'environment');
+  scan.appendChild(photo);
+  const showCode = el('button', 'pill', 'Show setup code');
+  showCode.type = 'button';
+  setupRow.appendChild(scan);
+  setupRow.appendChild(showCode);
+  const setupState = el('div', 'sync-state');
+  const codeBox = el('div', 'setup-code');
+  codeBox.style.display = 'none';
+  const codeCanvas = el('canvas');
+  codeBox.appendChild(codeCanvas);
+  codeBox.appendChild(el('span', 'field-hint', 'On the other device: Settings, Photograph setup code. This picture holds the token: show it only while needed. Tap it to hide.'));
+  body.appendChild(setupRow);
+  body.appendChild(setupState);
+  body.appendChild(codeBox);
+
+  function hideCode(): void {
+    codeBox.style.display = 'none';
+    const context = codeCanvas.getContext('2d');
+    if (context) context.clearRect(0, 0, codeCanvas.width, codeCanvas.height);
+    showCode.textContent = 'Show setup code';
+  }
+  codeBox.addEventListener('click', hideCode);
+  showCode.addEventListener('click', () => {
+    if (codeBox.style.display !== 'none') {
+      hideCode();
+      return;
+    }
+    store();
+    const sync = loadSync();
+    if (sync.token === '') {
+      setupState.textContent = 'There is no token on this device to show.';
+      return;
+    }
+    setupState.textContent = 'Drawing…';
+    loadQr().then(
+      (tools) => {
+        const rows = tools.matrix(setupCode(sync));
+        // Whole pixels per square and a white margin of four squares, or cameras cannot read it.
+        const margin = 4;
+        const unit = Math.max(4, Math.floor(880 / (rows.length + margin * 2)));
+        const size = (rows.length + margin * 2) * unit;
+        codeCanvas.width = size;
+        codeCanvas.height = size;
+        const context = codeCanvas.getContext('2d');
+        if (!context) return;
+        context.fillStyle = '#fff';
+        context.fillRect(0, 0, size, size);
+        context.fillStyle = '#000';
+        rows.forEach((row, r) =>
+          row.forEach((dark, c) => {
+            if (dark) context.fillRect((c + margin) * unit, (r + margin) * unit, unit, unit);
+          }),
+        );
+        codeBox.style.display = '';
+        showCode.textContent = 'Hide setup code';
+        setupState.textContent = '';
+      },
+      () => {
+        setupState.textContent = 'The code drawer could not be loaded. It needs a network connection the first time.';
+      },
+    );
+  });
+
+  photo.addEventListener('change', () => {
+    const file = photo.files && photo.files[0];
+    // Emptied, so that the same photo can be chosen again.
+    photo.value = '';
+    if (!file) return;
+    setupState.textContent = 'Reading the photo…';
+    const url = URL.createObjectURL(file);
+    const image = new Image();
+    const failed = (message: string): void => {
+      URL.revokeObjectURL(url);
+      setupState.textContent = message;
+    };
+    image.onerror = () => failed('The photo could not be opened.');
+    image.onload = () => {
+      loadQr().then(
+        (tools) => {
+          const canvas = document.createElement('canvas');
+          const context = canvas.getContext('2d');
+          let text: string | null = null;
+          // A code that fills the photo reads small; a code far away needs the larger picture.
+          const sizes = [1024, 1600, 640];
+          for (let i = 0; context && text === null && i < sizes.length; i++) {
+            const size = fit(image.naturalWidth || image.width, image.naturalHeight || image.height, sizes[i]);
+            canvas.width = size.width;
+            canvas.height = size.height;
+            context.drawImage(image, 0, 0, size.width, size.height);
+            text = tools.decode(context.getImageData(0, 0, size.width, size.height).data, size.width, size.height);
+          }
+          canvas.width = 1;
+          canvas.height = 1;
+          if (text === null) return failed('No code found in the photo. Fill the picture with the code, hold still, and try again.');
+          const setup = readSetup(text);
+          if (!setup) return failed('The code in the photo is not a Mnẹ́mẹ́ setup code or a GitHub token.');
+          if (setup.repo !== '') repo.input.value = setup.repo;
+          token.input.value = setup.token;
+          if (setup.expires !== '') expires.input.value = setup.expires;
+          store();
+          show();
+          failed('Setup read from the photo. Tap Sync songs.');
+        },
+        () => failed('The code reader could not be loaded. It needs a network connection the first time.'),
+      );
+    };
+    image.src = url;
+  });
+
   body.appendChild(syncButton);
   body.appendChild(state);
   body.appendChild(reportBox);
@@ -205,6 +326,7 @@ export function createSettings(root: HTMLElement, host: SettingsHost): Settings 
     if (!open) return;
     open = false;
     store();
+    hideCode();
     const focused = document.activeElement as HTMLElement | null;
     if (focused && focused.blur) focused.blur();
     overlay.style.display = 'none';
@@ -220,6 +342,8 @@ export function createSettings(root: HTMLElement, host: SettingsHost): Settings 
       token.input.value = sync.token;
       expires.input.value = sync.expires;
       reportBox.textContent = '';
+      setupState.textContent = '';
+      hideCode();
       overlay.style.display = '';
       show();
     },

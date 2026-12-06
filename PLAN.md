@@ -43,6 +43,7 @@ Decided 2026-12-06, replacing Google Docs and Drive.
 - Tokens expire (one year at most). Sync then fails with a clear message; songs already on the device keep working. GitHub does not tell a browser the expiry date, so Settings has a field for it and warns 30 days ahead.
 - Bulk work (first import, mass edits) is done on a computer with git, in any editor.
 - iOS 12 gives the home screen app its own storage, separate from Safari: the token is pasted inside the home screen app.
+- Moving the setup to another device without typing: Settings shows repository, token and expiry as a QR picture (Show setup code); the other device reads it from a photo (Photograph setup code). A photo, not a live camera: the home screen app on iOS 12 has no camera stream. The token never enters a web address. Removing the app from the home screen deletes its storage, so the setup has to be given again after that. The reader and drawer (jsQR, qrcode-generator; 55 KB gzipped together) are a separate script, `qr.js`, loaded only when one of the two buttons is used.
 
 ## Song format
 
@@ -124,7 +125,7 @@ Built 2026-12-06. Works in a desktop browser; not tried on the iPad yet.
 
 ## Icon
 
-- Concept 1 "Olvasósor": three rounded bars on near-black #0E0F11; middle bar amber #F5A524 full width, grey #8B929C bars above (shorter) and below, all 46 of 512 high with 30 between them: thick enough to read from a distance, with even spacing. Master: `assets/icon.svg`. The browser tab uses its own drawing, `assets/favicon.svg`: the same three bars on whole pixels at 32, larger and lighter, because the master scaled down blurs the grey bars thinner than the amber one.
+- Concept 1 "Olvasósor": three rounded bars on near-black #0E0F11, each 40 of 512 high with 36 between; middle bar amber #F5A524 full width, grey #6B727B bars above (shorter) and below. The grey is lighter than in the first drawing (#3A3F46) so the rows read from a distance, but the bars keep their thickness. Master: `assets/icon.svg`. The browser tab uses its own drawing, `assets/favicon.svg`: the same three bars on whole pixels at 32 (3 high, 2 between), on a rounded tile with transparent corners so it does not sit as a black box in the tab.
 - Square, opaque (iOS rounds the corners). Export apple-touch-icon 152, 167, 180; manifest 192, 512, maskable 512; favicon 32; launch images 2048×1536 and 1536×2048.
 
 ## Palette
