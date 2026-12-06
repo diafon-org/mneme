@@ -21,18 +21,23 @@ Design mockups (layout B, icon 1): https://claude.ai/artifact/WyTQEr2Wf3kcYBJpop
   - Standalone apps reload when switched away: persist current song, scroll position, speed and size continuously and restore on load.
 - Keep the bundle small (old A7 CPU, 1 GB RAM). Vanilla TypeScript, no framework. Vite with a legacy-friendly target.
 
-## Content: songs in Google Docs
+## Content: songs in a private GitHub repository
 
-- One Google Doc per song in one Drive folder. The folder stays private; no "anyone with the link" sharing.
-- No API key and no secret in the repo or the build: everything shipped by a web app is readable by every visitor, whether the repo is public or not.
-- Sync goes through a small Google Apps Script web app in the folder owner's account (source in `tools/`, set up once: paste, deploy as web app, access "Anyone"). It lists the folder and returns each song as plain text. Its URL is the only secret; it is pasted once into Settings on the iPad and stored there only. Whoever has the URL can read the lyrics, so it is not shared.
-- **Update songs** button (needs Wi-Fi) calls that URL:
-  - First the list with `id`, `name`, `modifiedTime`; then only the songs whose `modifiedTime` changed. Strip the BOM.
-  - Validate each song; a song with errors keeps its previous stored version and is listed in an update report.
-  - Songs deleted from the folder are removed only after confirmation.
-- To verify at the start of build step 5: a cross-origin `fetch` to the Apps Script URL works in iOS 12 Safari, in the home screen app too. If it does not, the fallback is the Drive API with a key typed into Settings on the device.
-- Fallback: manual import of `.txt` files or a `.zip` via `<input type="file">` (iOS 12 picker may not allow multi-select: test early; zip covers it).
-- Storage: IndexedDB (localStorage for small settings). Demo songs ship with the app.
+Decided 2026-12-06, replacing Google Docs and Drive.
+
+- Songs are plain `.txt` files in `songs/` of the private repository `diafon-org/mneme-songs`, one file per song. The file name is the song's id. Nothing from that repository is ever copied into this one.
+- The app is also the editor: a text field with the song source, parsed while typing, errors shown with line numbers. A song with errors cannot be saved over a good one. New song (from a template), Delete (with confirmation).
+- On the device songs live in IndexedDB (localStorage for small settings), so everything works offline, editing included. Demo songs ship with the app and are shown only while the library is empty.
+- **Sync** button (needs Wi-Fi) talks to the GitHub REST API, which allows cross-origin requests:
+  - Pull: one tree listing with a hash per file; only files whose hash changed are fetched.
+  - Push: each song edited on the device is written back as one commit, sent with the hash it was based on.
+  - Conflict (the song changed in the repository since this device last saw it): nothing is overwritten. The device's version is kept as a separate copy, the repository's version takes the original name, and the sync report says so.
+  - Deletions are pushed only after confirmation; a song deleted in the repository is removed from the device only after confirmation.
+  - A song with errors coming from the repository keeps its previous stored version and is listed in the sync report.
+- Access: a fine-grained personal access token limited to that one repository (Contents: read and write), pasted once per device into Settings and stored only there. No token, key or secret in this repository or in the build: everything shipped by a web app is readable by every visitor.
+- Tokens expire (one year at most). Sync then fails with a clear message; songs already on the device keep working. Settings shows the expiry date when GitHub reports it and warns 30 days ahead.
+- Bulk work (first import, mass edits) is done on a computer with git, in any editor.
+- iOS 12 gives the home screen app its own storage, separate from Safari: the token is pasted inside the home screen app.
 
 ## Song format
 
@@ -88,11 +93,11 @@ second line
 - Header: position in tonight's list (3 / 8), title, elapsed / total. Progress bar with section ticks.
 - Text sizes: 6 steps, 28, 34, 42, 50, 56, 64 px. Wrap at word boundaries only (`hyphens: none`, `overflow-wrap: normal`); wrapped continuation lines get a hanging indent.
 - Section labels small caps grey; repeat badge amber; instrumental blocks dashed with a countdown.
-- Song picker overlay: tonight's songs as numbered tiles (count, total time), all songs A-Z with search and a letter index, **Edit** button.
+- Song picker overlay: tonight's songs as numbered tiles (count, total time), all songs A-Z with search and a letter index, **Edit** button. Also the way to New song and Settings; a song's source opens from the lyrics view.
 - Edit tonight: left = tonight's list (drag handle, remove ×, total time), right = all songs with + / check, Clear all, Done. Stored on the device only. Clear all needs a second tap within 3 s.
 - Prev and Next walk tonight's list. A song picked from outside the list shows no position; Next then goes to the first song of the list. On first run tonight's list is the demo songs.
 - Opening the picker pauses the song. Sorting and search ignore case and accents; titles that do not start with a letter go under #.
-- Settings screen: sync URL, Update songs, Import file, About (version, song count, last update).
+- Settings screen: repository and token, Sync with its report, About (version, song count, last sync).
 - Disable pinch zoom, text selection and the iOS callout on lyrics. Landscape lock via manifest `orientation`.
 - Language of UI chrome: English.
 
@@ -122,12 +127,13 @@ mneme/
   src/            app (TypeScript)
     song/         parser, timing model, validation
     store/        IndexedDB, settings, tonight list
-    drive/        song sync (Apps Script endpoint)
+    sync/         GitHub sync
     diafon/       conversion (phase 2)
     ui/           views: lyrics, rail, picker, edit tonight, settings
   public/         manifest, icons, CNAME, demo songs
   songs/          demo songs (source of the shipped demos)
   assets/         icon master
+  tools/          one-off converter for the old lyric sheets
   tests/          parser and timing unit tests (fixtures from songs/)
   .github/workflows/pages.yml
 ```
@@ -138,6 +144,6 @@ mneme/
 2. Lyrics view with autoscroll, size, speed, persistence. Test on the real iPad over the LAN with `npm run ipad` (build + `vite preview --host`): the Vite dev server cannot be used on iOS 12, its own client code uses newer syntax.
 3. Picker, Edit tonight.
 4. PWA: manifest, service worker, icons, install on the iPad, verify offline and reload-restore.
-5. Drive sync + manual import.
+5. Song store on the device, in-app editor, Settings, GitHub sync.
 6. GitHub Pages deploy to mneme.diafon.io.
 7. Diafon mode (phase 2).

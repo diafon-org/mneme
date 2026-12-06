@@ -23,11 +23,11 @@ Read `PLAN.md` first. It holds every decision made so far; treat it as the spec.
 - Keep the shipped bundle small; the device has an A7 CPU and 1 GB RAM. Avoid per-frame layout reads during autoscroll; use `requestAnimationFrame` and transforms.
 - Persist state continuously (current song, scroll position, speed, size): iOS 12 reloads standalone apps when they are switched away.
 - Song parser and timing model are pure functions with unit tests. Errors carry line numbers.
-- No lyrics other than the demo songs in the repo. Real songs come from the Google Drive folder at runtime.
+- No lyrics other than the demo songs in the repo. Real songs live in the private repo `diafon-org/mneme-songs` and reach the app at runtime.
 
 ## First steps
 
 1. `git init`, add remote `https://github.com/diafon-org/mneme.git`, first commit with PLAN.md, CLAUDE.md, songs, assets.
 2. Scaffold Vite + TypeScript + test runner. Verify the build output parses on Safari 12 (check the syntax target).
 3. Build order from PLAN.md, starting with the parser and timing model.
-4. Test on the real iPad early: `npm run dev -- --host`, open the LAN address in Safari on the iPad.
+4. Test on the real iPad early: `npm run ipad` (build + preview on the LAN; the Vite dev server does not run on iOS 12), or the deployed site.
