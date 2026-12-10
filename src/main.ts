@@ -3,7 +3,7 @@ import { fakeSongs } from './dev/fake';
 import { Library } from './library';
 import { memoryDb, openSongDb } from './store/db';
 import { startApp } from './ui/app';
-import { rootSize } from './ui/scale';
+import { isCompact, rootSize } from './ui/scale';
 import { preventZoom } from './ui/nozoom';
 import { activity } from './ui/activity';
 import { forceReload, isNewer, latestRelease } from './update';
@@ -12,13 +12,19 @@ preventZoom();
 
 // Everything is sized in rem: fit the design to this screen. Registered before the
 // app, so its own resize handler measures the new sizes.
-let fitted = 0;
+let fitted = '';
 function fit(): void {
-  const size = rootSize(window.innerWidth, window.innerHeight);
-  if (size === fitted) return;
-  const first = fitted === 0;
-  fitted = size;
+  const width = window.innerWidth;
+  const height = window.innerHeight;
+  const size = rootSize(width, height);
+  // The style sheet lays a phone out differently (compact), and differently again held upright.
+  const layout = (isCompact(width, height) ? 'compact' : '') + (height > width ? ' upright' : '');
+  const key = size + layout;
+  if (key === fitted) return;
+  const first = fitted === '';
+  fitted = key;
   document.documentElement.style.fontSize = size + 'px';
+  document.documentElement.className = layout;
   // A size found late (see below) arrives without a resize event: tell the views to measure again.
   if (!first) window.dispatchEvent(new Event('resize'));
 }

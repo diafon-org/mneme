@@ -114,9 +114,11 @@ export function startApp(root: HTMLElement, library: Library): void {
   const slowerButton = button('big', 'Slower', '−', () => setSpeed(speed - SPEED_STEP));
   rail.appendChild(el('div', 'sep'));
   // The Diafon mark: this is a Diafon product, and the switch to its script belongs in sight.
-  const diafonButton = button('', 'Diafon script', diafonMark(34), () => setDiafon(!state.diafon));
+  const diafonButton = button('dia', 'Diafon script', diafonMark(34), () => setDiafon(!state.diafon));
   rail.appendChild(el('div', 'sep'));
   const playButton = button('play', 'Play', icon('play', 30), () => toggle());
+  // On a phone held upright the rail is two rows under the lyrics; this ends the first.
+  rail.appendChild(el('div', 'rail-break'));
 
   root.appendChild(main);
   root.appendChild(rail);
@@ -156,7 +158,7 @@ export function startApp(root: HTMLElement, library: Library): void {
   function showControls(): void {
     sizeReadout.textContent = sizeLabel(SIZE_PERCENT[size], 100);
     speedReadout.textContent = speed + '%';
-    diafonButton.className = 'rb' + (state.diafon ? ' on' : '');
+    diafonButton.className = 'rb dia' + (state.diafon ? ' on' : '');
     diafonButton.setAttribute('aria-pressed', state.diafon ? 'true' : 'false');
     songsReadout.textContent = String(library.all().length);
     largerButton.disabled = size >= SIZES.length - 1;
@@ -237,7 +239,7 @@ export function startApp(root: HTMLElement, library: Library): void {
       redraw();
       return;
     }
-    diafonButton.className = 'rb busy';
+    diafonButton.className = 'rb dia busy';
     loadDiafon().then(
       (loaded) => {
         converter = loaded;

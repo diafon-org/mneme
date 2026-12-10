@@ -330,7 +330,7 @@ export function createPicker(root: HTMLElement, host: PickerHost): Picker {
       const keep = rows.scrollTop;
       rows.textContent = '';
       const list = tonightSongs();
-      if (list.length === 0) rows.appendChild(el('div', 'empty', 'Empty. Add songs from the list on the right.'));
+      if (list.length === 0) rows.appendChild(el('div', 'empty', 'Empty. Add songs from the list of all songs.'));
       list.forEach((entry, i) => {
         const row = el('div', 't');
         const grip = el('span', 'ib grip');
