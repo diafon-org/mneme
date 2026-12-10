@@ -89,12 +89,17 @@ export function startApp(root: HTMLElement, library: Library): void {
     rail.appendChild(node);
     return node;
   };
-  button('', 'Song list', icon('songs', 24) + '<small>Songs</small>', () => {
+  // Phone only (hidden elsewhere): the rail keeps Prev, Next and Play there, the rest is behind this.
+  const menuButton = button('menu', 'Menu', icon('menu', 26), () => setMenu(!menuOpen));
+  const openSongs = (): void => {
+    setMenu(false);
     setPlaying(false);
     picker.open();
-  });
+  };
+  // `more`: not in the rail on a phone, where the menu has it.
+  button('more', 'Song list', icon('songs', 24) + '<small>Songs</small>', openSongs);
   // How many songs the device holds.
-  const songsReadout = el('span', 'readout');
+  const songsReadout = el('span', 'readout more');
   rail.appendChild(songsReadout);
   rail.appendChild(el('div', 'sep'));
   const prevButton = button('', 'Previous song', icon('prev', 24) + '<small>Prev</small>', () => step(-1));
@@ -103,25 +108,79 @@ export function startApp(root: HTMLElement, library: Library): void {
   rail.appendChild(placeReadout);
   const nextButton = button('', 'Next song', icon('next', 24) + '<small>Next</small>', () => step(1));
   rail.appendChild(el('div', 'sep'));
-  const largerButton = button('big', 'Larger text', 'A+', () => setSize(size + 1));
-  const sizeReadout = el('span', 'readout');
+  const largerButton = button('big more', 'Larger text', 'A+', () => setSize(size + 1));
+  const sizeReadout = el('span', 'readout more');
   rail.appendChild(sizeReadout);
-  const smallerButton = button('', 'Smaller text', 'A−', () => setSize(size - 1));
+  const smallerButton = button('more', 'Smaller text', 'A−', () => setSize(size - 1));
   rail.appendChild(el('div', 'sep'));
-  const fasterButton = button('big', 'Faster', '+', () => setSpeed(speed + SPEED_STEP));
-  const speedReadout = el('span', 'readout strong');
+  const fasterButton = button('big more', 'Faster', '+', () => setSpeed(speed + SPEED_STEP));
+  const speedReadout = el('span', 'readout strong more');
   rail.appendChild(speedReadout);
-  const slowerButton = button('big', 'Slower', '−', () => setSpeed(speed - SPEED_STEP));
+  const slowerButton = button('big more', 'Slower', '−', () => setSpeed(speed - SPEED_STEP));
   rail.appendChild(el('div', 'sep'));
   // The Diafon mark: this is a Diafon product, and the switch to its script belongs in sight.
-  const diafonButton = button('dia', 'Diafon script', diafonMark(34), () => setDiafon(!state.diafon));
+  const diafonButton = button('more', 'Diafon script', diafonMark(34), () => setDiafon(!state.diafon));
   rail.appendChild(el('div', 'sep'));
   const playButton = button('play', 'Play', icon('play', 30), () => toggle());
-  // On a phone held upright the rail is two rows under the lyrics; this ends the first.
-  rail.appendChild(el('div', 'rail-break'));
+
+  // The phone's menu: the same controls as the rail's `more` ones, as rows with their names.
+  // A tap beside it closes it. The style sheet shows it on a phone only.
+  let menuOpen = false;
+  const menu = el('div', 'menu-panel');
+  const menuBack = el('div', 'menu-back');
+  const menuRow = (label: string): HTMLElement => {
+    const row = el('div', 'menu-row');
+    row.appendChild(el('span', 'menu-label', label));
+    menu.appendChild(row);
+    return row;
+  };
+  const menuStep = (row: HTMLElement, label: string, text: string, onPress: () => void): HTMLButtonElement => {
+    const node = el('button', 'mb', text);
+    node.type = 'button';
+    node.setAttribute('aria-label', label);
+    node.addEventListener('click', onPress);
+    row.appendChild(node);
+    return node;
+  };
+  const menuSongs = el('button', 'menu-row');
+  menuSongs.type = 'button';
+  menuSongs.innerHTML = icon('songs', 24);
+  menuSongs.appendChild(el('span', 'menu-label', 'Songs'));
+  const menuCount = el('span', 'menu-value');
+  menuSongs.appendChild(menuCount);
+  menuSongs.addEventListener('click', openSongs);
+  menu.appendChild(menuSongs);
+  const sizeRow = menuRow('Text size');
+  const menuSmaller = menuStep(sizeRow, 'Smaller text', 'A−', () => setSize(size - 1));
+  const menuSize = el('span', 'menu-value');
+  sizeRow.appendChild(menuSize);
+  const menuLarger = menuStep(sizeRow, 'Larger text', 'A+', () => setSize(size + 1));
+  const speedRow = menuRow('Speed');
+  const menuSlower = menuStep(speedRow, 'Slower', '−', () => setSpeed(speed - SPEED_STEP));
+  const menuSpeed = el('span', 'menu-value');
+  speedRow.appendChild(menuSpeed);
+  const menuFaster = menuStep(speedRow, 'Faster', '+', () => setSpeed(speed + SPEED_STEP));
+  const menuDiafon = el('button', 'menu-row');
+  menuDiafon.type = 'button';
+  menuDiafon.innerHTML = diafonMark(30);
+  menuDiafon.appendChild(el('span', 'menu-label', 'Diafon script'));
+  const menuDiafonState = el('span', 'menu-value');
+  menuDiafon.appendChild(menuDiafonState);
+  menuDiafon.addEventListener('click', () => setDiafon(!state.diafon));
+  menu.appendChild(menuDiafon);
+  menuBack.addEventListener('click', () => setMenu(false));
+
+  function setMenu(open: boolean): void {
+    menuOpen = open;
+    root.className = open ? 'menu-open' : '';
+    menuButton.className = 'rb menu' + (open ? ' on' : '');
+    menuButton.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
 
   root.appendChild(main);
   root.appendChild(rail);
+  root.appendChild(menuBack);
+  root.appendChild(menu);
 
   // State
   const song = (): LibrarySong => current;
@@ -158,13 +217,24 @@ export function startApp(root: HTMLElement, library: Library): void {
   function showControls(): void {
     sizeReadout.textContent = sizeLabel(SIZE_PERCENT[size], 100);
     speedReadout.textContent = speed + '%';
-    diafonButton.className = 'rb dia' + (state.diafon ? ' on' : '');
+    diafonButton.className = 'rb more' + (state.diafon ? ' on' : '');
     diafonButton.setAttribute('aria-pressed', state.diafon ? 'true' : 'false');
     songsReadout.textContent = String(library.all().length);
     largerButton.disabled = size >= SIZES.length - 1;
     smallerButton.disabled = size <= 0;
     fasterButton.disabled = speed >= SPEED_MAX;
     slowerButton.disabled = speed <= SPEED_MIN;
+    // The phone's menu shows the same.
+    menuCount.textContent = songsReadout.textContent;
+    menuSize.textContent = sizeReadout.textContent;
+    menuSpeed.textContent = speedReadout.textContent;
+    menuLarger.disabled = largerButton.disabled;
+    menuSmaller.disabled = smallerButton.disabled;
+    menuFaster.disabled = fasterButton.disabled;
+    menuSlower.disabled = slowerButton.disabled;
+    menuDiafon.className = 'menu-row' + (state.diafon ? ' on' : '');
+    menuDiafon.setAttribute('aria-pressed', state.diafon ? 'true' : 'false');
+    menuDiafonState.textContent = state.diafon ? 'On' : 'Off';
     const at = place();
     const count = tonight().length;
     // A song picked from outside tonight's list has no number; Next then leads into the list.
@@ -239,7 +309,8 @@ export function startApp(root: HTMLElement, library: Library): void {
       redraw();
       return;
     }
-    diafonButton.className = 'rb dia busy';
+    diafonButton.className = 'rb more busy';
+    menuDiafonState.textContent = '…';
     loadDiafon().then(
       (loaded) => {
         converter = loaded;

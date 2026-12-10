@@ -1334,10 +1334,12 @@ span.ib svg {
 
 /*
  * Phone (main.ts puts `compact` on the root, and `upright` while the screen is
- * taller than wide). Nothing is scaled down: the controls leave the side and
- * lie under the lyrics, in one row on a phone on its side, in two held upright.
+ * taller than wide). Nothing is scaled down: Prev, Next and Play lie in a row
+ * under the lyrics, and a menu button beside them opens the rest.
  */
-.rail-break {
+.rb.menu,
+.menu-panel,
+.menu-back {
   display: none;
 }
 
@@ -1414,32 +1416,143 @@ span.ib svg {
   min-height: 0;
 }
 
-/* Upright: Songs, Prev, Next and Diafon above; sizes, speed and Play below. */
-.compact.upright .sep:nth-of-type(2) ~ * {
-  order: 3;
+/* The rail keeps the menu button, Prev, Next and Play; the rest is in the menu. */
+.compact .rail .more,
+.compact .rail .sep {
+  display: none;
 }
 
-.compact.upright .rail .rb.dia {
-  order: 1;
-}
-
-.compact.upright .rail .rail-break {
+.compact .rb.menu {
   display: block;
-  order: 2;
-  flex: none;
+}
+
+.compact .rail .readout {
+  min-width: 4rem;
+}
+
+.compact .rb.play {
+  flex-grow: 1.5;
+}
+
+/* The menu rises from the rail. What is beside it only closes it. */
+.compact .menu-open .menu-back {
+  display: block;
+  position: fixed;
+  z-index: 5;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.compact .rail {
+  position: relative;
+  z-index: 6;
+}
+
+.compact .menu-open .menu-panel {
+  display: block;
+  position: fixed;
+  z-index: 6;
+  left: 0.5rem;
+  right: 0.5rem;
+  bottom: 4.75rem;
+  bottom: calc(4.75rem + env(safe-area-inset-bottom));
+  max-width: 24rem;
+  padding: 0.25rem 1rem;
+  border: 0.0625rem solid #2b2f35;
+  border-radius: 1.125rem;
+  background: #121417;
+}
+
+.menu-row {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
   width: 100%;
-  height: 0.5rem;
+  /* Lower on a phone on its side, or the four rows do not fit above the rail. */
+  height: 3.25rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-bottom: 0.0625rem solid #24272c;
+  border-radius: 0;
+  background: none;
+  color: #f2f2f0;
+  font: inherit;
+  font-size: 1.0625rem;
+  text-align: left;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.compact.upright .menu-row {
+  height: 4rem;
+}
+
+.menu-row:last-child {
+  border-bottom: 0;
+}
+
+.menu-row svg {
+  flex: none;
+  margin-right: 0.75rem;
+}
+
+.menu-label {
+  flex: 1;
+}
+
+.menu-value {
+  flex: none;
+  min-width: 4rem;
+  text-align: center;
+  color: #a7adb4;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+
+button.menu-row .menu-value {
+  min-width: 0;
+  padding-right: 0.25rem;
+}
+
+.menu-row.on,
+.menu-row.on .menu-value {
+  color: #f5a524;
+}
+
+.mb {
+  flex: none;
+  width: 3.5rem;
+  height: 2.75rem;
+  margin: 0;
+  padding: 0;
+  border: 0.0625rem solid #2b2f35;
+  border-radius: 0.875rem;
+  background: #1a1d21;
+  color: #f2f2f0;
+  font: inherit;
+  font-size: 1.375rem;
+  text-align: center;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.mb:active {
+  background: #2a2310;
+  border-color: #f5a524;
+}
+
+.mb:disabled {
+  opacity: 0.35;
 }
 
 .compact .update-note {
   margin-left: 0;
   bottom: 5rem;
   bottom: calc(5rem + env(safe-area-inset-bottom));
-}
-
-.compact.upright .update-note {
-  bottom: 8.75rem;
-  bottom: calc(8.75rem + env(safe-area-inset-bottom));
 }
 
 /* Sheets take the whole screen. */
@@ -1580,4 +1693,11 @@ span.ib svg {
 
 .compact.upright .tile i {
   display: inline;
+}
+
+/* Open menu: tinted, not solid, so Play stays the one amber button of the row. */
+.compact .rb.menu.on {
+  background: #2a2310;
+  border-color: #f5a524;
+  color: #f5a524;
 }
