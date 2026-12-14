@@ -195,7 +195,8 @@ export class LyricsView {
     // The middle of what can be seen of that room: its top fades out.
     const air = Math.max(0, (room - FADE_REM * rem - this.editTop.offsetHeight) / 2);
     this.editTop.style.top = -Math.round(air + this.editTop.offsetHeight) + 'px';
-    this.edit.style.marginTop = Math.round(air) + 'px';
+    // Under the last line the same air, but never less than two rem: the upper one may be squeezed, this one has room.
+    this.edit.style.marginTop = Math.round(Math.max(air, 2 * rem)) + 'px';
     this.setTime(this.time);
   }
 

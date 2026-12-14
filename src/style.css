@@ -2385,3 +2385,13 @@ select.edit-lang {
 .sub-info .sub-artist {
   flex: 1 1 auto;
 }
+
+/* The edit column scrolls like the reading view moves: no scrollbar beside it (a desktop browser would draw one). */
+.edit-list {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.edit-list::-webkit-scrollbar {
+  display: none;
+}
