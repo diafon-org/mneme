@@ -7,6 +7,17 @@ import { t as say } from '../i18n';
 
 /** Reading line position, as a share of the view height. */
 const GUIDE = 0.2;
+/** And never higher than this many rem: a low, wide window still needs room above the first section for Edit. */
+const GUIDE_MIN_REM = 7.5;
+/** Height of the fade at the top of the view (style sheet), in rem. Edit keeps out of it. */
+const FADE_REM = 1.25;
+
+const remPx = (): number => parseFloat(window.getComputedStyle(document.documentElement).fontSize) || 16;
+
+/** Where the reading line stands in a view `height` pixels high. The editor stands its column by the same rule. */
+export function guideLine(height: number): number {
+  return Math.round(Math.max(height * GUIDE, GUIDE_MIN_REM * remPx()));
+}
 
 interface Box {
   fill: HTMLElement;
@@ -162,7 +173,7 @@ export class LyricsView {
   /** Measures the rendered song. The only place that reads layout. */
   layout(): void {
     const height = this.root.clientHeight;
-    this.guideY = Math.round(height * GUIDE);
+    this.guideY = guideLine(height);
     this.guide.style.top = this.guideY + 'px';
     const tops = this.segmentEls.map((node) => (node ? node.offsetTop : 0));
     const last = this.segmentEls[this.segmentEls.length - 1];
@@ -171,7 +182,8 @@ export class LyricsView {
     // Edit stands in the middle of the room the song has above its first section when it starts,
     // and the one under the last line has the same air above it.
     const room = Math.max(0, this.guideY - (tops.length > 0 ? tops[0] : 0));
-    const air = Math.max(0, (room - this.editTop.offsetHeight) / 2);
+    // The middle of what can be seen of that room: its top fades out.
+    const air = Math.max(0, (room - FADE_REM * remPx() - this.editTop.offsetHeight) / 2);
     this.editTop.style.top = -Math.round(air + this.editTop.offsetHeight) + 'px';
     this.edit.style.marginTop = Math.round(air) + 'px';
     this.setTime(this.time);

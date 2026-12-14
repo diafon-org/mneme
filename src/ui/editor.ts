@@ -6,6 +6,7 @@ import { Meta, emptyMeta, headerLines, joinSource, splitSource } from '../song/s
 import { ask, confirmAsk } from './dialog';
 import { el, formatTime } from './dom';
 import { icon } from './icons';
+import { guideLine } from './lyrics';
 
 export interface EditorHost {
   /** Stores the text. `id` is null for a new song. Resolves with the song's id. */
@@ -54,8 +55,6 @@ const durationHint = (): string => t('m:ss. The whole song; it drives the scroll
 const ESTIMATED = 'meta: duration estimated, check';
 /** Seconds one tap on a section's − or + changes its time by. */
 const TIME_STEP = 5;
-/** Reading line position, as in the lyrics view. */
-const GUIDE = 0.2;
 /** The lyric languages by their codes, as the reading view shows them. */
 export const LANG_LABELS: { [code: string]: string } = { hu: 'hu', en: 'en-US', 'en-gb': 'en-GB' };
 
@@ -552,7 +551,7 @@ export function createEditor(root: HTMLElement, host: EditorHost): Editor {
     list.style.paddingTop = '0px';
     const first = cards[0];
     if (!first) return;
-    const guide = Math.round(list.clientHeight * GUIDE);
+    const guide = guideLine(list.clientHeight);
     // Room above the first section, as the reading view has at the start of a song, and as much
     // again as the floating bar is high, so the column can be pulled down from under it.
     const bar = 4 * (parseFloat(window.getComputedStyle(document.documentElement).fontSize) || 16);
