@@ -3,21 +3,24 @@ import { loadSync } from '../store/settings';
 import { githubRemote } from './github';
 import { beginSync, endSync } from './lock';
 import { runSync, SyncOptions } from './run';
+import { ask } from '../ui/dialog';
+import { t } from '../i18n';
 
 /**
- * Two plain questions instead of one with unclear buttons: a wrong tap must not
- * cost the singer her edits.
+ * One question, three answers that say what they do: a wrong tap must not cost
+ * the singer her edits. A tap beside it decides nothing.
  */
-export const askConflict: SyncOptions['resolveConflict'] = (title) => {
-  const name = '“' + title + '”';
-  if (window.confirm(name + ' was changed here and in the repository too.\n\nKeep the version on this device? The one in the repository is overwritten.')) {
-    return Promise.resolve('device');
-  }
-  if (window.confirm('Take the version of ' + name + ' from the repository then? The changes made on this device are lost.')) {
-    return Promise.resolve('repository');
-  }
-  return Promise.resolve('later');
-};
+export const askConflict: SyncOptions['resolveConflict'] = (title) =>
+  ask({
+    title: t('“{0}” was changed in two places', title),
+    text: [t('It was edited on this device and in the repository too. Only one version can stay.')],
+    choices: [
+      { id: 'later', label: t('Decide later') },
+      { id: 'repository', label: t('Take the repository’s'), kind: 'danger' },
+      { id: 'device', label: t('Keep this device’s'), kind: 'primary' },
+    ],
+    dismiss: 'later',
+  }).then((id) => (id === 'device' ? 'device' : id === 'repository' ? 'repository' : 'later'));
 
 /** Changes that could go up now: 0 without a token. */
 export function waiting(library: Library): number {
@@ -33,9 +36,9 @@ export function uploadChanges(library: Library): Promise<string | null> {
   const count = library.pending();
   if (sync.token === '' || count === 0) return Promise.resolve(null);
   if (navigator.onLine === false) {
-    return Promise.resolve('Saved on this device. No network: upload it later from the song list.');
+    return Promise.resolve(t('Saved on this device. No network: upload it later from the song list.'));
   }
-  if (!beginSync()) return Promise.resolve('Saved on this device. A sync is running: upload it from the song list when that has ended.');
+  if (!beginSync()) return Promise.resolve(t('Saved on this device. A sync is running: upload it from the song list when that has ended.'));
   let tookTheirs = false;
   return runSync(library.db, githubRemote(sync.repo, sync.token), {
     pushOnly: true,
@@ -49,12 +52,12 @@ export function uploadChanges(library: Library): Promise<string | null> {
     (report) =>
       library.reload().then(() => {
         const left = library.pending();
-        if (left === 0 && tookTheirs) return report.pushed > 0 ? 'Uploaded, and the repository\'s version taken where you chose it.' : 'The repository\'s version was taken.';
-        if (left === 0) return 'Saved and uploaded to the repository.';
-        return report.notes[0] || left + (left === 1 ? ' change is' : ' changes are') + ' still waiting to be uploaded.';
+        if (left === 0 && tookTheirs) return report.pushed > 0 ? t('Uploaded, and the repository’s version taken where you chose it.') : t('The repository’s version was taken.');
+        if (left === 0) return t('Saved and uploaded to the repository.');
+        return report.notes[0] || (left === 1 ? t('1 change is still waiting to be uploaded.') : t('{0} changes are still waiting to be uploaded.', left));
       }),
     (error: Error) =>
-      library.reload().then(() => 'Saved on this device. Not uploaded: ' + (error.message || 'no connection') + '.'),
+      library.reload().then(() => t('Saved on this device. Not uploaded: {0}.', error.message || t('no connection'))),
   ).then(
     (line) => {
       endSync();

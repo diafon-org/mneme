@@ -1,6 +1,9 @@
 import { Converter } from '../diafon/convert';
 import { buildScrollMap, locate, offsetAt, ScrollMap, Song, timeAt, Timeline } from '../song';
 import { el, formatTime } from './dom';
+import { icon } from './icons';
+// `t` is the song time in this file.
+import { t as say } from '../i18n';
 
 /** Reading line position, as a share of the view height. */
 const GUIDE = 0.2;
@@ -20,6 +23,12 @@ export class LyricsView {
   readonly root: HTMLElement;
   private content: HTMLElement;
   private guide: HTMLElement;
+  /** Edit, after the last line: out of the way while singing. The app handles the tap. */
+  readonly edit: HTMLButtonElement;
+  /** Edit again, in the middle of the room above the first section. It scrolls with the song and fades as the song gets under way. */
+  readonly editTop: HTMLButtonElement;
+  private under = false;
+  private editable = false;
   private timeline: Timeline = { total: 0, segments: [], sectionStarts: [], warnings: [] };
   private map: ScrollMap = { times: [0], offsets: [0] };
   /** Element of each timeline segment. */
@@ -39,14 +48,25 @@ export class LyricsView {
     this.root = el('div', 'lyrics');
     this.content = el('div', 'lyrics-content');
     this.guide = el('div', 'guide');
+    this.edit = el('button', 'song-edit');
+    this.edit.type = 'button';
+    this.editTop = el('button', 'song-edit top');
+    this.editTop.type = 'button';
     this.root.appendChild(this.content);
     this.root.appendChild(this.guide);
   }
 
   /** Builds the DOM for a song, in Diafon script when a converter is given. Call `layout` afterwards. */
-  render(song: Song, timeline: Timeline, converter?: Converter | null): void {
+  render(song: Song, timeline: Timeline, converter?: Converter | null, editLabel?: string): void {
     this.timeline = timeline;
     this.content.textContent = '';
+    this.editable = editLabel !== undefined;
+    // The pencil alone, on a long button: it says enough, and reads the same in every language.
+    this.edit.innerHTML = icon('edit', 24);
+    this.editTop.innerHTML = this.edit.innerHTML;
+    this.edit.setAttribute('aria-label', editLabel || '');
+    this.editTop.setAttribute('aria-label', editLabel || '');
+    this.showEditTop();
     this.dimEls = [];
     this.dimTimes = [];
     this.dimmed = 0;
@@ -116,6 +136,21 @@ export class LyricsView {
       });
     });
     this.content.appendChild(fragment);
+    if (this.editable) {
+      this.content.appendChild(this.editTop);
+      this.content.appendChild(this.edit);
+    }
+  }
+
+  /** Tells the view that the song is under way (playing, or not at its start): Edit above the first line fades away. */
+  setUnder(under: boolean): void {
+    if (under === this.under) return;
+    this.under = under;
+    this.showEditTop();
+  }
+
+  private showEditTop(): void {
+    this.editTop.className = 'song-edit top' + (this.under ? ' gone' : '');
   }
 
   setFontSize(px: number): void {
@@ -133,6 +168,12 @@ export class LyricsView {
     const last = this.segmentEls[this.segmentEls.length - 1];
     const bottom = last ? last.offsetTop + last.offsetHeight : 0;
     this.map = buildScrollMap(this.timeline, tops, bottom);
+    // Edit stands in the middle of the room the song has above its first section when it starts,
+    // and the one under the last line has the same air above it.
+    const room = Math.max(0, this.guideY - (tops.length > 0 ? tops[0] : 0));
+    const air = Math.max(0, (room - this.editTop.offsetHeight) / 2);
+    this.editTop.style.top = -Math.round(air + this.editTop.offsetHeight) + 'px';
+    this.edit.style.marginTop = Math.round(air) + 'px';
     this.setTime(this.time);
   }
 
@@ -169,7 +210,7 @@ export class LyricsView {
       const left = Math.ceil(this.timeline.segments[active].end - t);
       if (left !== this.secondsLeft) {
         this.secondsLeft = left;
-        current.text.textContent = formatTime(left) + ' left';
+        current.text.textContent = say('{0} left', formatTime(left));
       }
     }
   }

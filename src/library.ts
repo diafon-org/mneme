@@ -3,6 +3,7 @@ import { SongDb, StoredSong } from './store/db';
 import { fold, sortByTitle } from './store/tonight';
 import hu from '../songs/igy-mukodik.txt?raw';
 import en from '../songs/how-it-works.txt?raw';
+import { t, uiLang } from './i18n';
 
 export interface LibrarySong {
   id: string;
@@ -29,7 +30,10 @@ export function uniqueId(base: string, taken: string[]): string {
   return base + '-' + n;
 }
 
-export const NEW_SONG_TEMPLATE = 'title: \nlang: hu\n---\n[Intro] {0:10}\n\n[Verse 1]\n\n\n[Chorus]\n\n';
+/** What a new song starts as: section names and lyrics language follow the interface. */
+export function newSongTemplate(): string {
+  return 'title: \nlang: ' + uiLang() + '\n---\n[' + t('Intro') + '] {0:10}\n\n[' + t('Verse 1') + ']\n\n\n[' + t('Chorus') + ']\n\n';
+}
 
 function build(id: string, text: string, demo: boolean, dirty: boolean): LibrarySong | null {
   const loaded = loadSong(text, id);
@@ -83,9 +87,8 @@ export class Library {
 
   /** The song that explains the app. Always there, also when it is not in the list. */
   guide(): LibrarySong {
-    // In the language of the device; the interface itself stays English.
-    const language = (typeof navigator !== 'undefined' && navigator.language) || 'hu';
-    return /^hu/i.test(language) || DEMOS.length < 2 ? DEMOS[0] : DEMOS[1];
+    // In the language of the interface.
+    return uiLang() === 'hu' || DEMOS.length < 2 ? DEMOS[0] : DEMOS[1];
   }
 
   /** Everything in the database, deletions waiting for sync included. */
@@ -96,7 +99,7 @@ export class Library {
   /** Stores a new song (`id` null) or a new text for an existing one. The text must parse. */
   save(id: string | null, text: string): Promise<string> {
     const loaded = loadSong(text);
-    if (!loaded.song) return Promise.reject(new Error('The song has errors.'));
+    if (!loaded.song) return Promise.reject(new Error(t('The song has errors.')));
     const existing = id === null ? null : this.record(id);
     const target =
       id !== null
@@ -119,6 +122,27 @@ export class Library {
     const done =
       existing.base === null ? this.db.remove(id) : this.db.put({ id, text: null, base: existing.base, dirty: true });
     return done.then(() => this.reload());
+  }
+
+  /** The repository has (or had) this song: taking it off the device does not delete it there. */
+  inRepository(id: string): boolean {
+    const existing = this.record(id);
+    return existing !== null && existing.base !== null;
+  }
+
+  /**
+   * Takes the device's copy away and tells the repository nothing: a song that
+   * is there comes back with the next sync. Changes not yet uploaded are lost.
+   */
+  forget(id: string): Promise<void> {
+    return this.db.remove(id).then(() => this.reload());
+  }
+
+  /** The same for every song on the device, waiting deletions included. */
+  forgetAll(): Promise<void> {
+    return this.stored
+      .reduce((chain, record) => chain.then(() => this.db.remove(record.id)), Promise.resolve())
+      .then(() => this.reload());
   }
 
   /** Songs changed here and not yet in the repository, deletions included. */

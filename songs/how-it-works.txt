@@ -1,8 +1,12 @@
 title: How It Works
 lang: en
 key: G
-duration: 3:30
+duration: 4:00
 ---
+[Mnẹ́mẹ́]
+Mnẹ́mẹ́ scrolls the lyrics for you while you sing
+It lives at mneme.diafon.io, add it to your home screen
+
 [Intro] {0:12}
 
 [Verse 1]
@@ -29,11 +33,18 @@ Drag a song from one place to another, or take it out
 No internet needed down in the cellar
 Every song is already on the device
 
-[Bridge]
-Square brackets hold the name of the part
-Curly braces hold the length of the instrumental
-x2 means you sing it twice
-A dashed frame marks the silence
+[Verse 3]
+Edit is at the top before the song starts and under its last line
+Type the lines freely, add a new part wherever you like
+A new song asks for its title and its artist first
+The length of the whole song goes at the bottom, after the last part
+Settings holds the language, and a new song starts in it
+
+[Bridge] {0:30}
+The length of the song sets the pace of the words
+A part with a time of its own gets exactly that, like this one
+The other parts share what is left, line by line
+x2 means you sing it twice, a dashed frame marks the silence
 The Diafon button shows the words the way you say them
 
 [Chorus] x2

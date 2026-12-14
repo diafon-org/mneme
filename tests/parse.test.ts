@@ -37,14 +37,21 @@ describe('demo songs', () => {
       const s = result.song!;
       expect(s.lang).toBe(name);
       expect(s.key).toBe('G');
-      expect(s.duration).toBe(210);
-      expect(s.sections.length).toBe(9);
-      expect(s.sections[0]).toMatchObject({ name: 'Intro', time: 12, items: [], line: 6 });
-      expect(s.sections[1].name).toBe(verse);
-      expect(s.sections[1].items.length).toBe(4);
+      expect(s.duration).toBe(240);
+      expect(s.sections.length).toBe(11);
+      // What the app is and where it lives comes first.
+      expect(s.sections[0]).toMatchObject({ name: 'Mnẹ́mẹ́', time: null, line: 6 });
+      expect(s.sections[0].items[1]).toMatchObject({ kind: 'line' });
+      expect((s.sections[0].items[1] as { text: string }).text).toContain('mneme.diafon.io');
+      expect(s.sections[1]).toMatchObject({ name: 'Intro', time: 12, items: [], line: 10 });
+      expect(s.sections[2].name).toBe(verse);
+      expect(s.sections[2].items.length).toBe(4);
+      // A section with lines and a time of its own.
+      expect(s.sections[8]).toMatchObject({ time: 30 });
+      expect(s.sections[8].items.length).toBe(5);
 
-      const first = s.sections[3];
-      const second = s.sections[7];
+      const first = s.sections[4];
+      const second = s.sections[9];
       expect(first).toMatchObject({ name: chorus, repeat: 2, reused: false });
       expect(second).toMatchObject({ name: chorus, repeat: 2, reused: true });
       expect(second.items).toEqual(first.items);
@@ -53,7 +60,7 @@ describe('demo songs', () => {
   }
   it('keeps the Diafon spelling intact', () => {
     expect(parseSong(hu).song!.title).toBe('Így működik');
-    const chorus = parseSong(hu).song!.sections[3].items[0];
+    const chorus = parseSong(hu).song!.sections[4].items[0];
     expect(chorus.kind === 'line' && chorus.text.indexOf('Mnẹ́mẹ́')).toBe(0);
   });
 });

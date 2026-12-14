@@ -2,6 +2,7 @@ import { LibrarySong } from '../library';
 import { groupByLetter, matches, moveItem, toggleItem } from '../store/tonight';
 import { el, formatTime } from './dom';
 import { appMark, icon } from './icons';
+import { t } from '../i18n';
 
 /** What the picker needs from the app. The picker owns no state of its own beyond what is on screen. */
 export interface PickerHost {
@@ -48,7 +49,7 @@ function searchBox(placeholder: string, onInput: (query: string) => void): HTMLE
   const input = el('input');
   input.type = 'search';
   input.placeholder = placeholder;
-  input.setAttribute('aria-label', 'Search songs');
+  input.setAttribute('aria-label', t('Search songs'));
   input.setAttribute('autocomplete', 'off');
   input.setAttribute('autocorrect', 'off');
   input.setAttribute('autocapitalize', 'off');
@@ -86,7 +87,7 @@ export function createPicker(root: HTMLElement, host: PickerHost): Picker {
   const summary = (): string => {
     const list = tonightSongs();
     const seconds = list.reduce((sum, entry) => sum + entry.timeline.total, 0);
-    return list.length + (list.length === 1 ? ' song' : ' songs') + ' · ' + formatTime(seconds);
+    return (list.length === 1 ? t('1 song') : t('{0} songs', list.length)) + ' · ' + formatTime(seconds);
   };
 
   /** Title, with the artist after it in a quieter colour. */
@@ -104,7 +105,7 @@ export function createPicker(root: HTMLElement, host: PickerHost): Picker {
     const found = host.library().filter((entry) => query === '' || matches(entry.song.title + ' ' + (entry.song.extra.artist || ''), query));
     const heads: { [letter: string]: HTMLElement } = {};
     if (found.length === 0) {
-      list.appendChild(el('div', 'empty', query === '' ? 'No songs yet.' : 'No song matches “' + query + '”.'));
+      list.appendChild(el('div', 'empty', query === '' ? t('No songs yet.') : t('No song matches “{0}”.', query)));
       return heads;
     }
     const titled = found.map((entry) => ({ id: entry.id, title: entry.song.title, entry }));
@@ -119,7 +120,7 @@ export function createPicker(root: HTMLElement, host: PickerHost): Picker {
 
   function letterIndex(list: HTMLElement, heads: { [letter: string]: HTMLElement }): HTMLElement {
     const index = el('div', 'letters');
-    index.setAttribute('aria-label', 'Jump to letter');
+    index.setAttribute('aria-label', t('Jump to letter'));
     const letters = Object.keys(heads);
     letters.forEach((letter) => index.appendChild(el('span', '', letter)));
     // One handler for tap and slide: the letter under the finger wins.
@@ -142,17 +143,21 @@ export function createPicker(root: HTMLElement, host: PickerHost): Picker {
     sheet.textContent = '';
 
     const head = el('div', 'sheet-head');
-    const mark = el('span', 'mark');
-    mark.innerHTML = appMark();
-    head.appendChild(mark);
+    // The app's mark and name: the one place that says what this is, and the way to the guide song.
+    const brand = button('brand', t('How it works'), appMark(), () => {
+      close();
+      host.openGuide();
+    });
+    brand.appendChild(el('span', 'brand-name', 'Mnẹ́mẹ́'));
+    head.appendChild(brand);
     head.appendChild(
-      searchBox('Search ' + host.library().length + ' songs', (value) => {
+      searchBox(t('Search {0} songs', host.library().length), (value) => {
         query = value;
         drawAll();
       }),
     );
     head.appendChild(
-      button('sq', 'New song', icon('plus', 24), () => {
+      button('sq', t('New song'), icon('plus', 24), () => {
         close();
         host.newSong();
       }),
@@ -161,31 +166,31 @@ export function createPicker(root: HTMLElement, host: PickerHost): Picker {
     const count = host.waiting();
     if (count > 0) {
       head.appendChild(
-        button('sq pending', 'Upload ' + count + (count === 1 ? ' change' : ' changes'), icon('sync', 24) + '<b>' + count + '</b>', () => {
+        button('sq pending', count === 1 ? t('Upload 1 change') : t('Upload {0} changes', count), icon('sync', 24) + '<b>' + count + '</b>', () => {
           close();
           host.upload();
         }),
       );
     }
     head.appendChild(
-      button('sq', 'How it works', icon('help', 24), () => {
+      button('sq', t('How it works'), icon('help', 24), () => {
         close();
         host.openGuide();
       }),
     );
     head.appendChild(
-      button('sq', 'Settings', icon('gear', 24), () => {
+      button('sq', t('Settings'), icon('gear', 24), () => {
         close();
         host.openSettings();
       }),
     );
-    head.appendChild(button('sq', 'Close', icon('close', 24), close));
+    head.appendChild(button('sq', t('Close'), icon('close', 24), close));
 
     const body = el('div', 'sheet-body');
     const left = el('div', 'pane pane-tonight');
     const bar = el('div', 'pane-bar');
     const caption = el('div', 'caption');
-    const edit = button('sq', 'Edit tonight', icon('edit', 24), showEdit);
+    const edit = button('sq', t('Edit tonight'), icon('edit', 24), showEdit);
     bar.appendChild(caption);
     bar.appendChild(edit);
     const tiles = el('div', 'tiles scroll');
@@ -226,11 +231,11 @@ export function createPicker(root: HTMLElement, host: PickerHost): Picker {
     }
 
     refresh = () => {
-      caption.textContent = 'Tonight · ' + summary();
+      caption.textContent = t('Tonight') + ' · ' + summary();
       tiles.textContent = '';
       const list = tonightSongs();
       if (list.length === 0) {
-        tiles.appendChild(el('div', 'empty', 'No songs for tonight yet. Tap Edit to choose them.'));
+        tiles.appendChild(el('div', 'empty', t('No songs for tonight yet. Tap Edit to choose them.')));
       }
       list.forEach((entry, i) => {
         const tile = el('button', 'tile' + (entry.id === host.currentId() ? ' current' : ''));
@@ -253,36 +258,36 @@ export function createPicker(root: HTMLElement, host: PickerHost): Picker {
     sheet.textContent = '';
 
     const head = el('div', 'sheet-head');
-    head.appendChild(el('h1', 'sheet-title', 'Edit tonight'));
+    head.appendChild(el('h1', 'sheet-title', t('Edit tonight')));
     // The same search as when choosing a song, in the same place.
     head.appendChild(
-      searchBox('Search ' + host.library().length + ' songs', (value) => {
+      searchBox(t('Search {0} songs', host.library().length), (value) => {
         query = value;
         drawAll();
       }),
     );
     // Clearing a set list by accident right before a gig would hurt: ask for a second tap.
     let armed = 0;
-    const clear = button('pill', 'Clear all', '<span>Clear all</span>', () => {
+    const clear = button('pill', t('Clear all'), '<span>' + t('Clear all') + '</span>', () => {
       if (armed) {
         window.clearTimeout(armed);
         armed = 0;
         clear.className = 'pill';
-        clear.innerHTML = '<span>Clear all</span>';
+        clear.innerHTML = '<span>' + t('Clear all') + '</span>';
         host.setTonight([]);
         refresh();
         return;
       }
       clear.className = 'pill danger';
-      clear.innerHTML = '<span>Tap again to clear</span>';
+      clear.innerHTML = '<span>' + t('Tap again to clear') + '</span>';
       armed = window.setTimeout(() => {
         armed = 0;
         clear.className = 'pill';
-        clear.innerHTML = '<span>Clear all</span>';
+        clear.innerHTML = '<span>' + t('Clear all') + '</span>';
       }, 3000);
     });
     head.appendChild(clear);
-    head.appendChild(button('pill primary', 'Done', '<span>Done</span>', showPick));
+    head.appendChild(button('pill primary', t('Done'), '<span>' + t('Done') + '</span>', showPick));
 
     const body = el('div', 'sheet-body');
     const left = el('div', 'pane pane-edit');
@@ -309,7 +314,7 @@ export function createPicker(root: HTMLElement, host: PickerHost): Picker {
         const at = tonight.indexOf(entry.id);
         const row = el('button', 'li' + (at >= 0 ? ' picked' : ''));
         row.type = 'button';
-        row.setAttribute('aria-label', (at >= 0 ? 'Remove ' : 'Add ') + entry.song.title);
+        row.setAttribute('aria-label', at >= 0 ? t('Remove {0}', entry.song.title) : t('Add {0}', entry.song.title));
         row.appendChild(named('li-name' + (at >= 0 ? ' on' : ''), entry));
         row.appendChild(el('i', 'li-time' + (at >= 0 ? ' on' : ''), at >= 0 ? '#' + (at + 1) : formatTime(entry.timeline.total)));
         const mark = el('span', 'ib' + (at >= 0 ? ' on' : ''));
@@ -330,7 +335,7 @@ export function createPicker(root: HTMLElement, host: PickerHost): Picker {
       const keep = rows.scrollTop;
       rows.textContent = '';
       const list = tonightSongs();
-      if (list.length === 0) rows.appendChild(el('div', 'empty', 'Empty. Add songs from the list of all songs.'));
+      if (list.length === 0) rows.appendChild(el('div', 'empty', t('Empty. Add songs from the list of all songs.')));
       list.forEach((entry, i) => {
         const row = el('div', 't');
         const grip = el('span', 'ib grip');
@@ -340,7 +345,7 @@ export function createPicker(root: HTMLElement, host: PickerHost): Picker {
         row.appendChild(el('span', 't-name', entry.song.title));
         row.appendChild(el('i', '', formatTime(entry.timeline.total)));
         row.appendChild(
-          button('ib', 'Remove ' + entry.song.title, icon('close', 20), () => {
+          button('ib', t('Remove {0}', entry.song.title), icon('close', 20), () => {
             host.setTonight(host.tonight().filter((id) => id !== entry.id));
             refresh();
           }),
@@ -458,7 +463,7 @@ export function createPicker(root: HTMLElement, host: PickerHost): Picker {
     sheet.onmouseleave = () => endDrag(false);
 
     refresh = () => {
-      caption.textContent = 'Tonight · ' + summary() + ' · drag to reorder';
+      caption.textContent = t('Tonight') + ' · ' + summary() + ' · ' + t('drag to reorder');
       drawRows();
       drawAll();
     };

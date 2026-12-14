@@ -4,7 +4,7 @@ import { migrateOldState, SIZES, SIZE_PERCENT, clampSpeed, daysLeft, prefsFor, s
 describe('stored state', () => {
   it('starts from defaults when nothing usable is stored', () => {
     for (const raw of [null, undefined, 'x', 3, [], { defaults: 'no', songs: [] }]) {
-      expect(sanitizeState(raw)).toEqual({ songId: null, defaults: { size: 4, speed: 100 }, songs: {}, tonight: null, diafon: false, font: 'serif' });
+      expect(sanitizeState(raw)).toEqual({ songId: null, defaults: { size: 4, speed: 100 }, songs: {}, tonight: null, diafon: false, font: 'serif', ui: null });
     }
   });
   it('keeps valid values and repairs the rest', () => {
@@ -20,6 +20,7 @@ describe('stored state', () => {
       tonight: null,
       diafon: false,
       font: 'serif',
+      ui: null,
     });
   });
   it('moves sizes stored for the old six steps to the same sizes among the new ones', () => {

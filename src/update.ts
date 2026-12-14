@@ -1,3 +1,4 @@
+import { t } from './i18n';
 /**
  * Finding and forcing a new version. The service worker normally switches versions
  * on its own; this is the way out when it does not (seen on iOS 12).
@@ -42,8 +43,8 @@ export function takeReloadNote(): string | null {
 /** What to tell the user after that reload. `stamp` formats a release time. Pure. */
 export function reloadMessage(previous: string, current: string, stamp: (iso: string) => string): string {
   return isNewer(current, previous)
-    ? 'Updated. This is now the release of ' + stamp(current) + ' (it was ' + stamp(previous) + ').'
-    : 'Reloaded. Nothing newer was out: still the release of ' + stamp(current) + '.';
+    ? t('Updated. This is now the release of {0} (it was {1}).', stamp(current), stamp(previous))
+    : t('Reloaded. Nothing newer was out: still the release of {0}.', stamp(current));
 }
 
 /** `returnFrom`: the running release, when the user asked from Settings and should land there again. */

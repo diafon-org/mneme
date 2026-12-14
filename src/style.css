@@ -879,67 +879,110 @@ span.ib svg {
   color: #f5a524;
 }
 
-/* Header: edit the current song */
-.edit-song {
-  flex: none;
-  width: 3.25rem;
-  height: 3.25rem;
-  margin: 0 -0.75rem 0 0;
+/* Edit: the pencil on a long button, in the middle. One above the first section, one under the last line. */
+.song-edit {
+  display: block;
+  width: 7rem;
+  height: 2.75rem;
+  margin: 3rem auto 0;
   padding: 0;
-  border: 0;
-  background: none;
-  color: #6e757d;
+  border: 0.0625rem solid #2b2f35;
+  border-radius: 1.375rem;
+  background: #16181c;
+  color: #a7adb4;
   -webkit-appearance: none;
   appearance: none;
-  touch-action: manipulation;
 }
 
-.edit-song svg {
+.song-edit svg {
   display: block;
   margin: 0 auto;
 }
 
-.edit-song:active {
-  color: #f5a524;
+/* The upper one stands above the content (its place is measured) and fades as the song gets under way. */
+.song-edit.top {
+  position: absolute;
+  left: 50%;
+  margin: 0 0 0 -3.5rem;
+  -webkit-transition: opacity 0.6s;
+  transition: opacity 0.6s;
 }
 
-/* Name and title take the width they need and give way only when the row is full. */
-.header-side {
-  flex: 0 1 auto;
-  min-width: 0;
-  display: flex;
-  align-items: center;
+.song-edit.top.gone {
+  opacity: 0;
+  pointer-events: none;
 }
 
-/* Two equal springs put the clock in the middle of the room between the title and Edit. */
-.header-gap {
-  flex: 1 1 0;
-}
-
+/* The title takes the row and is cut only when it is full; the time stays whole at the right edge. */
 .title {
-  flex: 0 1 auto;
+  flex: 1 1 auto;
   margin-right: 0;
 }
 
 .clock {
   flex: none;
-  /* Always a letter or two of air around the time. */
-  margin: 0 1.25rem;
+  margin: 0 0 0 1.25rem;
 }
 
-/* The app's name is a wordmark in Diafon spelling: never set in capitals. */
-.app-name {
+/* Second row: artist and language, and over them the progress bar, which shows once the song is under way. */
+.sub {
   flex: none;
-  font-size: 1.25rem;
+  position: relative;
+  height: 1.5rem;
+  margin: 0 1.75rem;
+}
+
+.sub-info {
+  display: flex;
+  line-height: 1.5rem;
+  color: #a7adb4;
+  font-size: 1rem;
+  -webkit-transition: opacity 0.25s;
+  transition: opacity 0.25s;
+}
+
+/* Title and artist are the song's own words: set like the lyrics, in mixed case, not like the controls. */
+.header .title,
+.sub-artist {
+  font-family: 'Diafon Serif', Georgia, 'Times New Roman', serif;
   text-transform: none;
   letter-spacing: 0;
-  color: #f5a524;
 }
 
-.title-sep {
+.header .title {
+  font-size: 1.5rem;
+}
+
+.sub-artist {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sub-lang {
   flex: none;
-  margin: 0 0.5rem;
-  color: #6e757d;
+  margin-left: 1.25rem;
+}
+
+.sub .progress {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  margin: -0.1875rem 0 0;
+  opacity: 0;
+  -webkit-transition: opacity 0.25s;
+  transition: opacity 0.25s;
+}
+
+.sub.under .progress {
+  opacity: 1;
+}
+
+.sub.under .sub-info {
+  opacity: 0;
 }
 
 /* Song editor */
@@ -1359,15 +1402,10 @@ span.ib svg {
 }
 
 .compact .clock {
-  margin: 0 0.75rem;
+  margin: 0 0 0 0.75rem;
 }
 
-.compact.upright .app-name,
-.compact.upright .title-sep {
-  display: none;
-}
-
-.compact .progress {
+.compact .sub {
   margin: 0 1rem;
 }
 
@@ -1700,4 +1738,650 @@ button.menu-row .menu-value {
   background: #2a2310;
   border-color: #f5a524;
   color: #f5a524;
+}
+
+/*
+ * Editing a song, in place of the lyrics: a bar where the header is and the
+ * sections as a column that scrolls by itself. The rail is away meanwhile.
+ */
+
+
+.card {
+  max-width: 56rem;
+  padding: 0.75rem 0.875rem 0.875rem;
+  border: 0.0625rem solid #24272c;
+  border-radius: 0.875rem;
+  background: #0e0f11;
+}
+
+.card.bad {
+  border-color: #f5a524;
+}
+
+.stepper {
+  flex: none;
+  display: flex;
+  align-items: center;
+}
+
+.step,
+.card-del,
+.adder {
+  margin: 0;
+  padding: 0;
+  border: 0.0625rem solid #2b2f35;
+  background: #1a1d21;
+  color: #f2f2f0;
+  font: inherit;
+  -webkit-appearance: none;
+  appearance: none;
+  touch-action: manipulation;
+}
+
+.step {
+  flex: none;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 0.75rem;
+  font-size: 1.375rem;
+  text-align: center;
+}
+
+.step:disabled {
+  opacity: 0.35;
+}
+
+.step:active,
+.card-del:active,
+.adder:active {
+  background: #2a2310;
+}
+
+.step-value {
+  flex: none;
+  width: 2.75rem;
+  text-align: center;
+  color: #f5a524;
+  font-size: 1.0625rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.card-del {
+  flex: none;
+  width: 3rem;
+  height: 3rem;
+  border-color: transparent;
+  border-radius: 0.75rem;
+  background: none;
+  color: #6e757d;
+}
+
+.card-del svg {
+  display: block;
+  margin: 0 auto;
+}
+
+.card-issues .issue:first-child {
+  padding-top: 0.625rem;
+}
+
+.card-issues .issue:last-child {
+  padding-bottom: 0;
+}
+
+/* Between any two sections, and at both ends: a new section goes here. */
+.adder {
+  display: block;
+  height: 2.5rem;
+  margin: 0.375rem 0;
+  padding: 0 0.875rem 0 0.625rem;
+  border-color: transparent;
+  border-radius: 0.75rem;
+  background: none;
+  color: #6e757d;
+  font-size: 0.9375rem;
+}
+
+.adder svg {
+  display: inline-block;
+  vertical-align: -0.25rem;
+  margin-right: 0.375rem;
+}
+
+.edit-foot {
+  padding-bottom: 0.5rem;
+}
+
+.edit-foot .field.half {
+  width: 14rem;
+  margin-bottom: 0.75rem;
+}
+
+.settings .pill.delete {
+  margin-top: 1.5rem;
+}
+
+.forget-hint {
+  margin-bottom: 1.5rem;
+}
+
+.pill.estimate {
+  display: block;
+  margin-bottom: 0.5rem;
+}
+
+.info-issues .issue:first-child {
+  padding-top: 0.75rem;
+}
+
+.compact .step {
+  width: 2.75rem;
+}
+
+.compact .step-value {
+  width: 2.25rem;
+}
+
+/* Questions the app asks, in place of the browser's own boxes. */
+.dialog-back {
+  position: fixed;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dialog {
+  box-sizing: border-box;
+  width: 32rem;
+  max-width: calc(100% - 2rem);
+  max-height: calc(100% - 2rem);
+  overflow-y: auto;
+  padding: 1.5rem;
+  border: 0.0625rem solid #2b2f35;
+  border-radius: 1.375rem;
+  background: #121417;
+}
+
+.dialog-title {
+  margin: 0 0 0.75rem;
+  font-size: 1.25rem;
+  font-weight: 400;
+  line-height: 1.3;
+}
+
+.dialog-text {
+  margin: 0 0 0.625rem;
+  color: #a7adb4;
+  font-size: 1.0625rem;
+  line-height: 1.4;
+}
+
+/* The buttons wrap onto rows of their own when they do not fit side by side. */
+.dialog-choices {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  margin: 0.625rem 0 0 -0.75rem;
+}
+
+.dialog-choices .pill {
+  flex: 0 1 auto;
+  display: block;
+  margin: 0.75rem 0 0 0.75rem;
+}
+
+/* The app's mark and name, in the song picker and at the top of the phone's menu: they open the guide song. */
+.brand {
+  flex: none;
+  display: flex;
+  align-items: center;
+  height: 3.25rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  -webkit-appearance: none;
+  appearance: none;
+  touch-action: manipulation;
+}
+
+.brand > svg {
+  flex: none;
+  display: block;
+  margin-right: 0.625rem;
+}
+
+/* A wordmark in Diafon spelling: never set in capitals. */
+.brand-name {
+  color: #f5a524;
+  font-size: 1.375rem;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.brand-info {
+  margin-left: 0.5rem;
+  color: #6e757d;
+}
+
+.brand-info svg {
+  display: block;
+  margin: 0;
+}
+
+/* A phone has no room for the name beside the search box; its menu carries it. */
+.compact .sheet-head .brand-name,
+.compact .sheet-head .brand-info {
+  display: none;
+}
+
+.compact .sheet-head .brand > svg {
+  margin-right: 0;
+}
+
+/* On its side the phone's menu has room for four rows only. */
+.compact .menu-row.brand {
+  display: none;
+}
+
+.compact.upright .menu-row.brand {
+  display: flex;
+}
+
+.menu-row.brand {
+  border-bottom: 0.0625rem solid #24272c;
+}
+/*
+ * Song editor. It stands in the reading view's own layout: the same header rows, the same
+ * column and rail, the lines in the same face and size, so nothing moves when the mode changes.
+ */
+.editing > .main,
+.editing > .rail,
+.editing .menu-panel,
+.editing .menu-back {
+  display: none;
+}
+
+.edit {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+}
+
+.compact .edit {
+  flex-direction: column;
+}
+
+/* A field that looks like the text it stands for; a dashed line says it can be typed in. */
+.edit-in {
+  box-sizing: border-box;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-bottom: 0.0625rem dashed #3a3f46;
+  border-radius: 0;
+  outline: none;
+  background: none;
+  color: #f2f2f0;
+  font-weight: 400;
+  -webkit-appearance: none;
+  appearance: none;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.edit-in:focus,
+.edit-in.bad {
+  border-bottom-color: #f5a524;
+}
+
+.edit-in::-webkit-input-placeholder,
+.ebody::-webkit-input-placeholder,
+.card-time::-webkit-input-placeholder {
+  color: #555b62;
+}
+
+.edit .header .title {
+  height: 2.25rem;
+}
+
+.edit .sub-artist {
+  height: calc(1.5rem * var(--minor, 1));
+  color: #a7adb4;
+  font-size: calc(1rem * var(--minor, 1));
+}
+
+.edit-status,
+.edit-lang {
+  flex: none;
+  margin: 0 0 0 1.25rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #a7adb4;
+  font: inherit;
+  font-size: calc(1rem * var(--minor, 1));
+  letter-spacing: inherit;
+  white-space: nowrap;
+  -webkit-appearance: none;
+  appearance: none;
+  touch-action: manipulation;
+}
+
+.edit-status {
+  height: 3.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.edit-status.bad {
+  color: #f5a524;
+}
+
+.edit-lang {
+  height: calc(1.5rem * var(--minor, 1));
+  border-bottom: 0.0625rem dashed #3a3f46;
+  text-transform: uppercase;
+}
+
+.edit-body {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  margin-top: 0.625rem;
+}
+
+.edit-list {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  /* Room to bring the last section above the keyboard. */
+  padding: 0 2.5rem 22rem;
+  /* The lyric sizes are set against this, as in the reading view. */
+  font-size: 1rem;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.compact .edit-list {
+  padding: 0 1rem 18rem;
+  font-size: 0.55rem;
+}
+
+/* The section label of the reading view, as a field; the repeat badge and the time after it. */
+.sec-row {
+  display: flex;
+  align-items: center;
+  height: calc(1.5rem * var(--minor, 1));
+  margin: 1.875rem 0 0.5rem;
+}
+
+.ecard:first-child .sec-row {
+  margin-top: 0;
+}
+
+.ename {
+  flex: 0 1 auto;
+  max-width: 70%;
+  height: calc(1.5rem * var(--minor, 1));
+  font-family: 'Diafon Sans', -apple-system, system-ui, 'Helvetica Neue', Arial, sans-serif;
+  font-size: calc(1rem * var(--minor, 1));
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #a7adb4;
+}
+
+.ename::-webkit-input-placeholder {
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.ecard.active .ename {
+  color: #f5a524;
+}
+
+.ecard.bad .ename {
+  border-bottom-color: #f5a524;
+}
+
+.sec-row .badge {
+  font-size: calc(1rem * var(--minor, 1));
+}
+
+.etime {
+  margin-left: 0.75rem;
+  color: #a7adb4;
+  font-size: calc(1rem * var(--minor, 1));
+  font-variant-numeric: tabular-nums;
+}
+
+/* The lines: one row of the box is one line of the reading view, a line and its gap high. */
+.ebody {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 1.82em;
+  margin: 0.25em 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  overflow: hidden;
+  resize: none;
+  background: none;
+  color: #f2f2f0;
+  font-family: 'Diafon Serif', Georgia, 'Times New Roman', serif;
+  font-weight: 400;
+  line-height: 1.82;
+  -webkit-appearance: none;
+  appearance: none;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.ebody:focus {
+  background: #0e0f11;
+}
+
+.ebody::-webkit-input-placeholder {
+  font-size: 1rem;
+}
+
+/* The bar of the section being worked on floats over the top of the column. */
+.edit-tools {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  padding: 0.375rem 2.5rem;
+  border-bottom: 0.0625rem solid #24272c;
+  background: rgba(14, 15, 17, 0.96);
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.edit-tools > * {
+  margin-right: 0.75rem;
+}
+
+.edit-tools-gap {
+  flex: 1;
+  margin: 0;
+}
+
+.edit-tools .step.add {
+  margin-right: 0;
+}
+
+.edit-tools .step svg {
+  display: block;
+  margin: 0 auto;
+}
+
+.card-time {
+  flex: none;
+  box-sizing: border-box;
+  width: 4.75rem;
+  height: 3rem;
+  margin: 0 0.375rem;
+  padding: 0;
+  border: 0.0625rem solid #2b2f35;
+  border-radius: 0.75rem;
+  outline: none;
+  background: #000;
+  color: #f2f2f0;
+  text-align: center;
+  font: 1.0625rem 'Diafon Mono', Menlo, 'Courier New', monospace;
+  -webkit-appearance: none;
+  appearance: none;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.card-time:focus,
+.field input:focus {
+  border-color: #6e757d;
+}
+
+.compact .edit-tools {
+  padding: 0.375rem 0.75rem;
+}
+
+.compact .edit-tools > * {
+  margin-right: 0.25rem;
+}
+
+.compact .edit-tools .step,
+.compact .edit-tools .card-del {
+  width: 2.5rem;
+  height: 2.75rem;
+}
+
+.compact .edit-tools .step-value {
+  width: 2.25rem;
+}
+
+.compact .edit-tools .card-time {
+  width: 4rem;
+  height: 2.75rem;
+  margin: 0 0.25rem;
+}
+
+/* The rail while editing: Close where the song list is, Save where Play is. */
+.edit-rail-gap {
+  flex: 10 1 0;
+}
+
+.compact .edit-rail-gap {
+  display: none;
+}
+
+.edit-foot {
+  margin-top: 1.5rem;
+}
+
+
+
+.sub.under .sub-info {
+  pointer-events: none;
+}
+
+/* What stands around the lyric lines follows the chosen text size by about a third (--minor, set by the app). */
+.sec {
+  font-size: calc(1rem * var(--minor, 1));
+  line-height: calc(1.5rem * var(--minor, 1));
+}
+
+.box-text {
+  font-size: calc(1em * var(--minor, 1));
+}
+
+.header .title {
+  font-size: calc(1.5rem * var(--minor, 1));
+}
+
+.clock,
+.sub-info {
+  font-size: calc(1rem * var(--minor, 1));
+}
+
+.sub {
+  height: calc(1.5rem * var(--minor, 1));
+}
+
+.sub-info {
+  line-height: calc(1.5rem * var(--minor, 1));
+}
+
+/* The hidden one of the two must not take the taps meant for the other. */
+.sub .progress {
+  pointer-events: none;
+}
+
+.edit .main {
+  min-height: 0;
+}
+
+.edit-rail .rb.play {
+  margin: 0 0 0.5rem;
+}
+
+.compact .edit-rail .rb.play {
+  margin: 0 0.1875rem;
+}
+
+/* No lines: the section stands as high as the reading view's instrumental block. */
+.ebody.empty {
+  height: 3rem;
+  min-height: 0;
+  margin: 0.25rem 0;
+  line-height: 3rem;
+  font-size: 1rem !important;
+}
+
+/* The language by its code (hu, en-US, en-GB): not set in capitals. */
+.sub-lang,
+.edit-lang {
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+/* Reading view, second row: the artist, the pencil after it, the language at the right edge. */
+.sub-info .sub-artist {
+  flex: 0 1 auto;
+}
+
+
+
+
+/* While editing the artist is a field and takes the row. */
+.edit .sub-info .sub-artist {
+  flex: 1 1 auto;
+}
+
+select.edit-lang {
+  border-radius: 0;
+  font-family: inherit;
+}
+
+.adder.first {
+  margin: 0 0 0.75rem -0.625rem;
+}
+
+/* While editing the artist is a field and takes the row. */
+.edit .sub-info .sub-artist {
+  flex: 1 1 auto;
+}
+
+/* The artist takes the row, so the language stands at the right edge. */
+.sub-info .sub-artist {
+  flex: 1 1 auto;
 }

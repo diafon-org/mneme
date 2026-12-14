@@ -21,23 +21,28 @@ const expectContiguous = (t: Timeline) => {
 
 describe('demo songs', () => {
   for (const [name, text] of [['hu', hu], ['en', en]] as const) {
-    it(name + ': 210 s, 47 s instrumental, 163 s over 31 line units', () => {
+    it(name + ': 240 s, 47 s instrumental, 30 s for the bridge, 163 s over 33 line units', () => {
       const t = buildTimeline(parseSong(text).song!);
-      const perLine = 163 / 31;
+      const perLine = 163 / 33;
       expect(t.warnings).toEqual([]);
-      expect(t.total).toBe(210);
+      expect(t.total).toBe(240);
       expectContiguous(t);
-      // 3 instrumental blocks + 4 + 2 + 4 + 4 + 5 + 4 lyric lines
-      expect(t.segments.length).toBe(26);
-      expect(t.segments[0]).toEqual({ section: 0, item: -1, kind: 'pause', start: 0, end: 12 });
-      expect(t.segments[1].end - t.segments[1].start).toBeCloseTo(perLine, 9);
+      // 3 instrumental blocks + 2 + 4 + 2 + 4 + 4 + 5 + 5 + 4 lyric lines
+      expect(t.segments.length).toBe(33);
+      expect(t.segments[0].end - t.segments[0].start).toBeCloseTo(perLine, 9);
+      expect(t.segments[2]).toMatchObject({ section: 1, item: -1, kind: 'pause' });
+      expect(t.segments[2].end - t.segments[2].start).toBeCloseTo(12, 9);
+      // The bridge has a time of its own: 30 s over its five lines, whatever the rest gets.
+      const bridge = t.segments.filter((s) => s.section === 8);
+      expect(bridge.length).toBe(5);
+      expect(bridge[0].end - bridge[0].start).toBeCloseTo(6, 9);
       // Chorus x2: shown once, each line lasts twice as long.
-      const chorus = t.segments.filter((s) => s.section === 3);
+      const chorus = t.segments.filter((s) => s.section === 4);
       expect(chorus.length).toBe(4);
       expect(chorus[0].end - chorus[0].start).toBeCloseTo(2 * perLine, 9);
-      expect(t.sectionStarts.length).toBe(9);
-      expect(t.sectionStarts[1]).toBe(12);
-      expect(t.sectionStarts[8]).toBeCloseTo(195, 9);
+      expect(t.sectionStarts.length).toBe(11);
+      expect(t.sectionStarts[1]).toBeCloseTo(2 * perLine, 9);
+      expect(t.sectionStarts[10]).toBeCloseTo(225, 9);
     });
   }
 });
@@ -84,7 +89,9 @@ describe('buildTimeline', () => {
   it('an all-instrumental song runs as long as its blocks', () => {
     const t = timeline('[I] {0:30}\n[O] {0:10}', 'duration: 1:00');
     expect(t.total).toBe(40);
-    expect(t.warnings).toEqual([]);
+    // Said out loud: the declared length is not what will run.
+    expect(t.warnings.length).toBe(1);
+    expect(t.warnings[0].message).toContain('0:40, not 1:00');
   });
   it('ends exactly on the duration despite rounding', () => {
     const t = timeline('[A]\n' + 'la\n'.repeat(7), 'duration: 10');

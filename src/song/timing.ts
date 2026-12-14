@@ -6,6 +6,11 @@ export const FALLBACK_LINE_SECONDS = 4;
 /** Below this the declared duration cannot be right, so the fallback applies. */
 export const MIN_LINE_SECONDS = 1;
 
+function clock(seconds: number): string {
+  const whole = Math.round(seconds);
+  return Math.floor(whole / 60) + ':' + (whole % 60 < 10 ? '0' : '') + (whole % 60);
+}
+
 /**
  * Spreads the song's duration over its lines and pauses.
  *
@@ -53,6 +58,10 @@ export function buildTimeline(song: Song): Timeline {
   } else if (song.duration !== null && fixed !== song.duration) {
     // Nothing to stretch: the timed blocks decide the length.
     exact = false;
+    warnings.push({
+      line: song.durationLine ?? 1,
+      message: 'Every section has its own time: they add up to ' + clock(fixed) + ', not ' + clock(song.duration) + '. The sections decide.',
+    });
   }
 
   const segments: Segment[] = [];

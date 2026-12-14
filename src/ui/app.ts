@@ -14,10 +14,11 @@ import {
 } from '../store/settings';
 import { pruneList } from '../store/tonight';
 import { el, formatTime, formatStamp, toast } from './dom';
-import { diafonMark, icon } from './icons';
+import { appMark, diafonMark, icon } from './icons';
+import { locate } from '../song';
 import { LyricsView } from './lyrics';
 import { createPicker } from './picker';
-import { createEditor } from './editor';
+import { createEditor, LANG_LABELS } from './editor';
 import { createSettings } from './settings';
 import { uploadChanges, waiting } from '../sync/upload';
 import { reloadMessage, takeReloadNote } from '../update';
@@ -25,6 +26,7 @@ import { sizeLabel } from './scale';
 import { activity } from './activity';
 import { Converter } from '../diafon/convert';
 import { hasBritish, loadBritish, loadDiafon } from '../diafon/load';
+import { t } from '../i18n';
 
 /** Finger travel in px before a touch counts as a drag instead of a tap. */
 const DRAG_SLOP = 8;
@@ -53,30 +55,27 @@ export function startApp(root: HTMLElement, library: Library): void {
   const main = el('div', 'main');
   const header = el('div', 'header');
   const title = el('h1', 'title');
-  const editButton = el('button', 'edit-song');
-  editButton.type = 'button';
-  editButton.setAttribute('aria-label', 'Edit this song');
-  editButton.innerHTML = icon('edit', 26);
   const clock = el('span', 'clock');
-  // Name and song on the left, as wide as they are; Edit at the far end; the time in the
-  // middle of the room left between them. The title is cut only when there is no room at all.
-  const headLeft = el('div', 'header-side');
-  headLeft.appendChild(el('span', 'app-name', 'Mnẹ́mẹ́'));
-  headLeft.appendChild(el('span', 'title-sep', '-'));
-  headLeft.appendChild(title);
-  header.appendChild(headLeft);
-  header.appendChild(el('span', 'header-gap'));
+  // Two rows that never scroll: the title with the time, then the artist with the language.
+  // Once the song is under way the progress bar takes the place of the second row.
+  header.appendChild(title);
   header.appendChild(clock);
-  header.appendChild(el('span', 'header-gap'));
-  header.appendChild(editButton);
+  const sub = el('div', 'sub');
+  const subInfo = el('div', 'sub-info');
+  const artistLabel = el('span', 'sub-artist');
+  const langLabel = el('span', 'sub-lang');
+  subInfo.appendChild(artistLabel);
+  subInfo.appendChild(langLabel);
   const progress = el('div', 'progress');
   const progressFill = el('div', 'progress-fill');
   const ticks = el('div', 'ticks');
   progress.appendChild(progressFill);
   progress.appendChild(ticks);
   const view = new LyricsView();
+  sub.appendChild(subInfo);
+  sub.appendChild(progress);
   main.appendChild(header);
-  main.appendChild(progress);
+  main.appendChild(sub);
   main.appendChild(view.root);
 
   const rail = el('div', 'rail');
@@ -90,38 +89,38 @@ export function startApp(root: HTMLElement, library: Library): void {
     return node;
   };
   // Phone only (hidden elsewhere): the rail keeps Prev, Next and Play there, the rest is behind this.
-  const menuButton = button('menu', 'Menu', icon('menu', 26), () => setMenu(!menuOpen));
+  const menuButton = button('menu', t('Menu'), icon('menu', 26), () => setMenu(!menuOpen));
   const openSongs = (): void => {
     setMenu(false);
     setPlaying(false);
     picker.open();
   };
   // `more`: not in the rail on a phone, where the menu has it.
-  button('more', 'Song list', icon('songs', 24) + '<small>Songs</small>', openSongs);
+  button('more', t('Song list'), icon('songs', 24) + '<small>' + t('Songs') + '</small>', openSongs);
   // How many songs the device holds.
   const songsReadout = el('span', 'readout more');
   rail.appendChild(songsReadout);
   rail.appendChild(el('div', 'sep'));
-  const prevButton = button('', 'Previous song', icon('prev', 24) + '<small>Prev</small>', () => step(-1));
+  const prevButton = button('', t('Previous song'), icon('prev', 24) + '<small>' + t('Prev') + '</small>', () => step(-1));
   // Where the song stands in tonight's list, between the two buttons that move in it.
   const placeReadout = el('span', 'readout');
   rail.appendChild(placeReadout);
-  const nextButton = button('', 'Next song', icon('next', 24) + '<small>Next</small>', () => step(1));
+  const nextButton = button('', t('Next song'), icon('next', 24) + '<small>' + t('Next') + '</small>', () => step(1));
   rail.appendChild(el('div', 'sep'));
-  const largerButton = button('big more', 'Larger text', 'A+', () => setSize(size + 1));
+  const largerButton = button('big more', t('Larger text'), 'A+', () => setSize(size + 1));
   const sizeReadout = el('span', 'readout more');
   rail.appendChild(sizeReadout);
-  const smallerButton = button('more', 'Smaller text', 'A−', () => setSize(size - 1));
+  const smallerButton = button('more', t('Smaller text'), 'A−', () => setSize(size - 1));
   rail.appendChild(el('div', 'sep'));
-  const fasterButton = button('big more', 'Faster', '+', () => setSpeed(speed + SPEED_STEP));
+  const fasterButton = button('big more', t('Faster'), '+', () => setSpeed(speed + SPEED_STEP));
   const speedReadout = el('span', 'readout strong more');
   rail.appendChild(speedReadout);
-  const slowerButton = button('big more', 'Slower', '−', () => setSpeed(speed - SPEED_STEP));
+  const slowerButton = button('big more', t('Slower'), '−', () => setSpeed(speed - SPEED_STEP));
   rail.appendChild(el('div', 'sep'));
   // The Diafon mark: this is a Diafon product, and the switch to its script belongs in sight.
-  const diafonButton = button('more', 'Diafon script', diafonMark(34), () => setDiafon(!state.diafon));
+  const diafonButton = button('more', t('Diafon script'), diafonMark(34), () => setDiafon(!state.diafon));
   rail.appendChild(el('div', 'sep'));
-  const playButton = button('play', 'Play', icon('play', 30), () => toggle());
+  const playButton = button('play', t('Play'), icon('play', 30), () => toggle());
 
   // The phone's menu: the same controls as the rail's `more` ones, as rows with their names.
   // A tap beside it closes it. The style sheet shows it on a phone only.
@@ -142,28 +141,43 @@ export function startApp(root: HTMLElement, library: Library): void {
     row.appendChild(node);
     return node;
   };
+  // The phone's menu begins with the app's mark and name, which open the guide song.
+  const menuBrand = el('button', 'menu-row brand');
+  menuBrand.type = 'button';
+  menuBrand.setAttribute('aria-label', t('How it works'));
+  menuBrand.innerHTML = appMark();
+  menuBrand.appendChild(el('span', 'menu-label brand-name', 'Mnẹ́mẹ́'));
+  const menuInfo = el('span', 'menu-value brand-info');
+  menuInfo.innerHTML = icon('help', 22);
+  menuBrand.appendChild(menuInfo);
+  menuBrand.addEventListener('click', () => {
+    setMenu(false);
+    const guide = library.guide();
+    if (guide !== current) open(guide, 0);
+  });
+  menu.appendChild(menuBrand);
   const menuSongs = el('button', 'menu-row');
   menuSongs.type = 'button';
   menuSongs.innerHTML = icon('songs', 24);
-  menuSongs.appendChild(el('span', 'menu-label', 'Songs'));
+  menuSongs.appendChild(el('span', 'menu-label', t('Songs')));
   const menuCount = el('span', 'menu-value');
   menuSongs.appendChild(menuCount);
   menuSongs.addEventListener('click', openSongs);
   menu.appendChild(menuSongs);
-  const sizeRow = menuRow('Text size');
-  const menuSmaller = menuStep(sizeRow, 'Smaller text', 'A−', () => setSize(size - 1));
+  const sizeRow = menuRow(t('Text size'));
+  const menuSmaller = menuStep(sizeRow, t('Smaller text'), 'A−', () => setSize(size - 1));
   const menuSize = el('span', 'menu-value');
   sizeRow.appendChild(menuSize);
-  const menuLarger = menuStep(sizeRow, 'Larger text', 'A+', () => setSize(size + 1));
-  const speedRow = menuRow('Speed');
-  const menuSlower = menuStep(speedRow, 'Slower', '−', () => setSpeed(speed - SPEED_STEP));
+  const menuLarger = menuStep(sizeRow, t('Larger text'), 'A+', () => setSize(size + 1));
+  const speedRow = menuRow(t('Speed'));
+  const menuSlower = menuStep(speedRow, t('Slower'), '−', () => setSpeed(speed - SPEED_STEP));
   const menuSpeed = el('span', 'menu-value');
   speedRow.appendChild(menuSpeed);
-  const menuFaster = menuStep(speedRow, 'Faster', '+', () => setSpeed(speed + SPEED_STEP));
+  const menuFaster = menuStep(speedRow, t('Faster'), '+', () => setSpeed(speed + SPEED_STEP));
   const menuDiafon = el('button', 'menu-row');
   menuDiafon.type = 'button';
   menuDiafon.innerHTML = diafonMark(30);
-  menuDiafon.appendChild(el('span', 'menu-label', 'Diafon script'));
+  menuDiafon.appendChild(el('span', 'menu-label', t('Diafon script')));
   const menuDiafonState = el('span', 'menu-value');
   menuDiafon.appendChild(menuDiafonState);
   menuDiafon.addEventListener('click', () => setDiafon(!state.diafon));
@@ -197,7 +211,18 @@ export function startApp(root: HTMLElement, library: Library): void {
     lastSave = Date.now();
   }
 
+  /** Artist and language until the song is under way, the progress bar from then on. */
+  let under = false;
+  function showSub(): void {
+    const now = playing || time > 0;
+    if (now === under) return;
+    under = now;
+    sub.className = now ? 'sub under' : 'sub';
+    view.setUnder(now);
+  }
+
   function showChrome(): void {
+    showSub();
     const second = Math.floor(time);
     if (second !== shownSecond) {
       shownSecond = second;
@@ -234,7 +259,7 @@ export function startApp(root: HTMLElement, library: Library): void {
     menuSlower.disabled = slowerButton.disabled;
     menuDiafon.className = 'menu-row' + (state.diafon ? ' on' : '');
     menuDiafon.setAttribute('aria-pressed', state.diafon ? 'true' : 'false');
-    menuDiafonState.textContent = state.diafon ? 'On' : 'Off';
+    menuDiafonState.textContent = state.diafon ? t('On') : t('Off');
     const at = place();
     const count = tonight().length;
     // A song picked from outside tonight's list has no number; Next then leads into the list.
@@ -243,13 +268,14 @@ export function startApp(root: HTMLElement, library: Library): void {
     prevButton.disabled = at <= 0;
     nextButton.disabled = at < 0 ? count === 0 : at >= count - 1;
     playButton.innerHTML = icon(playing ? 'pause' : 'play', 30);
-    playButton.setAttribute('aria-label', playing ? 'Pause' : 'Play');
+    playButton.setAttribute('aria-label', playing ? t('Pause') : t('Play'));
   }
 
   function setPlaying(next: boolean): void {
     if (next === playing) return;
     playing = next;
     activity.playing = next;
+    showSub();
     if (playing) {
       if (time >= total()) seek(0);
       lastFrame = 0;
@@ -269,7 +295,8 @@ export function startApp(root: HTMLElement, library: Library): void {
     if (!playing) return;
     const elapsed = lastFrame === 0 ? 0 : Math.min(MAX_FRAME_SECONDS, (now - lastFrame) / 1000);
     lastFrame = now;
-    seek(time + (elapsed * speed) / 100);
+    // A finger on the lyrics holds them; the song goes on from where it lets go.
+    if (!dragging) seek(time + (elapsed * speed) / 100);
     if (time >= total()) {
       setPlaying(false);
       return;
@@ -290,7 +317,7 @@ export function startApp(root: HTMLElement, library: Library): void {
   /** Draws the current song again (script changed) without losing the place. */
   function redraw(): void {
     view.render(current.song, current.timeline, state.diafon ? converter : null);
-    view.setFontSize(SIZES[size]);
+    applySize();
     view.setTime(time);
     view.layout();
     shownSecond = -1;
@@ -338,13 +365,22 @@ export function startApp(root: HTMLElement, library: Library): void {
     );
   }
 
+  /**
+   * The lyric lines take the chosen size in full; what stands around them (title, artist,
+   * time, section labels, countdowns) follows by about a third of the change.
+   */
+  function applySize(): void {
+    view.setFontSize(SIZES[size]);
+    root.style.setProperty('--minor', String(Math.round((1 + (SIZE_PERCENT[size] / 100 - 1) * 0.35) * 1000) / 1000));
+  }
+
   function setSize(next: number): void {
     next = Math.min(SIZES.length - 1, Math.max(0, next));
     if (next === size) return;
     size = next;
     (state.songs[song().id] = state.songs[song().id] || {}).size = size;
     remember();
-    view.setFontSize(SIZES[size]);
+    applySize();
     view.layout();
     showControls();
   }
@@ -365,8 +401,8 @@ export function startApp(root: HTMLElement, library: Library): void {
     size = prefs.size;
     speed = prefs.speed;
     title.textContent = entry.song.title;
-    // The demo songs are part of the app and cannot be edited.
-    editButton.style.display = entry.demo ? 'none' : '';
+    artistLabel.textContent = entry.song.extra.artist || '';
+    langLabel.textContent = LANG_LABELS[entry.song.lang] || entry.song.lang;
     ticks.textContent = '';
     entry.timeline.sectionStarts.forEach((start) => {
       if (start <= 0 || start >= entry.timeline.total) return;
@@ -374,8 +410,9 @@ export function startApp(root: HTMLElement, library: Library): void {
       tick.style.left = (start / entry.timeline.total) * 100 + '%';
       ticks.appendChild(tick);
     });
-    view.render(entry.song, entry.timeline, state.diafon ? converter : null);
-    view.setFontSize(SIZES[size]);
+    // The demo songs are part of the app and cannot be edited.
+    view.render(entry.song, entry.timeline, state.diafon ? converter : null, entry.demo ? undefined : t('Edit this song'));
+    applySize();
     shownSecond = -1;
     time = Math.min(entry.timeline.total, Math.max(0, at));
     view.setTime(time);
@@ -439,7 +476,11 @@ export function startApp(root: HTMLElement, library: Library): void {
       const target = find(id);
       if (target && target !== current) open(target, 0);
     },
-    newSong: () => editor.open(null),
+    newSong: () => {
+      setPlaying(false);
+      setMenu(false);
+      editor.open(null);
+    },
     openGuide: () => {
       const guide = library.guide();
       if (guide !== current) open(guide, 0);
@@ -452,8 +493,13 @@ export function startApp(root: HTMLElement, library: Library): void {
   const editor = createEditor(root, {
     save: (id, text) => library.save(id, text),
     remove: (id) => library.remove(id),
+    forget: (id) => library.forget(id),
+    inRepository: (id) => library.inRepository(id),
+    fontPx: () => SIZES[size],
     closed: (id) => {
       libraryChanged(id);
+      // The lyrics were out of sight while the song was edited: measure them again.
+      view.layout();
       // A saved or deleted song goes to the repository at once when there is a network.
       if (id !== null || library.pending() > 0) sendChanges();
     },
@@ -468,20 +514,32 @@ export function startApp(root: HTMLElement, library: Library): void {
       saveState(state);
       showFont();
     },
+    setUi: (lang) => {
+      state.ui = lang;
+      saveState(state);
+      rememberPosition();
+      window.location.reload();
+    },
   });
-  editButton.addEventListener('click', () => {
+  function edit(): void {
     if (current.demo) return;
     setPlaying(false);
-    editor.open(current);
-  });
+    setMenu(false);
+    // The editor opens where the song is being read.
+    const at = locate(current.timeline, time).index;
+    const segment = at >= 0 ? current.timeline.segments[at] : null;
+    editor.open(current, segment ? { section: segment.section, row: Math.max(0, segment.item) } : undefined);
+  }
 
   // Drag and tap on the lyrics. Touch events, because iOS 12 has no Pointer Events.
   let pressY = 0;
   let pressTime = 0;
   let pressed = false;
   let dragging = false;
-
-  function press(y: number): void {
+  /** The press began on Edit under the last line: a tap there opens the editor instead of starting the song. */
+  let onEdit = false;
+  function press(y: number, target: EventTarget | null): void {
+    onEdit = target instanceof Node && (view.edit.contains(target) || view.editTop.contains(target));
     pressed = true;
     dragging = false;
     pressY = y;
@@ -494,7 +552,6 @@ export function startApp(root: HTMLElement, library: Library): void {
     if (!dragging) {
       if (Math.abs(dy) < DRAG_SLOP) return;
       dragging = true;
-      setPlaying(false);
       // Start from where the finger is now, so the text does not jump by the slop.
       pressY = y;
       pressTime = time;
@@ -506,13 +563,17 @@ export function startApp(root: HTMLElement, library: Library): void {
   function release(): void {
     if (!pressed) return;
     pressed = false;
-    if (dragging) rememberPosition();
+    if (dragging) {
+      rememberPosition();
+      // Dragged to the very end while playing: nothing is left to play.
+      if (playing && time >= total()) setPlaying(false);
+    } else if (onEdit) edit();
     else toggle();
     dragging = false;
   }
 
   view.root.addEventListener('touchstart', (event) => {
-    if (event.touches.length === 1) press(event.touches[0].clientY);
+    if (event.touches.length === 1) press(event.touches[0].clientY, event.target);
     else pressed = false;
   });
   view.root.addEventListener('touchmove', (event) => {
@@ -530,12 +591,11 @@ export function startApp(root: HTMLElement, library: Library): void {
 
   // Mouse, wheel and keys: for trying the app on a desktop browser.
   view.root.addEventListener('mousedown', (event) => {
-    if (event.button === 0) press(event.clientY);
+    if (event.button === 0) press(event.clientY, event.target);
   });
   window.addEventListener('mousemove', (event) => move(event.clientY));
   window.addEventListener('mouseup', () => release());
   view.root.addEventListener('wheel', (event) => {
-    setPlaying(false);
     seek(view.timeAfterDrag(time, -event.deltaY));
     rememberPosition();
   });
@@ -546,6 +606,7 @@ export function startApp(root: HTMLElement, library: Library): void {
       return;
     }
     if (event.key === ' ') toggle();
+    else if (event.key === 'e' || event.key === 'E') edit();
     else if (event.key === 'ArrowRight') step(1);
     else if (event.key === 'ArrowLeft') step(-1);
     else return;

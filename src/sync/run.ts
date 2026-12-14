@@ -2,6 +2,7 @@ import { loadSong } from '../song';
 import { SongDb, StoredSong } from '../store/db';
 import { SongRemote, SyncError } from './github';
 import { planSync, RemoteFile } from './plan';
+import { t, tIssue } from '../i18n';
 
 export interface SyncReport {
   pulled: number;
@@ -89,8 +90,9 @@ export function runSync(db: SongDb, remote: SongRemote, options: SyncOptions): P
         if (!loaded.song) {
           const first = loaded.errors[0];
           report.notes.push(
-            '"' + file.id + '" has an error in the repository (line ' + first.line + ': ' + first.message + ')' +
-              (hadGoodVersion ? '. The version on this device was kept.' : '. It was not added.'),
+            t('“{0}” has an error in the repository (line {1}: {2}).', file.id, first.line, tIssue(first.message)) +
+              ' ' +
+              (hadGoodVersion ? t('The version on this device was kept.') : t('It was not added.')),
           );
           return;
         }
@@ -108,14 +110,14 @@ export function runSync(db: SongDb, remote: SongRemote, options: SyncOptions): P
         },
         (error) => {
           if (!(error instanceof SyncError) || error.kind !== 'conflict') throw error;
-          report.notes.push('"' + titleOf(song) + '" changed in the repository during the sync. Sync again.');
+          report.notes.push(t('“{0}” changed in the repository during the sync. Sync again.', titleOf(song)));
         },
       );
     };
 
     return pool(plan.pull, (file) => fetchInto(file, local.some((song) => song.id === file.id)).then(tick))
       .then(() => pool(plan.restore, (file) => {
-        report.notes.push('"' + file.id + '" was deleted here but changed in the repository, so it is back.');
+        report.notes.push(t('“{0}” was deleted here but changed in the repository, so it is back.', file.id));
         return fetchInto(file, false).then(tick);
       }))
       .then(() =>
@@ -127,7 +129,7 @@ export function runSync(db: SongDb, remote: SongRemote, options: SyncOptions): P
               options.resolveConflict(titleOf(pair.local)).then((keep) => {
                 if (keep === 'device') return upload({ id: pair.local.id, text: pair.local.text, base: pair.remote.sha, dirty: true }).then(tick);
                 if (keep === 'repository') return fetchInto(pair.remote, true).then(tick);
-                report.notes.push('"' + titleOf(pair.local) + '" differs here and in the repository. Left as it is; sync again to decide.');
+                report.notes.push(t('“{0}” differs here and in the repository. Left as it is; sync again to decide.', titleOf(pair.local)));
                 tick();
               }),
             ),
@@ -162,7 +164,7 @@ export function runSync(db: SongDb, remote: SongRemote, options: SyncOptions): P
               return db.put({ id: song.id, text: song.text, base: null, dirty: true });
             }),
           ).then(() => {
-            if (!yes) report.notes.push(plan.removedRemotely.length + ' song(s) missing from the repository were kept and will be uploaded again.');
+            if (!yes) report.notes.push(t('{0} song(s) missing from the repository were kept and will be uploaded again.', plan.removedRemotely.length));
           }),
         );
       })

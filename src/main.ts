@@ -7,6 +7,12 @@ import { isCompact, rootSize } from './ui/scale';
 import { preventZoom } from './ui/nozoom';
 import { activity } from './ui/activity';
 import { forceReload, isNewer, latestRelease } from './update';
+import { pickUiLang, setUiLang, t, uiLang } from './i18n';
+import { loadState } from './store/settings';
+
+// Before anything is drawn: the language chosen in Settings, or else the device's.
+setUiLang(pickUiLang(loadState().ui, navigator.language));
+document.documentElement.lang = uiLang();
 
 preventZoom();
 
@@ -82,12 +88,12 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
       const take = document.createElement('button');
       take.type = 'button';
       take.className = 'update-take';
-      take.textContent = 'New version · tap to update';
+      take.textContent = t('New version · tap to update');
       take.addEventListener('click', () => forceReload());
       const dismiss = document.createElement('button');
       dismiss.type = 'button';
       dismiss.className = 'update-dismiss';
-      dismiss.setAttribute('aria-label', 'Not now');
+      dismiss.setAttribute('aria-label', t('Not now'));
       dismiss.textContent = '×';
       dismiss.addEventListener('click', () => {
         declined = latest;

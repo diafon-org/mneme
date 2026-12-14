@@ -1,4 +1,5 @@
 import { RemoteFile } from './plan';
+import { t } from '../i18n';
 
 /** The few repository operations sync needs. An interface, so tests can run without a network. */
 export interface SongRemote {
@@ -26,11 +27,11 @@ export function toBase64(text: string): string {
 }
 
 function fail(status: number): SyncError {
-  if (status === 401) return new SyncError('GitHub rejected the token. It may have expired.', 'auth');
-  if (status === 403) return new SyncError('The token is not allowed to do this. It needs Contents: read and write.', 'auth');
-  if (status === 404) return new SyncError('Repository not found, or the token has no access to it.', 'missing');
-  if (status === 409 || status === 422) return new SyncError('The song changed in the repository meanwhile.', 'conflict');
-  return new SyncError('GitHub answered with an error (' + status + ').', 'other');
+  if (status === 401) return new SyncError(t('GitHub rejected the token. It may have expired.'), 'auth');
+  if (status === 403) return new SyncError(t('The token is not allowed to do this. It needs Contents: read and write.'), 'auth');
+  if (status === 404) return new SyncError(t('Repository not found, or the token has no access to it.'), 'missing');
+  if (status === 409 || status === 422) return new SyncError(t('The song changed in the repository meanwhile.'), 'conflict');
+  return new SyncError(t('GitHub answered with an error ({0}).', status), 'other');
 }
 
 /** Songs in `songs/*.txt` of a GitHub repository, through the REST API. */
@@ -48,7 +49,7 @@ export function githubRemote(repo: string, token: string): SongRemote {
       },
       (error) => {
         if (error instanceof SyncError) throw error;
-        throw new SyncError('No connection to GitHub.', 'network');
+        throw new SyncError(t('No connection to GitHub.'), 'network');
       },
     );
   const json = 'application/vnd.github+json';
