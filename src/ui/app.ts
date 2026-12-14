@@ -528,7 +528,7 @@ export function startApp(root: HTMLElement, library: Library): void {
     // The editor opens where the song is being read.
     const at = locate(current.timeline, time).index;
     const segment = at >= 0 ? current.timeline.segments[at] : null;
-    editor.open(current, segment ? { section: segment.section, row: Math.max(0, segment.item) } : undefined);
+    editor.open(current, segment ? { section: segment.section, row: Math.max(0, segment.item), guide: view.guideAt() } : undefined);
   }
 
   // Drag and tap on the lyrics. Touch events, because iOS 12 has no Pointer Events.

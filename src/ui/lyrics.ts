@@ -153,6 +153,11 @@ export class LyricsView {
     }
   }
 
+  /** Where the reading line stands, in pixels from the top of the view. The editor stands its column there. */
+  guideAt(): number {
+    return this.guideY;
+  }
+
   /** Tells the view that the song is under way (playing, or not at its start): Edit above the first line fades away. */
   setUnder(under: boolean): void {
     if (under === this.under) return;
@@ -173,9 +178,14 @@ export class LyricsView {
   /** Measures the rendered song. The only place that reads layout. */
   layout(): void {
     const height = this.root.clientHeight;
-    this.guideY = guideLine(height);
-    this.guide.style.top = this.guideY + 'px';
     const tops = this.segmentEls.map((node) => (node ? node.offsetTop : 0));
+    // What stands above the first line (a section label, or several when the song opens with
+    // empty sections) must leave room for Edit under the fade: the reading line gives way.
+    const rem = remPx();
+    const edit = this.editable ? this.editTop.offsetHeight + rem : 0;
+    const before = tops.length > 0 ? tops[0] : 0;
+    this.guideY = Math.max(guideLine(height), Math.round(before + FADE_REM * rem + edit));
+    this.guide.style.top = this.guideY + 'px';
     const last = this.segmentEls[this.segmentEls.length - 1];
     const bottom = last ? last.offsetTop + last.offsetHeight : 0;
     this.map = buildScrollMap(this.timeline, tops, bottom);
@@ -183,7 +193,7 @@ export class LyricsView {
     // and the one under the last line has the same air above it.
     const room = Math.max(0, this.guideY - (tops.length > 0 ? tops[0] : 0));
     // The middle of what can be seen of that room: its top fades out.
-    const air = Math.max(0, (room - FADE_REM * remPx() - this.editTop.offsetHeight) / 2);
+    const air = Math.max(0, (room - FADE_REM * rem - this.editTop.offsetHeight) / 2);
     this.editTop.style.top = -Math.round(air + this.editTop.offsetHeight) + 'px';
     this.edit.style.marginTop = Math.round(air) + 'px';
     this.setTime(this.time);

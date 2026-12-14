@@ -26,6 +26,8 @@ export interface EditorHost {
 export interface EditPlace {
   section: number;
   row: number;
+  /** The reading line, in pixels from the top of the column. */
+  guide: number;
 }
 
 export interface Editor {
@@ -551,7 +553,7 @@ export function createEditor(root: HTMLElement, host: EditorHost): Editor {
     list.style.paddingTop = '0px';
     const first = cards[0];
     if (!first) return;
-    const guide = guideLine(list.clientHeight);
+    const guide = at ? at.guide : guideLine(list.clientHeight);
     // Room above the first section, as the reading view has at the start of a song, and as much
     // again as the floating bar is high, so the column can be pulled down from under it.
     const bar = 4 * (parseFloat(window.getComputedStyle(document.documentElement).fontSize) || 16);
