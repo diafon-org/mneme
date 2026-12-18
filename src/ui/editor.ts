@@ -2,6 +2,7 @@ import { LibrarySong, newSongTemplate } from '../library';
 import { t, tIssue } from '../i18n';
 import { loadSong, parseTime } from '../song';
 import { Block, blockAt, emptyBlock, joinFlow, splitFlow } from '../song/blocks';
+import { ESTIMATED } from '../song/import';
 import { Meta, emptyMeta, headerLines, joinSource, splitSource } from '../song/source';
 import { ask, confirmAsk } from './dialog';
 import { el, formatTime } from './dom';
@@ -31,8 +32,11 @@ export interface EditPlace {
 }
 
 export interface Editor {
-  /** Opens a song for editing, or an empty one that needs a title and an artist when `entry` is null. */
-  open(entry: LibrarySong | null, at?: EditPlace): void;
+  /**
+   * Opens a song for editing, or an empty one that needs a title and an artist when `entry` is null.
+   * `draft` is the text a new song starts from (an import): it counts as unsaved work from the start.
+   */
+  open(entry: LibrarySong | null, at?: EditPlace, draft?: string): void;
   isOpen(): boolean;
 }
 
@@ -53,8 +57,6 @@ function plain(input: HTMLInputElement | HTMLTextAreaElement, capitals: string):
 }
 
 const durationHint = (): string => t('m:ss. The whole song; it drives the scroll speed.');
-/** The header line the import leaves on a song whose length was worked out from its line count. */
-const ESTIMATED = 'meta: duration estimated, check';
 /** Seconds one tap on a section's − or + changes its time by. */
 const TIME_STEP = 5;
 /** The lyric languages by their codes, as the reading view shows them. */
@@ -594,10 +596,10 @@ export function createEditor(root: HTMLElement, host: EditorHost): Editor {
   });
 
   return {
-    open(entry, at): void {
+    open(entry, at, draft): void {
       open = true;
       current = entry ? entry.id : null;
-      const parts = splitSource(entry ? entry.text : newSongTemplate());
+      const parts = splitSource(entry ? entry.text : draft !== undefined ? draft : newSongTemplate());
       inputs.title.value = parts.meta.title;
       inputs.artist.value = parts.meta.artist;
       inputs.duration.value = parts.meta.duration;
@@ -613,10 +615,10 @@ export function createEditor(root: HTMLElement, host: EditorHost): Editor {
       view.style.display = '';
       renderCards();
       // Compared in joined form, so rewriting the same song in the editor's own layout is not a change.
-      pristine = text();
+      pristine = !entry && draft !== undefined ? '' : text();
       check();
       stand(entry ? at : undefined);
-      if (!entry) inputs.title.focus();
+      if (!entry && inputs.title.value.trim() === '') inputs.title.focus();
     },
     isOpen: () => open,
   };

@@ -19,6 +19,7 @@ import { locate } from '../song';
 import { LyricsView } from './lyrics';
 import { createPicker } from './picker';
 import { createEditor, LANG_LABELS } from './editor';
+import { createPaste } from './paste';
 import { createSettings } from './settings';
 import { uploadChanges, waiting } from '../sync/upload';
 import { reloadMessage, takeReloadNote } from '../update';
@@ -481,6 +482,11 @@ export function startApp(root: HTMLElement, library: Library): void {
       setMenu(false);
       editor.open(null);
     },
+    pasteSong: () => {
+      setPlaying(false);
+      setMenu(false);
+      paste.open();
+    },
     openGuide: () => {
       const guide = library.guide();
       if (guide !== current) open(guide, 0);
@@ -502,6 +508,12 @@ export function startApp(root: HTMLElement, library: Library): void {
       view.layout();
       // A saved or deleted song goes to the repository at once when there is a network.
       if (id !== null || library.pending() > 0) sendChanges();
+    },
+  });
+  const paste = createPaste(root, {
+    imported: (text, note) => {
+      editor.open(null, undefined, text);
+      if (note !== '') toast(note);
     },
   });
   const settings = createSettings(root, {
@@ -600,7 +612,7 @@ export function startApp(root: HTMLElement, library: Library): void {
     rememberPosition();
   });
   window.addEventListener('keydown', (event) => {
-    if (editor.isOpen() || settings.isOpen()) return;
+    if (editor.isOpen() || settings.isOpen() || paste.isOpen()) return;
     if (picker.isOpen()) {
       if (event.key === 'Escape') picker.close();
       return;

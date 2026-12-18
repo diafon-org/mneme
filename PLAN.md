@@ -43,7 +43,7 @@ Decided 2026-12-06, replacing Google Docs and Drive.
   - A song with errors coming from the repository keeps its previous stored version and is listed in the sync report.
 - Access: a fine-grained personal access token limited to that one repository (Contents: read and write), pasted once per device into Settings and stored only there. No token, key or secret in this repository or in the build: everything shipped by a web app is readable by every visitor.
 - Tokens expire (one year at most). Sync then fails with a clear message; songs already on the device keep working. GitHub does not tell a browser the expiry date, so Settings has a field for it and warns 30 days ahead.
-- Bulk work (first import, mass edits) is done on a computer with git, in any editor.
+- Bulk work (first import, mass edits) is done on a computer with git, in any editor. One song at a time can be pasted into the app as plain text (see Import from pasted text).
 - iOS 12 gives the home screen app its own storage, separate from Safari: the token is pasted inside the home screen app.
 - Moving the setup to another device without typing: Settings shows repository, token and expiry as a QR picture (Show setup code); the other device reads it from a photo (Photograph setup code). A photo, not a live camera: the home screen app on iOS 12 has no camera stream. The token never enters a web address. Removing the app from the home screen deletes its storage, so the setup has to be given again after that. The reader and drawer (jsQR, qrcode-generator; 55 KB gzipped together) are a separate script, `qr.js`, loaded only when one of the two buttons is used.
 
@@ -82,6 +82,22 @@ second line
 - Errors carry line numbers: bad time, unclosed bracket or brace, header without `---`, header line without a colon, text after a section name that is neither a repeat nor a time, empty song. A song with errors is not stored.
 - Warnings carry line numbers and do not block the song: instrumental time reaching the duration, unknown `lang`, empty section with nothing to reuse, text before the first section.
 
+## Import from pasted text
+
+Built 2026-12-18. The + button in the picker offers "From pasted text": a sheet with one large box, then Import. The result opens in the editor as a new, unsaved song with a one-line note on what was done; only Save stores it. No network and no language model: rules in `src/song/import.ts` (pure, tested in `tests/import.test.ts`), grown from `tools/legacy-convert.py`.
+
+- A text already in the song format (header, `---`, at least one `[Section]`) is passed on untouched.
+- Cleaned: non-breaking spaces, tabs, bullets, Windows line ends. A text with an empty line after every line is read as single spaced.
+- Removed and counted: chord lines, `[Am]` marks inside lines, tablature, rules, and what lyric pages put around the text (credits, "Lyrics", "Embed", addresses). A line of chord names that are also words (A, Am, Go, Do) is a chord line only when the text has real chords.
+- Title and artist: a single line above the first stanza, as "Artist - Title", "Title / Artist", "Title Lyrics" or a short line alone; also `Artist:`, `Title:`, `Előadó:`, `Cím:` lines above the lyrics. When nothing says so, both stay empty and the editor asks.
+- Sections: marks in Hungarian and English ("Refr:", "R.", "Chorus", "2. versszak", "[Verse 1: Singer]", "(Bridge)", "Solo"), with text after the mark as its first line. Any other `[Name]` on a line of its own is a section of that name. Stanzas without a mark are verses, numbered. Section names follow the language of the lyrics.
+- Repeats: a stanza that comes back word for word (case, accents and punctuation aside) is the chorus and is written once, later ones as a bare header. A bare "Refr." repeats the latest chorus; "First words…" on a line of its own points back to its stanza. "2x", "(x3)" on a line of its own or on the mark is a repeat count; the same stanza twice in a row is one section `x2`. Stanzas that only resemble each other stay apart.
+- Instrumental marks become timed blocks with a guessed time (Intro and Outro 0:10, the others 0:15).
+- Language: `hu` or `en` from accents and small words; the interface language when the text does not tell.
+- Length: a time after the title ("(3:45)") or a `Length:` / `Hossz:` line; otherwise four seconds a line plus the timed blocks, marked `meta: duration estimated, check` as the editor's own estimate is.
+- What it does not understand stays in the song as a lyric line. Nothing but the counted lines is left out.
+- Not done: reading the clipboard (iOS 12 gives a page no access; the singer pastes by hand), near-identical stanzas, repeat counts at the end of a lyric line.
+
 ## Timing and autoscroll
 
 - Song time = `duration`. Instrumental time = sum of `{}` blocks (× repeats). Remaining time is spread over lyric lines (× repeats) in proportion to line count; a section header may override with its own `{m:ss}`.
@@ -107,7 +123,7 @@ second line
 - On the main screen only the lyrics are in mixed case; the title, the labels and the rail are in capitals, one weight, grey where secondary, so the focus stays on the lyrics. The overlays (picker, editor, Settings) are in ordinary mixed case.
 - Double tap and pinch zoom are blocked (touch events; fast repeated taps on a button still count). Wrap at word boundaries only (`hyphens: none`, `overflow-wrap: normal`); wrapped continuation lines get a hanging indent.
 - Section labels small caps grey; repeat badge amber; instrumental blocks dashed with a countdown.
-- Song picker overlay (no title: the app's mark, then the search box; the Songs button in the rail is a note, not three lines, so it does not look like the mark): tonight's songs as numbered tiles (count, total time), all songs A-Z with search and a letter index, a pencil button to edit tonight's list (buttons in the picker are icons only). Also the way to New song, Settings and the guide (a ? button that opens the demo song explaining the app, in the interface language; it stays reachable when real songs have replaced the demos in the list). A song's source opens from the lyrics view. the guide begins with what the app is and its address, mneme.diafon.io.
+- Song picker overlay (no title: the app's mark, then the search box; the Songs button in the rail is a note, not three lines, so it does not look like the mark): tonight's songs as numbered tiles in one column, in the order they are sung (count, total time; two columns were tried first and were hard to read), all songs A-Z with search and a letter index, a pencil button to edit tonight's list (buttons in the picker are icons only). Also the way to New song (the + button asks: an empty song, or one from pasted text), Settings and the guide (a ? button that opens the demo song explaining the app, in the interface language; it stays reachable when real songs have replaced the demos in the list). A song's source opens from the lyrics view. the guide begins with what the app is and its address, mneme.diafon.io.
 - Edit tonight: left = tonight's list (drag handle, remove ×, total time), right = all songs with + / check, Clear all, Done. Stored on the device only. Clear all needs a second tap within 3 s.
 - Prev and Next walk tonight's list. If the song was playing, the next one starts playing from its beginning; only opening the song list pauses. A song picked from outside the list shows no position; Next then goes to the first song of the list. On first run tonight's list is the demo songs.
 - Opening the picker pauses the song. Sorting and search ignore case and accents; titles that do not start with a letter go under #.

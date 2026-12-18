@@ -37,6 +37,7 @@ Every song is already on the device
 Edit is at the top before the song starts and under its last line
 Type the lines freely, add a new part wherever you like
 A new song asks for its title and its artist first
+Or paste the words in from anywhere, and the parts are found for you
 The length of the whole song goes at the bottom, after the last part
 Settings holds the language, and a new song starts in it
 

@@ -1,5 +1,6 @@
 import { LibrarySong } from '../library';
 import { groupByLetter, matches, moveItem, toggleItem } from '../store/tonight';
+import { ask } from './dialog';
 import { el, formatTime } from './dom';
 import { appMark, icon } from './icons';
 import { t } from '../i18n';
@@ -14,6 +15,8 @@ export interface PickerHost {
   /** The singer picked a song. */
   choose(id: string): void;
   newSong(): void;
+  /** A new song from lyrics pasted as plain text. */
+  pasteSong(): void;
   /** Opens the song that explains the app. */
   openGuide(): void;
   openSettings(): void;
@@ -158,8 +161,20 @@ export function createPicker(root: HTMLElement, host: PickerHost): Picker {
     );
     head.appendChild(
       button('sq', t('New song'), icon('plus', 24), () => {
-        close();
-        host.newSong();
+        ask({
+          title: t('New song'),
+          text: [t('Start with an empty song, or paste lyrics copied from anywhere and let the app find the sections.')],
+          choices: [
+            { id: 'empty', label: t('Empty song') },
+            { id: 'paste', label: t('From pasted text') },
+          ],
+          dismiss: '',
+        }).then((id) => {
+          if (id === '' || !open) return;
+          close();
+          if (id === 'paste') host.pasteSong();
+          else host.newSong();
+        });
       }),
     );
     // Edits made without a network wait here until the singer sends them.

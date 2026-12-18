@@ -21,14 +21,14 @@ const expectContiguous = (t: Timeline) => {
 
 describe('demo songs', () => {
   for (const [name, text] of [['hu', hu], ['en', en]] as const) {
-    it(name + ': 240 s, 47 s instrumental, 30 s for the bridge, 163 s over 33 line units', () => {
+    it(name + ': 240 s, 47 s instrumental, 30 s for the bridge, 163 s over 34 line units', () => {
       const t = buildTimeline(parseSong(text).song!);
-      const perLine = 163 / 33;
+      const perLine = 163 / 34;
       expect(t.warnings).toEqual([]);
       expect(t.total).toBe(240);
       expectContiguous(t);
-      // 3 instrumental blocks + 2 + 4 + 2 + 4 + 4 + 5 + 5 + 4 lyric lines
-      expect(t.segments.length).toBe(33);
+      // 3 instrumental blocks + 2 + 4 + 2 + 4 + 4 + 6 + 5 + 4 lyric lines
+      expect(t.segments.length).toBe(34);
       expect(t.segments[0].end - t.segments[0].start).toBeCloseTo(perLine, 9);
       expect(t.segments[2]).toMatchObject({ section: 1, item: -1, kind: 'pause' });
       expect(t.segments[2].end - t.segments[2].start).toBeCloseTo(12, 9);

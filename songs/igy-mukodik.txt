@@ -37,6 +37,7 @@ Minden dal már itt van a készüléken
 A Szerkesztés fent van, amíg a dal el nem indul, és az utolsó sor alatt
 A sorokat szabadon írod, új részt bárhová betehetsz
 Az új dal először a címét és a szerzőjét kéri
+Vagy illeszd be a szöveget bárhonnan, a részeket megkeresi helyetted
 Az egész dal hosszát legalul, az utolsó rész után adod meg
 A Beállításokban választasz nyelvet, az új dal is azon indul
 
